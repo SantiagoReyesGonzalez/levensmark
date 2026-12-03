@@ -1,0 +1,54 @@
+---
+import { Image } from 'astro:assets';
+import { TEAM_MEMBERS } from '../data/team';
+---
+
+<section id="equipo" class="bg-stone py-20 text-neutral-950 sm:py-28">
+  <div class="mx-auto max-w-[1440px] px-5 sm:px-8">
+    <div class="mx-auto max-w-2xl text-center">
+      <h2 class="text-3xl font-bold tracking-[-0.03em] text-neutral-950 sm:text-5xl">
+        Nuestro equipo
+      </h2>
+      <p class="mt-4 text-base leading-relaxed text-neutral-600">
+        Liderazgo comprometido con transformar principios en resultados reales dentro de la comunidad.
+      </p>
+    </div>
+
+    <div class="mx-auto mt-14 grid max-w-5xl grid-cols-1 gap-12 md:grid-cols-2 lg:gap-16">
+      {
+        TEAM_MEMBERS.map((member) => (
+          <article class="group">
+            <div class="overflow-hidden rounded-[22px] bg-neutral-200">
+              <Image
+                src={member.image}
+                alt={member.imageAlt}
+                width={854}
+                height={948}
+                class="aspect-[4/4.3] w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
+              />
+            </div>
+
+            <div class="mt-6">
+              <div class="flex items-center justify-between gap-3">
+                <h3 class="text-2xl font-bold tracking-tight text-neutral-950">
+                  {member.name}
+                </h3>
+                <span class="text-xs font-bold tracking-[0.14em] text-gold-deep uppercase">
+                  {member.role}
+                </span>
+              </div>
+
+              <p class="mt-1 text-sm font-medium text-neutral-500">
+                {member.focus}
+              </p>
+
+              <p class="mt-3 text-sm leading-relaxed text-neutral-600">
+                {member.bio}
+              </p>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

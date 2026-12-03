@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import breakImg from '../assets/images/interstitial-break.jpg';
+---
+
+<section class="relative flex min-h-[540px] lg:min-h-[640px] items-center overflow-hidden bg-black text-white">
+  <Image
+    src={breakImg}
+    alt="Mujer sonriendo con serenidad y confianza bajo luz dorada del atardecer"
+    width={1600}
+    height={900}
+    class="absolute inset-0 h-full w-full object-cover object-[75%_25%] sm:object-center"
+  />
+
+  <div
+    class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/20"
+    aria-hidden="true"
+  ></div>
+
+  <div class="relative z-10 mx-auto w-full max-w-[1440px] px-5 py-20 sm:px-8">
+    <div class="max-w-2xl">
+      <h2 class="text-4xl font-bold tracking-[-0.035em] text-white sm:text-6xl leading-[1.02]">
+        Domina cada área de tu vida.
+      </h2>
+      <p class="mt-5 max-w-lg text-base leading-relaxed text-white/85 sm:text-lg">
+        No se trata de motivación pasajera. Se trata de construir carácter, hábitos y decisiones diarias que alineen cuerpo, hogar, finanzas y fe.
+      </p>
+      <div class="mt-8">
+        <a
+          href="/evento"
+          class="inline-flex items-center rounded-full bg-white px-7 py-3.5 text-sm font-bold text-black transition-all hover:bg-neutral-200"
+        >
+          Empieza ahora
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

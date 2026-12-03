@@ -1,0 +1,111 @@
+---
+import { Image } from 'astro:assets';
+import { Menu, X } from 'lucide-astro';
+import logoImg from '../assets/images/logo-levensmark.png';
+import { HEADER_CTA, NAV_LINKS, SITE } from '../data/site';
+---
+
+<header class="sticky top-0 z-50 border-b border-white/10 bg-black/95 backdrop-blur-md">
+  <div class="mx-auto flex h-[76px] sm:h-[80px] max-w-[1440px] items-center justify-between gap-2 sm:gap-4 px-4 sm:px-8">
+    <a
+      href="/"
+      class="inline-flex shrink-0 items-center gap-2 sm:gap-3 text-white transition-opacity hover:opacity-90"
+      aria-label="Inicio de Levensmark"
+    >
+      <Image
+        src={logoImg}
+        alt="Monograma oficial de Levensmark"
+        width={38}
+        height={33}
+        loading="eager"
+        class="h-7 sm:h-8 w-auto object-contain"
+      />
+      <span class="text-xs sm:text-sm font-extrabold tracking-[0.16em] sm:tracking-[0.22em] text-white uppercase whitespace-nowrap">
+        {SITE.name}
+      </span>
+    </a>
+
+    <nav aria-label="Navegación principal" class="hidden lg:flex items-center gap-7 xl:gap-10">
+      {
+        NAV_LINKS.map((item) => (
+          <a
+            href={item.href}
+            class="text-sm font-medium text-neutral-300 transition-colors hover:text-white whitespace-nowrap"
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+      <a
+        href={HEADER_CTA.href}
+        class="inline-flex items-center rounded-full bg-white px-3.5 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-semibold text-black transition-all hover:bg-neutral-200 whitespace-nowrap"
+      >
+        {HEADER_CTA.label}
+      </a>
+
+      <button
+        id="mobile-menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-nav-panel"
+        aria-label="Abrir menú de navegación"
+        class="inline-flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full border border-white/15 text-white transition-colors hover:border-white/40 lg:hidden cursor-pointer"
+      >
+        <Menu id="icon-menu-open" class="h-5 w-5" aria-hidden="true" />
+        <X id="icon-menu-close" class="hidden h-5 w-5" aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+
+  <div
+    id="mobile-nav-panel"
+    class="hidden border-t border-white/10 bg-black px-5 pb-6 pt-4 lg:hidden"
+  >
+    <nav aria-label="Navegación móvil" class="flex flex-col gap-1">
+      {
+        NAV_LINKS.map((item) => (
+          <a
+            href={item.href}
+            class="mobile-nav-link rounded-xl px-3 py-3 text-base font-medium text-neutral-200 transition-colors hover:bg-white/5 hover:text-white"
+          >
+            {item.label}
+          </a>
+        ))
+      }
+      <a
+        href="/politica-privacidad"
+        class="mobile-nav-link rounded-xl px-3 py-3 text-sm font-medium text-neutral-400 transition-colors hover:bg-white/5 hover:text-white"
+      >
+        Política de Privacidad
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggleBtn = document.getElementById('mobile-menu-toggle');
+  const panel = document.getElementById('mobile-nav-panel');
+  const openIcon = document.getElementById('icon-menu-open');
+  const closeIcon = document.getElementById('icon-menu-close');
+
+  const setOpen = (isOpen: boolean) => {
+    if (!toggleBtn || !panel || !openIcon || !closeIcon) return;
+    toggleBtn.setAttribute('aria-expanded', String(isOpen));
+    toggleBtn.setAttribute('aria-label', isOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación');
+    panel.classList.toggle('hidden', !isOpen);
+    openIcon.classList.toggle('hidden', isOpen);
+    closeIcon.classList.toggle('hidden', !isOpen);
+  };
+
+  toggleBtn?.addEventListener('click', () => {
+    const isCurrentlyOpen = toggleBtn.getAttribute('aria-expanded') === 'true';
+    setOpen(!isCurrentlyOpen);
+  });
+
+  document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+    link.addEventListener('click', () => setOpen(false));
+  });
+</script>

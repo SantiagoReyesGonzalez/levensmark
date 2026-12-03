@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets';
+import { ChevronRight } from 'lucide-astro';
+import { EXPERIENCES } from '../data/experiences';
+---
+
+<section id="experiencias" class="bg-black py-16 text-white sm:py-24">
+  <div class="mx-auto max-w-[1440px] px-5 sm:px-8">
+    <div class="flex items-end justify-between gap-6">
+      <h2 class="text-3xl font-bold tracking-[-0.03em] text-white sm:text-5xl">
+        Experiencias que transforman
+      </h2>
+
+      <a
+        href="/evento"
+        class="hidden sm:inline-flex items-center gap-1 text-sm font-semibold text-neutral-300 transition-colors hover:text-white whitespace-nowrap"
+      >
+        <span>Reservar cupo</span>
+        <ChevronRight class="h-4 w-4" aria-hidden="true" />
+      </a>
+    </div>
+
+    <!-- Carril horizontal deslizable en móvil / grilla 4 columnas limpia en desktop -->
+    <div
+      class="no-scrollbar mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible lg:pb-0"
+    >
+      {
+        EXPERIENCES.map((item) => (
+          <a
+            href={item.href}
+            class="group relative flex aspect-[3/4] w-[78vw] max-w-[330px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[22px] bg-obsidian sm:w-[46vw] lg:w-auto lg:max-w-none"
+          >
+            <Image
+              src={item.image}
+              alt={item.imageAlt}
+              width={720}
+              height={960}
+              class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+
+            <div
+              class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/35"
+              aria-hidden="true"
+            ></div>
+
+            <div class="relative z-10 p-5 sm:p-6">
+              <span class="inline-block rounded-full bg-black/55 px-3 py-1 text-[10px] font-semibold tracking-wider text-white/90 uppercase backdrop-blur-md whitespace-nowrap">
+                {item.tag}
+              </span>
+            </div>
+
+            <div class="relative z-10 p-6">
+              <h3 class="text-2xl font-bold tracking-tight text-white">
+                {item.title}
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-white/80">
+                {item.tagline}
+              </p>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>

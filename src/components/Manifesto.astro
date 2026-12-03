@@ -1,0 +1,81 @@
+---
+import { Image } from 'astro:assets';
+import retiroImg from '../assets/images/exp-retiro.jpg';
+import logoImg from '../assets/images/logo-levensmark.png';
+---
+
+<section id="proposito" class="border-t border-neutral-200/80 bg-white py-20 text-neutral-950 sm:py-28">
+  <div class="mx-auto max-w-[1440px] px-5 sm:px-8">
+    <h2 class="max-w-3xl text-3xl font-bold tracking-[-0.03em] text-neutral-950 sm:text-5xl leading-[1.06]">
+      ¿Tienes ganas de vivir con propósito real y dejar una huella duradera?
+    </h2>
+
+    <div class="mt-12 grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
+      <!-- Bloque editorial unificado marca + comunidad -->
+      <div class="lg:col-span-6">
+        <div class="overflow-hidden rounded-[24px] bg-black">
+          <div class="flex items-center justify-between px-7 py-6 sm:px-8">
+            <div class="flex items-center gap-3.5">
+              <Image
+                src={logoImg}
+                alt="Monograma dorado de Levensmark"
+                width={38}
+                height={33}
+                class="h-8 w-auto object-contain"
+              />
+              <span class="text-xs font-bold tracking-[0.18em] text-white uppercase">
+                Comunidad · Escuela de Vida
+              </span>
+            </div>
+            <span class="text-xs font-semibold text-gold-light">Marca Viva</span>
+          </div>
+
+          <Image
+            src={retiroImg}
+            alt="Comunidad de Levensmark celebrando junta al aire libre"
+            width={900}
+            height={1100}
+            class="h-[340px] w-full rounded-t-[24px] object-cover object-[center_25%] sm:h-[420px]"
+          />
+        </div>
+      </div>
+
+      <!-- Narrativa editorial limpia con separación por líneas finas (sin cajitas ni íconos) -->
+      <div class="lg:col-span-6">
+        <p class="text-lg leading-relaxed text-neutral-700 sm:text-xl">
+          En <strong class="font-bold text-neutral-950">Levensmark</strong> empoderamos personas para reconectar con su propósito, alcanzar su máximo potencial y dejar un legado sólido. Creemos que la transformación real sucede cuando hay carácter, principios claros y una comunidad que camina contigo.
+        </p>
+
+        <div class="mt-10 grid grid-cols-1 gap-6 border-t border-neutral-200 pt-8 sm:grid-cols-3">
+          <div>
+            <p class="text-3xl font-light tracking-tight text-neutral-950 sm:text-4xl">04</p>
+            <p class="mt-1 text-xs font-semibold tracking-wider text-neutral-500 uppercase">
+              Pilares integrados
+            </p>
+          </div>
+          <div>
+            <p class="text-3xl font-light tracking-tight text-neutral-950 sm:text-4xl">100%</p>
+            <p class="mt-1 text-xs font-semibold tracking-wider text-neutral-500 uppercase">
+              Enfoque práctico
+            </p>
+          </div>
+          <div>
+            <p class="text-3xl font-light tracking-tight text-neutral-950 sm:text-4xl">En vivo</p>
+            <p class="mt-1 text-xs font-semibold tracking-wider text-neutral-500 uppercase">
+              Comunidad y retiros
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-10">
+          <a
+            href="#evento"
+            class="inline-flex items-center rounded-full bg-stone px-6 py-3.5 text-sm font-bold text-neutral-950 transition-colors hover:bg-neutral-200"
+          >
+            Conoce la próxima experiencia
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,155 @@
+---
+import { Image } from 'astro:assets';
+import { ChevronRight } from 'lucide-astro';
+import { PILLARS } from '../data/pillars';
+---
+
+<section id="pilares" class="bg-white py-20 text-neutral-950 sm:py-28">
+  <div class="mx-auto max-w-[1440px] px-5 sm:px-8">
+    <p class="eyebrow-dot text-neutral-900">
+      Pilares para una vida extraordinaria
+    </p>
+
+    <div class="mt-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
+      <!-- Tipografía cruda gigante sin cajas ni bordes -->
+      <div
+        role="tablist"
+        aria-label="Pilares de Levensmark"
+        class="flex flex-col space-y-5 lg:col-span-5"
+      >
+        {
+          PILLARS.map((pillar, idx) => {
+            const isFirst = idx === 0;
+            return (
+              <div class="pillar-group">
+                <button
+                  type="button"
+                  role="tab"
+                  id={`tab-pillar-${pillar.id}`}
+                  aria-selected={isFirst ? 'true' : 'false'}
+                  aria-controls={`panel-pillar-${pillar.id}`}
+                  data-pillar-tab={pillar.id}
+                  class:list={[
+                    'pillar-tab text-left text-4xl font-bold tracking-[-0.035em] leading-[1.05] transition-colors cursor-pointer sm:text-5xl lg:text-[60px]',
+                    isFirst ? 'text-neutral-950' : 'text-neutral-300 hover:text-neutral-500',
+                  ]}
+                >
+                  {pillar.title}
+                </button>
+
+                <div
+                  data-pillar-copy={pillar.id}
+                  class:list={[
+                    'pillar-copy mt-3 max-w-md space-y-3',
+                    isFirst ? 'block animate-fade-slide' : 'hidden',
+                  ]}
+                >
+                  <p class="text-sm font-semibold tracking-wide text-gold-deep uppercase">
+                    {pillar.tagline}
+                  </p>
+                  <p class="text-base leading-relaxed text-neutral-600">
+                    {pillar.description}
+                  </p>
+                  <a
+                    href="/evento"
+                    class="inline-flex items-center gap-1 rounded-full bg-stone px-4 py-2 text-xs font-bold text-neutral-950 transition-colors hover:bg-neutral-200"
+                  >
+                    <span>Explorar</span>
+                    <ChevronRight class="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+            );
+          })
+        }
+      </div>
+
+      <!-- Gran fotografía humana limpia -->
+      <div class="lg:col-span-7">
+        {
+          PILLARS.map((pillar, idx) => {
+            const isFirst = idx === 0;
+            return (
+              <div
+                id={`panel-pillar-${pillar.id}`}
+                role="tabpanel"
+                aria-labelledby={`tab-pillar-${pillar.id}`}
+                data-pillar-panel={pillar.id}
+                class:list={[
+                  'pillar-panel overflow-hidden rounded-[24px] bg-stone',
+                  isFirst ? 'block animate-fade-slide' : 'hidden',
+                ]}
+              >
+                <Image
+                  src={pillar.image}
+                  alt={pillar.imageAlt}
+                  width={1200}
+                  height={900}
+                  class="h-[340px] w-full object-cover sm:h-[440px] lg:h-[560px]"
+                />
+              </div>
+            );
+          })
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-pillar-tab]'));
+  const copies = Array.from(document.querySelectorAll<HTMLElement>('[data-pillar-copy]'));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-pillar-panel]'));
+
+  const activatePillar = (targetId: string) => {
+    tabs.forEach((tab) => {
+      const isSelected = tab.dataset.pillarTab === targetId;
+      tab.setAttribute('aria-selected', String(isSelected));
+      tab.classList.toggle('text-neutral-950', isSelected);
+      tab.classList.toggle('text-neutral-300', !isSelected);
+      tab.classList.toggle('hover:text-neutral-500', !isSelected);
+    });
+
+    copies.forEach((copy) => {
+      const isMatch = copy.dataset.pillarCopy === targetId;
+      copy.classList.toggle('hidden', !isMatch);
+      copy.classList.toggle('block', isMatch);
+      if (isMatch) {
+        copy.classList.remove('animate-fade-slide');
+        void copy.offsetWidth;
+        copy.classList.add('animate-fade-slide');
+      }
+    });
+
+    panels.forEach((panel) => {
+      const isMatch = panel.dataset.pillarPanel === targetId;
+      panel.classList.toggle('hidden', !isMatch);
+      panel.classList.toggle('block', isMatch);
+      if (isMatch) {
+        panel.classList.remove('animate-fade-slide');
+        void panel.offsetWidth;
+        panel.classList.add('animate-fade-slide');
+      }
+    });
+  };
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => {
+      if (tab.dataset.pillarTab) activatePillar(tab.dataset.pillarTab);
+    });
+
+    tab.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        const next = tabs[(index + 1) % tabs.length];
+        next.focus();
+        if (next.dataset.pillarTab) activatePillar(next.dataset.pillarTab);
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const prev = tabs[(index - 1 + tabs.length) % tabs.length];
+        prev.focus();
+        if (prev.dataset.pillarTab) activatePillar(prev.dataset.pillarTab);
+      }
+    });
+  });
+</script>

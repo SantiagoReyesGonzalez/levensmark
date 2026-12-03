@@ -1,0 +1,136 @@
+---
+import { Image } from 'astro:assets';
+import { CheckCircle2 } from 'lucide-astro';
+import closingArenaImg from '../assets/images/closing-arena.jpg';
+---
+
+<section id="comunidad" class="relative flex min-h-[600px] lg:min-h-[660px] items-center overflow-hidden bg-black text-white">
+  <Image
+    src={closingArenaImg}
+    alt="Auditorio de comunidad Levensmark iluminado con luces cálidas de escenario"
+    width={1600}
+    height={900}
+    class="absolute inset-0 h-full w-full object-cover object-bottom"
+  />
+
+  <div
+    class="absolute inset-0 bg-gradient-to-b from-black/75 via-black/55 to-black/85"
+    aria-hidden="true"
+  ></div>
+
+  <div class="relative z-10 mx-auto w-full max-w-4xl px-5 py-20 text-center sm:px-8">
+    <h2 class="text-4xl font-bold tracking-[-0.035em] text-white sm:text-6xl leading-[1.03]">
+      ¿Listo para vivir una vida extraordinaria?
+    </h2>
+
+    <p class="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
+      Forma parte de la comunidad Levensmark y recibe acceso prioritario a nuestros próximos encuentros, experiencias en vivo y el libro.
+    </p>
+
+    <!-- Barra minimalista de suscripción como CTA principal -->
+    <div class="mx-auto mt-10 max-w-lg border-t border-white/15 pt-8">
+      <p class="text-xs font-semibold tracking-[0.14em] text-neutral-300 uppercase">
+        Lista prioritaria · Comunidad y próximos eventos
+      </p>
+
+      <form id="community-subscribe-form" class="mt-4 flex flex-col gap-3 sm:flex-row" novalidate>
+        <input
+          type="text"
+          name="website"
+          tabindex="-1"
+          autocomplete="off"
+          aria-hidden="true"
+          class="hidden"
+        />
+
+        <label for="community-email" class="sr-only">Correo electrónico</label>
+        <input
+          id="community-email"
+          name="email"
+          type="email"
+          required
+          placeholder="tu@correo.com"
+          class="w-full rounded-full border border-white/25 bg-black/55 px-5 py-3.5 text-sm text-white placeholder:text-neutral-400 backdrop-blur-md focus:border-white focus:outline-none"
+        />
+
+        <button
+          id="community-submit-btn"
+          type="submit"
+          class="shrink-0 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-black transition-colors hover:bg-neutral-200 disabled:opacity-60 cursor-pointer"
+        >
+          Unirme ahora
+        </button>
+      </form>
+
+      <div
+        id="community-feedback"
+        role="status"
+        aria-live="polite"
+        class="mt-3 hidden items-center justify-center gap-2 text-xs font-medium"
+      >
+        <CheckCircle2 class="h-4 w-4 shrink-0 hidden" id="community-feedback-icon" aria-hidden="true" />
+        <span id="community-feedback-text"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const form = document.getElementById('community-subscribe-form') as HTMLFormElement | null;
+  const emailInput = document.getElementById('community-email') as HTMLInputElement | null;
+  const submitBtn = document.getElementById('community-submit-btn') as HTMLButtonElement | null;
+  const feedbackBox = document.getElementById('community-feedback');
+  const feedbackIcon = document.getElementById('community-feedback-icon');
+  const feedbackText = document.getElementById('community-feedback-text');
+
+  const showFeedback = (text: string, isError: boolean) => {
+    if (!feedbackBox || !feedbackText || !feedbackIcon) return;
+    feedbackBox.classList.remove('hidden', 'text-emerald-300', 'text-rose-300');
+    feedbackBox.classList.add('flex', isError ? 'text-rose-300' : 'text-emerald-300');
+    feedbackIcon.classList.toggle('hidden', isError);
+    feedbackText.textContent = text;
+  };
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!emailInput || !submitBtn) return;
+
+    const email = emailInput.value.trim();
+    if (!email || !emailInput.checkValidity()) {
+      showFeedback('Ingresa un correo electrónico válido.', true);
+      emailInput.focus();
+      return;
+    }
+
+    const originalText = submitBtn.textContent ?? 'Unirme ahora';
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Enviando...';
+
+    try {
+      const formData = new FormData(form);
+      const res = await fetch('/api/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          source: 'home-cta',
+          website: String(formData.get('website') ?? ''),
+        }),
+      });
+
+      const payload = (await res.json().catch(() => null)) as { ok?: boolean; message?: string } | null;
+
+      if (!res.ok || !payload?.ok) {
+        showFeedback(payload?.message ?? 'No pudimos registrar tu correo. Inténtalo de nuevo.', true);
+      } else {
+        showFeedback(payload.message ?? '¡Gracias por sumarte a Levensmark!', false);
+        form.reset();
+      }
+    } catch {
+      showFeedback('Error de conexión. Verifica tu internet e intenta nuevamente.', true);
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalText;
+    }
+  });
+</script>

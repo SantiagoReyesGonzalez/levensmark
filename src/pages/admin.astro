@@ -1,0 +1,664 @@
+---
+import { Image } from 'astro:assets';
+import {
+  Download,
+  ExternalLink,
+  Lock,
+  LogOut,
+  RefreshCw,
+  Search,
+  Users,
+} from 'lucide-astro';
+import '../styles/global.css';
+import logoImg from '../assets/images/logo-levensmark.png';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Administración | Levensmark</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="min-h-screen bg-obsidian text-stone antialiased">
+    <!-- Topbar minimalista de administración -->
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-black/95 backdrop-blur-md">
+      <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-8">
+        <div class="flex items-center gap-3">
+          <Image
+            src={logoImg}
+            alt="Levensmark"
+            width={30}
+            height={26}
+            class="h-7 w-auto object-contain"
+          />
+          <div>
+            <span class="text-xs font-extrabold tracking-[0.2em] text-white uppercase block">
+              Levensmark
+            </span>
+            <span class="text-[11px] font-medium text-neutral-400">
+              Panel de Administración
+            </span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <a
+            href="/"
+            class="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-neutral-200 transition-colors hover:border-white/40 hover:text-white"
+          >
+            <span>Ver sitio</span>
+            <ExternalLink class="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+
+          <button
+            id="admin-logout-btn"
+            type="button"
+            class="hidden items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/20 cursor-pointer"
+          >
+            <LogOut class="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Salir</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-4 py-10 sm:px-8">
+      <!-- Estado de carga inicial -->
+      <div id="admin-loading" class="py-20 text-center text-sm text-neutral-400">
+        Verificando sesión...
+      </div>
+
+      <!-- Pantalla de acceso -->
+      <section id="admin-login-section" class="mx-auto hidden max-w-md pt-8">
+        <div class="rounded-[24px] border border-white/10 bg-elevated p-7 sm:p-9 shadow-2xl">
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-black border border-white/10 text-gold-light">
+            <Lock class="h-5 w-5" aria-hidden="true" />
+          </div>
+
+          <h1 class="mt-5 text-2xl font-bold tracking-tight text-white">
+            Acceso al panel
+          </h1>
+          <p class="mt-2 text-sm text-neutral-400">
+            Ingresa la contraseña administrativa para consultar y gestionar las personas inscritas.
+          </p>
+
+          <form id="admin-login-form" class="mt-6 space-y-4">
+            <div>
+              <label for="admin-password" class="block text-xs font-semibold tracking-wider text-neutral-300 uppercase">
+                Contraseña
+              </label>
+              <input
+                id="admin-password"
+                name="password"
+                type="password"
+                required
+                autocomplete="current-password"
+                placeholder="••••••••••••"
+                class="mt-2 w-full rounded-xl border border-white/15 bg-black/70 px-4 py-3 text-sm text-white placeholder:text-neutral-600 focus:border-gold focus:outline-none"
+              />
+            </div>
+
+            <p id="admin-login-error" role="alert" class="hidden text-xs font-medium text-rose-400"></p>
+
+            <button
+              id="admin-login-submit"
+              type="submit"
+              class="w-full rounded-full bg-white px-6 py-3.5 text-sm font-bold text-black transition-colors hover:bg-neutral-200 disabled:opacity-60 cursor-pointer"
+            >
+              Ingresar
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Dashboard autenticado -->
+      <section id="admin-dashboard" class="hidden space-y-8">
+        <!-- Encabezado y KPIs -->
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p class="eyebrow-dot text-gold-light">Gestión en tiempo real</p>
+            <h1 id="admin-event-title" class="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              Experiencia Sin Límites
+            </h1>
+            <p id="admin-event-meta" class="mt-1 text-sm text-neutral-400">
+              Cargando información del evento...
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              id="admin-refresh-btn"
+              type="button"
+              class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-elevated px-4 py-2 text-xs font-semibold text-white transition-colors hover:border-white/40 cursor-pointer"
+            >
+              <RefreshCw class="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Actualizar</span>
+            </button>
+
+            <button
+              id="admin-export-btn"
+              type="button"
+              class="inline-flex items-center gap-1.5 rounded-full bg-gold px-4 py-2 text-xs font-bold text-black transition-colors hover:bg-gold-light cursor-pointer"
+            >
+              <Download class="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Exportar CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 KPIs -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div class="rounded-2xl border border-white/10 bg-elevated p-5">
+            <span class="text-xs font-semibold tracking-wider text-neutral-400 uppercase">
+              Inscritos al evento
+            </span>
+            <p id="stat-total-reg" class="mt-2 text-3xl font-bold text-white">0</p>
+          </div>
+
+          <div class="rounded-2xl border border-white/10 bg-elevated p-5">
+            <span class="text-xs font-semibold tracking-wider text-neutral-400 uppercase">
+              Últimos 7 días
+            </span>
+            <p id="stat-recent-reg" class="mt-2 text-3xl font-bold text-gold-light">0</p>
+          </div>
+
+          <div class="rounded-2xl border border-white/10 bg-elevated p-5">
+            <span class="text-xs font-semibold tracking-wider text-neutral-400 uppercase">
+              Lista comunidad
+            </span>
+            <p id="stat-total-sub" class="mt-2 text-3xl font-bold text-white">0</p>
+          </div>
+        </div>
+
+        <!-- Controles: Tabs + Buscador -->
+        <div class="flex flex-col justify-between gap-4 border-b border-white/10 pb-4 sm:flex-row sm:items-center">
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              data-admin-tab="registrations"
+              class="admin-tab rounded-full bg-white px-4 py-2 text-xs font-bold text-black transition-colors cursor-pointer"
+            >
+              Inscritos al evento
+            </button>
+            <button
+              type="button"
+              data-admin-tab="subscribers"
+              class="admin-tab rounded-full bg-elevated px-4 py-2 text-xs font-semibold text-neutral-300 transition-colors hover:text-white cursor-pointer"
+            >
+              Lista comunidad
+            </button>
+          </div>
+
+          <div class="relative w-full sm:w-72">
+            <Search class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" aria-hidden="true" />
+            <input
+              id="admin-search"
+              type="search"
+              placeholder="Buscar por nombre, correo o ciudad..."
+              class="w-full rounded-full border border-white/15 bg-elevated py-2 pl-10 pr-4 text-xs text-white placeholder:text-neutral-500 focus:border-gold focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Mensaje de estado CRUD -->
+        <p id="admin-status-msg" role="status" class="hidden text-xs font-medium text-neutral-300"></p>
+
+        <!-- Tabla de Inscritos -->
+        <div id="panel-registrations" class="overflow-hidden rounded-2xl border border-white/10 bg-elevated">
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[780px] text-left text-sm">
+              <thead class="border-b border-white/10 bg-black/50 text-[11px] font-bold tracking-wider text-neutral-400 uppercase">
+                <tr>
+                  <th class="px-5 py-3.5">Persona</th>
+                  <th class="px-5 py-3.5">Contacto</th>
+                  <th class="px-5 py-3.5">Ciudad / Edad</th>
+                  <th class="px-5 py-3.5">Origen e interés</th>
+                  <th class="px-5 py-3.5">Fecha</th>
+                  <th class="px-5 py-3.5 text-right">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="registrations-tbody" class="divide-y divide-white/10 text-neutral-200"></tbody>
+            </table>
+          </div>
+          <div id="registrations-empty" class="hidden py-14 text-center text-sm text-neutral-400">
+            <Users class="mx-auto mb-2 h-6 w-6 text-neutral-500" aria-hidden="true" />
+            No hay personas inscritas que coincidan con tu búsqueda.
+          </div>
+        </div>
+
+        <!-- Tabla de Comunidad -->
+        <div id="panel-subscribers" class="hidden overflow-hidden rounded-2xl border border-white/10 bg-elevated">
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[540px] text-left text-sm">
+              <thead class="border-b border-white/10 bg-black/50 text-[11px] font-bold tracking-wider text-neutral-400 uppercase">
+                <tr>
+                  <th class="px-5 py-3.5">Correo electrónico</th>
+                  <th class="px-5 py-3.5">Origen</th>
+                  <th class="px-5 py-3.5">Fecha</th>
+                  <th class="px-5 py-3.5 text-right">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="subscribers-tbody" class="divide-y divide-white/10 text-neutral-200"></tbody>
+            </table>
+          </div>
+          <div id="subscribers-empty" class="hidden py-14 text-center text-sm text-neutral-400">
+            No hay suscriptores registrados todavía.
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      interface RegistrationRow {
+        id: number;
+        full_name: string;
+        email: string;
+        phone: string;
+        city: string;
+        age: number;
+        referral_source: string;
+        interest: string | null;
+        created_at: string;
+      }
+
+      interface SubscriberRow {
+        id: number;
+        email: string;
+        full_name: string | null;
+        source: string;
+        created_at: string;
+      }
+
+      const loadingEl = document.getElementById('admin-loading');
+      const loginSection = document.getElementById('admin-login-section');
+      const dashboardSection = document.getElementById('admin-dashboard');
+      const logoutBtn = document.getElementById('admin-logout-btn');
+      const loginForm = document.getElementById('admin-login-form') as HTMLFormElement | null;
+      const loginInput = document.getElementById('admin-password') as HTMLInputElement | null;
+      const loginError = document.getElementById('admin-login-error');
+      const loginSubmit = document.getElementById('admin-login-submit') as HTMLButtonElement | null;
+
+      const eventTitleEl = document.getElementById('admin-event-title');
+      const eventMetaEl = document.getElementById('admin-event-meta');
+      const statTotalReg = document.getElementById('stat-total-reg');
+      const statRecentReg = document.getElementById('stat-recent-reg');
+      const statTotalSub = document.getElementById('stat-total-sub');
+
+      const searchInput = document.getElementById('admin-search') as HTMLInputElement | null;
+      const refreshBtn = document.getElementById('admin-refresh-btn');
+      const exportBtn = document.getElementById('admin-export-btn');
+      const statusMsgEl = document.getElementById('admin-status-msg');
+
+      const panelReg = document.getElementById('panel-registrations');
+      const panelSub = document.getElementById('panel-subscribers');
+      const regTbody = document.getElementById('registrations-tbody');
+      const regEmpty = document.getElementById('registrations-empty');
+      const subTbody = document.getElementById('subscribers-tbody');
+      const subEmpty = document.getElementById('subscribers-empty');
+      const tabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-admin-tab]'));
+
+      let activeTab: 'registrations' | 'subscribers' = 'registrations';
+      let registrationsData: RegistrationRow[] = [];
+      let subscribersData: SubscriberRow[] = [];
+
+      const formatBogotaDate = (iso: string) => {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return iso;
+        return new Intl.DateTimeFormat('es-CO', {
+          timeZone: 'America/Bogota',
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        }).format(d);
+      };
+
+      const escapeHtml = (val: unknown) =>
+        String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+
+      const setStatus = (msg: string) => {
+        if (!statusMsgEl) return;
+        statusMsgEl.textContent = msg;
+        statusMsgEl.classList.toggle('hidden', !msg);
+      };
+
+      const showLoginView = () => {
+        loadingEl?.classList.add('hidden');
+        dashboardSection?.classList.add('hidden');
+        logoutBtn?.classList.add('hidden');
+        logoutBtn?.classList.remove('inline-flex');
+        loginSection?.classList.remove('hidden');
+      };
+
+      const showDashboardView = () => {
+        loadingEl?.classList.add('hidden');
+        loginSection?.classList.add('hidden');
+        dashboardSection?.classList.remove('hidden');
+        logoutBtn?.classList.remove('hidden');
+        logoutBtn?.classList.add('inline-flex');
+      };
+
+      const renderTables = () => {
+        const query = (searchInput?.value ?? '').trim().toLowerCase();
+
+        const filteredRegs = registrationsData.filter((r) => {
+          if (!query) return true;
+          return (
+            r.full_name.toLowerCase().includes(query) ||
+            r.email.toLowerCase().includes(query) ||
+            r.city.toLowerCase().includes(query) ||
+            r.phone.toLowerCase().includes(query)
+          );
+        });
+
+        if (regTbody && regEmpty) {
+          if (filteredRegs.length === 0) {
+            regTbody.innerHTML = '';
+            regEmpty.classList.remove('hidden');
+          } else {
+            regEmpty.classList.add('hidden');
+            regTbody.innerHTML = filteredRegs
+              .map(
+                (r) => `
+                  <tr class="hover:bg-white/[0.02]">
+                    <td class="px-5 py-4 align-top">
+                      <p class="font-semibold text-white">${escapeHtml(r.full_name)}</p>
+                    </td>
+                    <td class="px-5 py-4 align-top text-xs space-y-1">
+                      <a href="mailto:${escapeHtml(r.email)}" class="block text-neutral-300 hover:text-white underline underline-offset-2">${escapeHtml(r.email)}</a>
+                      <a href="https://wa.me/57${escapeHtml(r.phone)}" target="_blank" rel="noopener noreferrer" class="inline-block font-semibold text-gold-light hover:underline">WhatsApp: ${escapeHtml(r.phone)}</a>
+                    </td>
+                    <td class="px-5 py-4 align-top text-xs">
+                      <p class="text-white">${escapeHtml(r.city)}</p>
+                      <p class="text-neutral-400">${escapeHtml(r.age)} años</p>
+                    </td>
+                    <td class="px-5 py-4 align-top text-xs max-w-xs">
+                      <p class="text-neutral-300 uppercase tracking-wider text-[10px] font-semibold">${escapeHtml(r.referral_source.replace(/_/g, ' '))}</p>
+                      ${r.interest ? `<p class="mt-1 text-neutral-400 line-clamp-2">${escapeHtml(r.interest)}</p>` : ''}
+                    </td>
+                    <td class="px-5 py-4 align-top text-xs text-neutral-400 whitespace-nowrap">
+                      ${escapeHtml(formatBogotaDate(r.created_at))}
+                    </td>
+                    <td class="px-5 py-4 align-top text-right">
+                      <button
+                        type="button"
+                        data-delete-type="registration"
+                        data-delete-id="${r.id}"
+                        data-delete-label="${escapeHtml(r.full_name)}"
+                        class="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs font-medium text-neutral-300 transition-colors hover:border-rose-500/50 hover:text-rose-300 cursor-pointer"
+                      >
+                        Eliminar
+                      </button>
+                    </td>
+                  </tr>
+                `
+              )
+              .join('');
+          }
+        }
+
+        const filteredSubs = subscribersData.filter((s) => {
+          if (!query) return true;
+          return (
+            s.email.toLowerCase().includes(query) ||
+            (s.full_name ?? '').toLowerCase().includes(query)
+          );
+        });
+
+        if (subTbody && subEmpty) {
+          if (filteredSubs.length === 0) {
+            subTbody.innerHTML = '';
+            subEmpty.classList.remove('hidden');
+          } else {
+            subEmpty.classList.add('hidden');
+            subTbody.innerHTML = filteredSubs
+              .map(
+                (s) => `
+                  <tr class="hover:bg-white/[0.02]">
+                    <td class="px-5 py-4 font-medium text-white">${escapeHtml(s.email)}</td>
+                    <td class="px-5 py-4 text-xs text-neutral-400">${escapeHtml(s.source)}</td>
+                    <td class="px-5 py-4 text-xs text-neutral-400 whitespace-nowrap">${escapeHtml(formatBogotaDate(s.created_at))}</td>
+                    <td class="px-5 py-4 text-right">
+                      <button
+                        type="button"
+                        data-delete-type="subscriber"
+                        data-delete-id="${s.id}"
+                        data-delete-label="${escapeHtml(s.email)}"
+                        class="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs font-medium text-neutral-300 transition-colors hover:border-rose-500/50 hover:text-rose-300 cursor-pointer"
+                      >
+                        Eliminar
+                      </button>
+                    </td>
+                  </tr>
+                `
+              )
+              .join('');
+          }
+        }
+      };
+
+      const loadDashboardData = async () => {
+        setStatus('');
+        const res = await fetch('/api/admin/registrations');
+        if (res.status === 401) {
+          showLoginView();
+          return;
+        }
+
+        const data = (await res.json().catch(() => null)) as {
+          ok?: boolean;
+          activeEvent?: { title?: string; event_date?: string; modality?: string } | null;
+          stats?: {
+            totalRegistrations: number;
+            last7DaysRegistrations: number;
+            totalSubscribers: number;
+          };
+          registrations?: RegistrationRow[];
+          subscribers?: SubscriberRow[];
+        } | null;
+
+        if (!res.ok || !data?.ok) {
+          setStatus('No fue posible cargar los registros.');
+          return;
+        }
+
+        if (data.activeEvent && eventTitleEl && eventMetaEl) {
+          eventTitleEl.textContent = data.activeEvent.title ?? 'Experiencia Sin Límites';
+          eventMetaEl.textContent = `${data.activeEvent.event_date ?? ''} · ${data.activeEvent.modality ?? ''}`;
+        }
+
+        registrationsData = data.registrations ?? [];
+        subscribersData = data.subscribers ?? [];
+
+        if (statTotalReg) statTotalReg.textContent = String(data.stats?.totalRegistrations ?? registrationsData.length);
+        if (statRecentReg) statRecentReg.textContent = String(data.stats?.last7DaysRegistrations ?? 0);
+        if (statTotalSub) statTotalSub.textContent = String(data.stats?.totalSubscribers ?? subscribersData.length);
+
+        renderTables();
+        showDashboardView();
+      };
+
+      // Verificar sesión inicial
+      (async () => {
+        try {
+          const res = await fetch('/api/admin/login');
+          const status = (await res.json().catch(() => null)) as {
+            configured?: boolean;
+            authenticated?: boolean;
+          } | null;
+
+          if (status?.authenticated) {
+            await loadDashboardData();
+          } else {
+            showLoginView();
+            if (status && !status.configured && loginError) {
+              loginError.textContent = 'ADMIN_PASSWORD no está configurada en el entorno.';
+              loginError.classList.remove('hidden');
+            }
+          }
+        } catch {
+          showLoginView();
+        }
+      })();
+
+      loginForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!loginInput || !loginSubmit) return;
+        loginError?.classList.add('hidden');
+
+        const originalText = loginSubmit.textContent ?? 'Ingresar';
+        loginSubmit.disabled = true;
+        loginSubmit.textContent = 'Verificando...';
+
+        try {
+          const res = await fetch('/api/admin/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: loginInput.value }),
+          });
+          const payload = (await res.json().catch(() => null)) as { ok?: boolean; message?: string } | null;
+
+          if (!res.ok || !payload?.ok) {
+            if (loginError) {
+              loginError.textContent = payload?.message ?? 'Contraseña incorrecta.';
+              loginError.classList.remove('hidden');
+            }
+            return;
+          }
+
+          loginInput.value = '';
+          await loadDashboardData();
+        } finally {
+          loginSubmit.disabled = false;
+          loginSubmit.textContent = originalText;
+        }
+      });
+
+      logoutBtn?.addEventListener('click', async () => {
+        await fetch('/api/admin/logout', { method: 'POST' });
+        registrationsData = [];
+        subscribersData = [];
+        showLoginView();
+      });
+
+      refreshBtn?.addEventListener('click', () => {
+        loadDashboardData();
+      });
+
+      searchInput?.addEventListener('input', () => {
+        renderTables();
+      });
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.adminTab === 'subscribers' ? 'subscribers' : 'registrations';
+          activeTab = tab;
+
+          tabBtns.forEach((item) => {
+            const isCurrent = item === btn;
+            item.classList.toggle('bg-white', isCurrent);
+            item.classList.toggle('text-black', isCurrent);
+            item.classList.toggle('font-bold', isCurrent);
+            item.classList.toggle('bg-elevated', !isCurrent);
+            item.classList.toggle('text-neutral-300', !isCurrent);
+          });
+
+          panelReg?.classList.toggle('hidden', tab !== 'registrations');
+          panelSub?.classList.toggle('hidden', tab !== 'subscribers');
+        });
+      });
+
+      // Delegación para eliminar fila (sin dialogos nativos bloqueantes, confirmación inline de dos clics)
+      document.addEventListener('click', async (e) => {
+        const target = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-delete-id]');
+        if (!target) return;
+
+        if (target.dataset.armed !== 'true') {
+          target.dataset.armed = 'true';
+          target.textContent = '¿Confirmar?';
+          target.classList.add('border-rose-500', 'text-rose-300');
+          setTimeout(() => {
+            if (target.isConnected && target.dataset.armed === 'true') {
+              target.dataset.armed = 'false';
+              target.textContent = 'Eliminar';
+              target.classList.remove('border-rose-500', 'text-rose-300');
+            }
+          }, 8000);
+          return;
+        }
+
+        const type = target.dataset.deleteType ?? 'registration';
+        const id = target.dataset.deleteId ?? '';
+        const label = target.dataset.deleteLabel ?? '';
+        target.disabled = true;
+        target.textContent = 'Borrando...';
+
+        const res = await fetch(`/api/admin/registrations?type=${encodeURIComponent(type)}&id=${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+        });
+
+        if (res.ok) {
+          setStatus(`Se eliminó el registro de ${label}.`);
+          await loadDashboardData();
+        } else {
+          setStatus('No fue posible eliminar el registro.');
+          target.disabled = false;
+          target.textContent = 'Eliminar';
+        }
+      });
+
+      // Exportar CSV compatible con Excel (UTF-8 BOM)
+      exportBtn?.addEventListener('click', () => {
+        const rows =
+          activeTab === 'registrations'
+            ? [
+                ['ID', 'Nombre', 'Correo', 'Teléfono', 'Ciudad', 'Edad', 'Origen', 'Interés', 'Fecha'],
+                ...registrationsData.map((r) => [
+                  r.id,
+                  r.full_name,
+                  r.email,
+                  r.phone,
+                  r.city,
+                  r.age,
+                  r.referral_source,
+                  r.interest ?? '',
+                  formatBogotaDate(r.created_at),
+                ]),
+              ]
+            : [
+                ['ID', 'Correo', 'Origen', 'Fecha'],
+                ...subscribersData.map((s) => [s.id, s.email, s.source, formatBogotaDate(s.created_at)]),
+              ];
+
+        const csv = rows
+          .map((cols) =>
+            cols
+              .map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`)
+              .join(',')
+          )
+          .join('\r\n');
+
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = activeTab === 'registrations' ? 'levensmark-inscritos.csv' : 'levensmark-comunidad.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+    </script>
+  </body>
+</html>

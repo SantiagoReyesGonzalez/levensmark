@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import ExperiencesRail from '../components/ExperiencesRail.astro';
+import FullBleedStatement from '../components/FullBleedStatement.astro';
+import PillarsShowcase from '../components/PillarsShowcase.astro';
+import Manifesto from '../components/Manifesto.astro';
+import UpcomingEventBand from '../components/UpcomingEventBand.astro';
+import TeamSection from '../components/TeamSection.astro';
+import FinalCta from '../components/FinalCta.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout
+  title={`${SITE.name} | Comunidad, Propósito y Legado`}
+  description={SITE.description}
+  canonicalPath="/"
+>
+  <Hero />
+  <ExperiencesRail />
+  <FullBleedStatement />
+  <PillarsShowcase />
+  <Manifesto />
+  <UpcomingEventBand />
+  <TeamSection />
+  <FinalCta />
+</BaseLayout>

@@ -1,0 +1,178 @@
+---
+import { ArrowLeft } from 'lucide-astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout
+  title="Política de Privacidad | Levensmark"
+  description="Política de privacidad y tratamiento de datos personales de Levensmark."
+  canonicalPath="/politica-privacidad"
+>
+  <section class="bg-black py-12 text-white sm:py-16">
+    <div class="mx-auto max-w-4xl px-5 sm:px-8">
+      <div class="mb-6">
+        <a
+          href="/"
+          class="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-neutral-400 uppercase transition-colors hover:text-gold-light"
+        >
+          <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+          Volver al inicio
+        </a>
+      </div>
+
+      <p class="eyebrow-dot text-gold-light">Legal y Transparencia</p>
+      <h1 class="mt-3 text-3xl font-bold tracking-[-0.03em] text-white sm:text-5xl">
+        Política de Privacidad
+      </h1>
+      <p class="mt-3 text-sm text-neutral-400">
+        Última actualización: 3 de diciembre de 2024
+      </p>
+    </div>
+  </section>
+
+  <section class="bg-white py-14 text-neutral-800 sm:py-20">
+    <article class="mx-auto max-w-4xl space-y-8 px-5 text-base leading-relaxed sm:px-8">
+      <p>
+        Esta Política de Privacidad describe nuestras políticas y procedimientos sobre la recopilación, el uso y la divulgación de su información cuando utiliza el Servicio y le informa sobre sus derechos de privacidad y cómo la ley lo protege.
+      </p>
+      <p>
+        Utilizamos sus datos personales para proporcionar y mejorar el Servicio. Al utilizar el Servicio, usted acepta la recopilación y el uso de la información de acuerdo con esta Política de Privacidad. Esta Política de Privacidad ha sido creada con la ayuda del{' '}
+        <a
+          href="https://www.termsfeed.com/privacy-policy-generator/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-semibold text-gold-deep underline underline-offset-4"
+        >
+          Generador de Políticas de Privacidad
+        </a>.
+      </p>
+
+      <div class="space-y-4">
+        <h2 class="border-b border-neutral-200 pb-2 text-2xl font-bold text-neutral-950">
+          Interpretación y Definiciones
+        </h2>
+        <h3 class="text-lg font-bold text-neutral-900">Interpretación</h3>
+        <p>
+          Las palabras cuya primera letra está en mayúscula tienen los significados definidos bajo las siguientes condiciones. Las siguientes definiciones tendrán el mismo significado, independientemente de que aparezcan en singular o plural.
+        </p>
+        <h3 class="text-lg font-bold text-neutral-90">Definiciones</h3>
+        <p>Para los fines de esta Política de Privacidad:</p>
+        <ul class="list-disc space-y-2.5 pl-6 text-neutral-700">
+          <li>
+            <strong>Cuenta:</strong> significa una cuenta única creada para usted para acceder a nuestro Servicio o partes de nuestro Servicio.
+          </li>
+          <li>
+            <strong>Afiliado:</strong> significa una entidad que controla, es controlada por o está bajo control común con una parte, donde "control" significa la propiedad del 50% o más de las acciones, intereses de capital u otros valores con derecho a votar para la elección de directores u otra autoridad administrativa.
+          </li>
+          <li>
+            <strong>Compañía:</strong> (referida como "la Compañía", "Nosotros", "Nos" o "Nuestro" en este Acuerdo) se refiere a levensmark SA, Calle 15 No 11-27 este.
+          </li>
+          <li>
+            <strong>Cookies:</strong> son pequeños archivos que se colocan en su computadora, dispositivo móvil o cualquier otro dispositivo por un sitio web, que contienen detalles de su historial de navegación en ese sitio web entre sus muchos usos.
+          </li>
+          <li>
+            <strong>País:</strong> se refiere a Colombia.
+          </li>
+          <li>
+            <strong>Dispositivo:</strong> significa cualquier dispositivo que pueda acceder al Servicio, como una computadora, un teléfono celular o una tableta digital.
+          </li>
+          <li>
+            <strong>Datos Personales:</strong> son cualquier información que se relacione con una persona identificada o identificable.
+          </li>
+          <li>
+            <strong>Servicio:</strong> se refiere al sitio web.
+          </li>
+          <li>
+            <strong>Proveedor de Servicios:</strong> significa cualquier persona natural o jurídica que procese los datos en nombre de la Compañía. Se refiere a empresas o individuos externos empleados por la Compañía para facilitar el Servicio, proporcionar el Servicio en nombre de la Compañía, realizar servicios relacionados con el Servicio o ayudar a la Compañía a analizar cómo se utiliza el Servicio.
+          </li>
+          <li>
+            <strong>Datos de Uso:</strong> se refiere a los datos recopilados automáticamente, ya sea generados por el uso del Servicio o de la infraestructura del Servicio en sí (por ejemplo, la duración de una visita a una página).
+          </li>
+          <li>
+            <strong>Sitio Web:</strong> se refiere a Levensmark, accesible desde{' '}
+            <a
+              href={SITE.url}
+              rel="external nofollow noopener"
+              target="_blank"
+              class="font-semibold text-gold-deep underline underline-offset-4"
+            >
+              www.levensmark.com
+            </a>.
+          </li>
+          <li>
+            <strong>Usted:</strong> significa la persona que accede o utiliza el Servicio, o la empresa, u otra entidad legal en nombre de la cual esa persona accede o utiliza el Servicio, según corresponda.
+          </li>
+        </ul>
+      </div>
+
+      <div class="space-y-4">
+        <h2 class="border-b border-neutral-200 pb-2 text-2xl font-bold text-neutral-950">
+          Recopilación y Uso de Sus Datos Personales
+        </h2>
+        <h3 class="text-lg font-bold text-neutral-900">Datos Personales</h3>
+        <p>
+          Mientras usa nuestro Servicio, podemos pedirle que nos proporcione cierta información personal identificable que se pueda usar para contactarlo o identificarlo. Esta información puede incluir, entre otros:
+        </p>
+        <ul class="list-disc space-y-2 pl-6 text-neutral-700">
+          <li>Dirección de correo electrónico</li>
+          <li>Nombre y apellido</li>
+          <li>Número de teléfono</li>
+          <li>Ciudad y ubicación de residencia</li>
+          <li>Datos de Uso</li>
+        </ul>
+
+        <h3 class="text-lg font-bold text-neutral-900">Datos de Uso y Cookies</h3>
+        <p>
+          Los Datos de Uso pueden recopilarse automáticamente cuando se utiliza el Servicio (como tipo de navegador, páginas visitadas, fecha y hora de visita y diagnóstico técnico). También podemos usar cookies o tecnologías similares necesarias para el funcionamiento y mejora del sitio web.
+        </p>
+
+        <h3 class="text-lg font-bold text-neutral-900">Uso de sus Datos Personales</h3>
+        <ul class="list-disc space-y-2.5 pl-6 text-neutral-700">
+          <li>
+            <strong>Para proporcionar y mantener nuestro Servicio:</strong> incluyendo gestionar su inscripción a eventos, lanzamientos o listas prioritarias.
+          </li>
+          <li>
+            <strong>Para administrar su registro:</strong> brindarle acceso a las novedades, adelantos de libros o eventos que haya solicitado.
+          </li>
+          <li>
+            <strong>Para ponernos en contacto con usted:</strong> por correo electrónico o mensajería autorizada respecto a actualizaciones sobre eventos, contenidos o servicios de Levensmark.
+          </li>
+        </ul>
+      </div>
+
+      <div class="space-y-4">
+        <h2 class="border-b border-neutral-200 pb-2 text-2xl font-bold text-neutral-950">
+          Divulgación y Seguridad de sus Datos Personales
+        </h2>
+        <p>
+          Podemos compartir sus datos únicamente con proveedores tecnológicos estrictamente necesarios para operar el Servicio o cuando sea requerido por ley. La seguridad de sus datos personales es importante para nosotros y aplicamos controles técnicos razonables para protegerlos, aunque ningún método de transmisión por Internet es 100% infalible.
+        </p>
+      </div>
+
+      <div id="derechos" class="space-y-4">
+        <h2 class="border-b border-neutral-200 pb-2 text-2xl font-bold text-neutral-950">
+          Sus Derechos de Privacidad
+        </h2>
+        <p>
+          Dependiendo de su ubicación y la normativa vigente en Colombia, usted tiene derecho a conocer, actualizar, rectificar o solicitar la eliminación de la información personal que tengamos sobre usted. Para ejercer alguno de estos derechos, contáctenos a través de{' '}
+          <a href={`mailto:${SITE.contactEmail}`} class="font-semibold text-gold-deep underline underline-offset-4">
+            {SITE.contactEmail}
+          </a>.
+        </p>
+      </div>
+
+      <div class="rounded-2xl bg-stone p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
+        <p class="text-sm text-neutral-700">
+          ¿Listo para vivir la próxima experiencia de Levensmark?
+        </p>
+        <a
+          href="/evento"
+          class="rounded-full bg-neutral-950 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-gold-deep"
+        >
+          Reservar mi cupo
+        </a>
+      </div>
+    </article>
+  </section>
+</BaseLayout>
