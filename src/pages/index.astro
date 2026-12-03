@@ -1,11 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
+import EventLaunchShowcase from '../components/EventLaunchShowcase.astro';
 import ExperiencesRail from '../components/ExperiencesRail.astro';
 import FullBleedStatement from '../components/FullBleedStatement.astro';
 import PillarsShowcase from '../components/PillarsShowcase.astro';
 import Manifesto from '../components/Manifesto.astro';
-import UpcomingEventBand from '../components/UpcomingEventBand.astro';
 import TeamSection from '../components/TeamSection.astro';
 import FinalCta from '../components/FinalCta.astro';
 import { SITE } from '../data/site';
@@ -17,11 +17,11 @@ import { SITE } from '../data/site';
   canonicalPath="/"
 >
   <Hero />
+  <EventLaunchShowcase />
   <ExperiencesRail />
   <FullBleedStatement />
   <PillarsShowcase />
   <Manifesto />
-  <UpcomingEventBand />
   <TeamSection />
   <FinalCta />
 </BaseLayout>

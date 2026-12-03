@@ -1,0 +1,303 @@
+---
+import { Image } from 'astro:assets';
+import { ArrowRight, Calendar, MapPin, Pause, Play, Sparkles, Volume2 } from 'lucide-astro';
+import eventPosterImg from '../assets/images/event-video-poster.jpg';
+import eventExtremosImg from '../assets/images/event-extremos.jpg';
+import eventAireLibreImg from '../assets/images/event-airelibre.jpg';
+import eventComidaImg from '../assets/images/event-comida.jpg';
+import eventComunidadImg from '../assets/images/event-comunidad.jpg';
+import { EVENT_EXPERIENCE_PILLARS, UPCOMING_EVENT, type EventExperiencePillar } from '../data/event';
+import EventVideoModal from './EventVideoModal.astro';
+
+const PILLAR_IMAGES: Record<EventExperiencePillar['imageKey'], ImageMetadata> = {
+  extremos: eventExtremosImg,
+  airelibre: eventAireLibreImg,
+  comida: eventComidaImg,
+  comunidad: eventComunidadImg,
+};
+---
+
+<section id="evento" class="bg-black py-20 text-white sm:py-28">
+  <div class="mx-auto max-w-[1440px] px-5 sm:px-8">
+    <!-- Encabezado editorial asimétrico -->
+    <div class="grid grid-cols-1 items-end gap-8 lg:grid-cols-12 lg:gap-14">
+      <div class="lg:col-span-7">
+        <p class="eyebrow-dot text-gold-light">{UPCOMING_EVENT.eyebrow}</p>
+        <h2 class="mt-4 text-4xl font-bold tracking-[-0.035em] text-white sm:text-6xl lg:text-[68px] leading-[0.98]">
+          {UPCOMING_EVENT.title}.
+        </h2>
+      </div>
+
+      <div class="lg:col-span-5">
+        <p class="text-base leading-relaxed text-neutral-300 sm:text-lg">
+          {UPCOMING_EVENT.subtitle}
+        </p>
+        <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-neutral-400">
+          <span class="inline-flex items-center gap-1.5 text-neutral-200">
+            <Calendar class="h-3.5 w-3.5 text-gold-light" aria-hidden="true" />
+            {UPCOMING_EVENT.tentativeDateLabel}
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <MapPin class="h-3.5 w-3.5 text-gold-light" aria-hidden="true" />
+            Sede natural reservada
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Escenario Cinema 16:9 (0 KB video inicial; preview lazy en scroll; HD completo solo al hacer clic) -->
+    <div class="mt-10 sm:mt-14">
+      <div
+        id="event-cinema-stage"
+        class="group relative aspect-video w-full overflow-hidden rounded-[24px] border border-white/12 bg-obsidian sm:rounded-[28px]"
+      >
+        <Image
+          src={eventPosterImg}
+          alt="Participante lanzándose en tobogán extremo de agua rodeado de naturaleza en la experiencia Levensmark"
+          width={1280}
+          height={720}
+          class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+        />
+
+        <video
+          id="event-ambient-video"
+          muted
+          loop
+          playsinline
+          preload="none"
+          aria-hidden="true"
+          data-src={UPCOMING_EVENT.video.previewUrl}
+          class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700"
+        ></video>
+
+        <!-- Scrim cinematográfico -->
+        <div
+          class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/45"
+          aria-hidden="true"
+        ></div>
+
+        <!-- Barra superior de estado -->
+        <div class="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 p-4 sm:p-7">
+          <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/55 px-3.5 py-1.5 text-[10px] font-bold tracking-[0.16em] text-white uppercase backdrop-blur-md sm:text-xs">
+            <span class="h-2 w-2 rounded-full bg-gold" aria-hidden="true"></span>
+            Video real · Así se vive
+          </span>
+
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3.5 py-1.5 text-[10px] font-bold tracking-[0.14em] text-gold-light uppercase backdrop-blur-md sm:text-xs">
+            <Volume2 class="h-3.5 w-3.5" aria-hidden="true" />
+            {UPCOMING_EVENT.video.durationLabel} · HD con sonido
+          </span>
+        </div>
+
+        <!-- Botón Play central cinematográfico -->
+        <div class="absolute inset-0 z-10 flex flex-col items-center justify-center px-4 text-center">
+          <button
+            type="button"
+            data-open-event-video
+            aria-label="Reproducir video completo de Experiencia Sin Límites con sonido"
+            class="group/play flex flex-col items-center gap-3.5 cursor-pointer focus-visible:outline-none"
+          >
+            <span class="relative flex h-20 w-20 items-center justify-center rounded-full border border-white/50 bg-black/45 text-white shadow-2xl backdrop-blur-md transition-all duration-300 group-hover/play:scale-110 group-hover/play:border-gold group-hover/play:bg-white group-hover/play:text-black sm:h-24 sm:w-24">
+              <Play class="ml-1 h-8 w-8 fill-current sm:h-9 sm:w-9" aria-hidden="true" />
+            </span>
+            <span class="rounded-full border border-white/15 bg-black/60 px-4 py-1.5 text-xs font-semibold tracking-wide text-white backdrop-blur-md transition-colors group-hover/play:border-gold/50 group-hover/play:text-gold-light sm:text-sm">
+              Ver experiencia completa con sonido
+            </span>
+          </button>
+        </div>
+
+        <!-- Pie cinemático y control discreto de preview -->
+        <div class="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-4 p-4 sm:p-7">
+          <p class="pointer-events-none text-xs font-semibold tracking-[0.14em] text-white/90 uppercase sm:text-sm">
+            Desafía tu mente · Rompe barreras · Supera tus miedos
+          </p>
+
+          <button
+            id="event-ambient-toggle"
+            type="button"
+            aria-label="Pausar vista previa en movimiento"
+            class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3.5 py-1.5 text-[11px] font-semibold text-white/85 backdrop-blur-md transition-colors hover:border-white/50 hover:text-white cursor-pointer opacity-0 pointer-events-none"
+          >
+            <Pause data-pause-icon class="h-3.5 w-3.5" aria-hidden="true" />
+            <Play data-play-icon class="hidden h-3.5 w-3.5" aria-hidden="true" />
+            <span data-toggle-label>Pausar preview</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tira editorial de 4 vivencias reales -->
+    <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        EVENT_EXPERIENCE_PILLARS.map((pillar) => (
+          <article class="group overflow-hidden rounded-[20px] border border-white/10 bg-obsidian transition-colors hover:border-white/25">
+            <div class="relative aspect-[16/10] overflow-hidden bg-elevated">
+              <Image
+                src={PILLAR_IMAGES[pillar.imageKey]}
+                alt={pillar.alt}
+                width={800}
+                height={500}
+                class="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+              />
+              <div
+                class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/15"
+                aria-hidden="true"
+              ></div>
+              <div class="absolute inset-x-4 bottom-3 flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold tracking-[0.2em] text-gold-light">{pillar.number}</span>
+                <span class="rounded-full bg-black/65 px-2.5 py-1 text-[10px] font-bold tracking-[0.12em] text-white/90 uppercase backdrop-blur-sm">
+                  {pillar.tag}
+                </span>
+              </div>
+            </div>
+
+            <div class="p-5">
+              <h3 class="text-lg font-bold tracking-tight text-white">{pillar.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-neutral-400">{pillar.description}</p>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <!-- Barra inferior de lanzamiento y conversión -->
+    <div class="mt-8 flex flex-col justify-between gap-6 rounded-[24px] border border-white/12 bg-elevated p-6 sm:p-8 lg:flex-row lg:items-center">
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-3 lg:flex-1 lg:gap-8">
+        <div>
+          <p class="text-[11px] font-bold tracking-[0.16em] text-neutral-400 uppercase">Fecha tentativa</p>
+          <p class="mt-1 text-sm font-semibold text-white">{UPCOMING_EVENT.tentativeDateLabel}</p>
+        </div>
+        <div>
+          <p class="text-[11px] font-bold tracking-[0.16em] text-neutral-400 uppercase">Ubicación</p>
+          <p class="mt-1 text-sm font-semibold text-white">{UPCOMING_EVENT.locationLabel}</p>
+        </div>
+        <div>
+          <p class="text-[11px] font-bold tracking-[0.16em] text-neutral-400 uppercase">Incluye</p>
+          <p class="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-gold-light">
+            <Sparkles class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{UPCOMING_EVENT.includedLabel}</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 shrink-0">
+        <a
+          href={UPCOMING_EVENT.ctaHref}
+          class="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-black transition-colors hover:bg-neutral-200"
+        >
+          <span>{UPCOMING_EVENT.ctaLabel}</span>
+          <ArrowRight class="h-4 w-4" aria-hidden="true" />
+        </a>
+
+        <button
+          type="button"
+          data-open-event-video
+          class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/40 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/10 cursor-pointer"
+        >
+          <Play class="h-3.5 w-3.5 fill-current text-gold-light" aria-hidden="true" />
+          <span>Ver video completo</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<EventVideoModal />
+
+<script>
+  const cinemaStage = document.getElementById('event-cinema-stage');
+  const ambientVideo = document.getElementById('event-ambient-video') as HTMLVideoElement | null;
+  const ambientToggle = document.getElementById('event-ambient-toggle') as HTMLButtonElement | null;
+
+  if (cinemaStage && ambientVideo) {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const navConn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const saveData = Boolean(navConn?.saveData);
+
+    let ambientLoaded = false;
+    let userPaused = false;
+    let modalPaused = false;
+    let inView = false;
+
+    const syncToggleUi = (playing: boolean) => {
+      if (!ambientToggle) return;
+      const pauseIcon = ambientToggle.querySelector<HTMLElement>('[data-pause-icon]');
+      const playIcon = ambientToggle.querySelector<HTMLElement>('[data-play-icon]');
+      const label = ambientToggle.querySelector<HTMLElement>('[data-toggle-label]');
+      ambientToggle.classList.remove('opacity-0', 'pointer-events-none');
+      if (playing) {
+        pauseIcon?.classList.remove('hidden');
+        playIcon?.classList.add('hidden');
+        ambientToggle.setAttribute('aria-label', 'Pausar vista previa en movimiento');
+        if (label) label.textContent = 'Pausar preview';
+      } else {
+        pauseIcon?.classList.add('hidden');
+        playIcon?.classList.remove('hidden');
+        ambientToggle.setAttribute('aria-label', 'Reanudar vista previa en movimiento');
+        if (label) label.textContent = 'Ver preview';
+      }
+    };
+
+    const startAmbientIfAllowed = () => {
+      if (prefersReducedMotion || saveData || userPaused || modalPaused || !inView) return;
+
+      if (!ambientLoaded && ambientVideo.dataset.src) {
+        ambientVideo.setAttribute('src', ambientVideo.dataset.src);
+        ambientVideo.load();
+        ambientLoaded = true;
+      }
+
+      if (ambientLoaded) {
+        ambientVideo
+          .play()
+          .then(() => {
+            ambientVideo.classList.remove('opacity-0');
+            ambientVideo.classList.add('opacity-100');
+            syncToggleUi(true);
+          })
+          .catch(() => {
+            // Si el navegador bloquea el autoplay silencioso, se mantiene el poster editorial.
+          });
+      }
+    };
+
+    if (!prefersReducedMotion && !saveData && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            inView = entry.isIntersecting;
+            if (inView) {
+              startAmbientIfAllowed();
+            } else if (ambientLoaded) {
+              ambientVideo.pause();
+            }
+          }
+        },
+        { rootMargin: '250px 0px' },
+      );
+      observer.observe(cinemaStage);
+    }
+
+    ambientToggle?.addEventListener('click', () => {
+      if (!ambientLoaded) return;
+      if (ambientVideo.paused) {
+        userPaused = false;
+        void ambientVideo.play().then(() => syncToggleUi(true)).catch(() => {});
+      } else {
+        userPaused = true;
+        ambientVideo.pause();
+        syncToggleUi(false);
+      }
+    });
+
+    window.addEventListener('levensmark:pause-ambient-video', () => {
+      modalPaused = true;
+      if (ambientLoaded) ambientVideo.pause();
+    });
+
+    window.addEventListener('levensmark:resume-ambient-video', () => {
+      modalPaused = false;
+      startAmbientIfAllowed();
+    });
+  }
+</script>

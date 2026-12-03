@@ -1,8 +1,9 @@
 ---
 import { Image } from 'astro:assets';
-import { ArrowLeft, Calendar, CheckCircle2, Lock, MapPin, Mountain } from 'lucide-astro';
+import { ArrowLeft, Calendar, CheckCircle2, Lock, MapPin, Mountain, Play } from 'lucide-astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import retiroImg from '../assets/images/exp-retiro.jpg';
+import EventVideoModal from '../components/EventVideoModal.astro';
+import eventPosterImg from '../assets/images/event-video-poster.jpg';
 import { UPCOMING_EVENT } from '../data/event';
 ---
 
@@ -26,15 +27,29 @@ import { UPCOMING_EVENT } from '../data/event';
       <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
         <!-- Columna izquierda: Resumen editorial de la experiencia -->
         <aside class="lg:sticky lg:top-28 lg:col-span-5">
-          <div class="overflow-hidden rounded-[24px] bg-obsidian">
+          <div class="group relative overflow-hidden rounded-[24px] border border-white/10 bg-obsidian">
             <Image
-              src={retiroImg}
-              alt="Comunidad disfrutando una inmersión al aire libre en la naturaleza"
-              width={900}
-              height={1000}
+              src={eventPosterImg}
+              alt="Participante lanzándose en tobogán extremo de agua rodeado de naturaleza en la experiencia Levensmark"
+              width={960}
+              height={540}
               loading="eager"
-              class="h-64 w-full object-cover object-[center_25%] sm:h-72"
+              class="h-64 w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] sm:h-72"
             />
+            <div
+              class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"
+              aria-hidden="true"
+            ></div>
+            <div class="absolute inset-0 flex items-end p-4 sm:p-5">
+              <button
+                type="button"
+                data-open-event-video
+                class="inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-black/70 px-4 py-2.5 text-xs font-bold text-white backdrop-blur-md transition-all hover:border-gold hover:bg-white hover:text-black cursor-pointer"
+              >
+                <Play class="h-3.5 w-3.5 fill-current text-gold-light" aria-hidden="true" />
+                <span>Ver video de la experiencia ({UPCOMING_EVENT.video.durationLabel})</span>
+              </button>
+            </div>
           </div>
 
           <div class="mt-7">
@@ -300,6 +315,8 @@ import { UPCOMING_EVENT } from '../data/event';
       </div>
     </div>
   </section>
+
+  <EventVideoModal />
 </BaseLayout>
 
 <script>

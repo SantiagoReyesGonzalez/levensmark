@@ -1,0 +1,126 @@
+---
+import { ArrowRight, Volume2, X } from 'lucide-astro';
+import { UPCOMING_EVENT } from '../data/event';
+---
+
+<div
+  id="event-video-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-hidden="true"
+  aria-labelledby="event-video-modal-title"
+  class="fixed inset-0 z-50 hidden items-center justify-center bg-black/92 p-4 backdrop-blur-md sm:p-8"
+>
+  <div
+    class="relative w-full max-w-5xl overflow-hidden rounded-[24px] border border-white/15 bg-obsidian shadow-2xl"
+    data-modal-panel
+  >
+    <div class="flex items-center justify-between gap-4 border-b border-white/10 px-5 py-4 sm:px-7">
+      <div class="flex min-w-0 items-center gap-3">
+        <span class="inline-flex h-2 w-2 shrink-0 rounded-full bg-gold" aria-hidden="true"></span>
+        <div class="min-w-0">
+          <h3 id="event-video-modal-title" class="truncate text-sm font-bold tracking-tight text-white sm:text-base">
+            {UPCOMING_EVENT.title} · Video oficial de la experiencia
+          </h3>
+          <p class="mt-0.5 flex items-center gap-1.5 text-[11px] text-neutral-400">
+            <Volume2 class="h-3.5 w-3.5 text-gold-light" aria-hidden="true" />
+            <span>{UPCOMING_EVENT.video.durationLabel} · HD con sonido</span>
+          </p>
+        </div>
+      </div>
+
+      <button
+        id="event-video-modal-close"
+        type="button"
+        aria-label="Cerrar video"
+        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-colors hover:border-white/40 hover:bg-white/15 cursor-pointer"
+      >
+        <X class="h-5 w-5" aria-hidden="true" />
+      </button>
+    </div>
+
+    <div class="relative aspect-video w-full bg-black">
+      <video
+        id="event-full-video"
+        controls
+        playsinline
+        preload="none"
+        data-src={UPCOMING_EVENT.video.fullUrl}
+        class="h-full w-full bg-black object-contain"
+      ></video>
+    </div>
+
+    <div class="flex flex-col gap-4 border-t border-white/10 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+      <p class="text-xs leading-relaxed text-neutral-300 sm:text-sm">
+        {UPCOMING_EVENT.tentativeDateLabel} · {UPCOMING_EVENT.includedLabel}
+      </p>
+      <a
+        href={UPCOMING_EVENT.ctaHref}
+        class="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 py-2.5 text-xs font-bold text-black transition-colors hover:bg-neutral-200 sm:text-sm"
+      >
+        <span>{UPCOMING_EVENT.ctaLabel}</span>
+        <ArrowRight class="h-4 w-4" aria-hidden="true" />
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const modal = document.getElementById('event-video-modal') as HTMLElement | null;
+  const fullVideo = document.getElementById('event-full-video') as HTMLVideoElement | null;
+  const closeBtn = document.getElementById('event-video-modal-close') as HTMLButtonElement | null;
+  const triggers = document.querySelectorAll<HTMLElement>('[data-open-event-video]');
+
+  let previousActiveElement: HTMLElement | null = null;
+
+  const openModal = () => {
+    if (!modal || !fullVideo) return;
+    previousActiveElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    if (!fullVideo.getAttribute('src') && fullVideo.dataset.src) {
+      fullVideo.setAttribute('src', fullVideo.dataset.src);
+      fullVideo.load();
+    }
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+
+    window.dispatchEvent(new CustomEvent('levensmark:pause-ambient-video'));
+    void fullVideo.play().catch(() => {
+      // El usuario puede presionar play manualmente si el navegador restringe el autoplay.
+    });
+
+    closeBtn?.focus();
+  };
+
+  const closeModal = () => {
+    if (!modal || modal.classList.contains('hidden')) return;
+    fullVideo?.pause();
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    window.dispatchEvent(new CustomEvent('levensmark:resume-ambient-video'));
+    previousActiveElement?.focus();
+  };
+
+  triggers.forEach((btn) => {
+    btn.addEventListener('click', openModal);
+  });
+
+  closeBtn?.addEventListener('click', closeModal);
+
+  modal?.addEventListener('click', (event) => {
+    if (event.target === modal) {
+      closeModal();
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+      closeModal();
+    }
+  });
+</script>
