@@ -9,18 +9,18 @@ import { UPCOMING_EVENT } from '../data/event';
   aria-modal="true"
   aria-hidden="true"
   aria-labelledby="event-video-modal-title"
-  class="fixed inset-0 z-50 hidden items-center justify-center bg-black/92 p-4 backdrop-blur-md sm:p-8"
+  class="fixed inset-0 z-50 hidden items-center justify-center bg-black/92 p-3 backdrop-blur-md sm:p-8"
 >
   <div
-    class="relative w-full max-w-5xl overflow-hidden rounded-[24px] border border-white/15 bg-obsidian shadow-2xl"
+    class="relative max-h-[92dvh] w-full max-w-5xl overflow-y-auto rounded-[20px] border border-white/15 bg-obsidian shadow-2xl sm:rounded-[24px]"
     data-modal-panel
   >
-    <div class="flex items-center justify-between gap-4 border-b border-white/10 px-5 py-4 sm:px-7">
+    <div class="flex items-center justify-between gap-4 border-b border-white/10 px-4 py-3 sm:px-7 sm:py-4">
       <div class="flex min-w-0 items-center gap-3">
         <span class="inline-flex h-2 w-2 shrink-0 rounded-full bg-gold" aria-hidden="true"></span>
         <div class="min-w-0">
           <h3 id="event-video-modal-title" class="truncate text-sm font-bold tracking-tight text-white sm:text-base">
-            {UPCOMING_EVENT.title} · Video oficial de la experiencia
+            {UPCOMING_EVENT.title}<span class="hidden sm:inline"> · Video oficial de la experiencia</span>
           </h3>
           <p class="mt-0.5 flex items-center gap-1.5 text-[11px] text-neutral-400">
             <Volume2 class="h-3.5 w-3.5 text-gold-light" aria-hidden="true" />
@@ -50,13 +50,13 @@ import { UPCOMING_EVENT } from '../data/event';
       ></video>
     </div>
 
-    <div class="flex flex-col gap-4 border-t border-white/10 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+    <div class="flex flex-col gap-4 border-t border-white/10 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-7 sm:py-4">
       <p class="text-xs leading-relaxed text-neutral-300 sm:text-sm">
         {UPCOMING_EVENT.tentativeDateLabel} · {UPCOMING_EVENT.includedLabel}
       </p>
       <a
         href={UPCOMING_EVENT.ctaHref}
-        class="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 py-2.5 text-xs font-bold text-black transition-colors hover:bg-neutral-200 sm:text-sm"
+        class="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 py-2.5 text-xs font-bold text-black transition-colors hover:bg-neutral-200 sm:w-auto sm:text-sm"
       >
         <span>{UPCOMING_EVENT.ctaLabel}</span>
         <ArrowRight class="h-4 w-4" aria-hidden="true" />

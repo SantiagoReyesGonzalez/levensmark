@@ -34,7 +34,7 @@ import { UPCOMING_EVENT } from '../data/event';
               width={960}
               height={540}
               loading="eager"
-              class="h-64 w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] sm:h-72"
+              class="aspect-video w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] sm:aspect-auto sm:h-72"
             />
             <div
               class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"
@@ -44,7 +44,7 @@ import { UPCOMING_EVENT } from '../data/event';
               <button
                 type="button"
                 data-open-event-video
-                class="inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-black/70 px-4 py-2.5 text-xs font-bold text-white backdrop-blur-md transition-all hover:border-gold hover:bg-white hover:text-black cursor-pointer"
+                class="inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-black/70 px-4 py-2.5 text-xs font-bold text-white backdrop-blur-md transition-all hover:border-gold hover:bg-white hover:text-black cursor-pointer whitespace-nowrap"
               >
                 <Play class="h-3.5 w-3.5 fill-current text-gold-light" aria-hidden="true" />
                 <span>Ver video de la experiencia ({UPCOMING_EVENT.video.durationLabel})</span>
