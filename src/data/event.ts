@@ -47,7 +47,7 @@ export const UPCOMING_EVENT: UpcomingEvent = {
     'Espacios guiados de propósito, liderazgo personal y comunidad Levensmark',
   ],
   ctaLabel: 'Reservar mi cupo',
-  ctaHref: '/evento',
+  ctaHref: '/evento/',
   video: {
     previewUrl: '/media/experiencia-preview.mp4',
     fullUrl: '/media/experiencia-full.mp4',

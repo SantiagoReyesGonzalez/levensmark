@@ -34,9 +34,9 @@ import { FOOTER_COLUMNS, SITE } from '../data/site';
         {
           FOOTER_COLUMNS.map((column) => (
             <div>
-              <h3 class="text-xs font-bold tracking-[0.16em] text-white uppercase">
+              <p class="text-xs font-bold tracking-[0.16em] text-white uppercase">
                 {column.title}
-              </h3>
+              </p>
               <ul class="mt-4 space-y-3">
                 {column.links.map((link) => (
                   <li>
@@ -60,10 +60,10 @@ import { FOOTER_COLUMNS, SITE } from '../data/site';
     >
       <p>© 2026 {SITE.name}. Todos los derechos reservados.</p>
       <div class="flex flex-wrap items-center gap-6">
-        <a href="/politica-privacidad" class="transition-colors hover:text-neutral-200">
+        <a href="/politica-privacidad/" class="transition-colors hover:text-neutral-200">
           Política de Privacidad
         </a>
-        <a href="/evento" class="transition-colors hover:text-neutral-200">
+        <a href="/evento/" class="transition-colors hover:text-neutral-200">
           Inscripción al Evento
         </a>
       </div>

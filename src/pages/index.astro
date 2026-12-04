@@ -9,12 +9,16 @@ import Manifesto from '../components/Manifesto.astro';
 import TeamSection from '../components/TeamSection.astro';
 import FinalCta from '../components/FinalCta.astro';
 import { SITE } from '../data/site';
+import { buildEventVideoSchema, buildOrganizationSchema, buildWebsiteSchema } from '../data/seo';
 ---
 
 <BaseLayout
-  title={`${SITE.name} | Comunidad, Propósito y Legado`}
-  description={SITE.description}
+  title={`${SITE.name} | Comunidad, Propósito y Experiencias en Vivo`}
+  description="Comunidad y escuela de vida en Colombia enfocada en propósito, salud, familia, finanzas y espiritualidad. Descubre retiros, eventos en vivo y Experiencia Sin Límites."
   canonicalPath="/"
+  ogImage="/og/levensmark-home.jpg"
+  ogImageAlt="Levensmark — Libera tu verdadero potencial en comunidad, propósito y experiencias en vivo"
+  structuredData={[buildOrganizationSchema(), buildWebsiteSchema(), buildEventVideoSchema()]}
 >
   <Hero />
   <EventLaunchShowcase />

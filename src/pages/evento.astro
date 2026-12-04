@@ -5,12 +5,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import EventVideoModal from '../components/EventVideoModal.astro';
 import eventPosterImg from '../assets/images/event-video-poster.jpg';
 import { UPCOMING_EVENT } from '../data/event';
+import { buildBreadcrumbSchema, buildUpcomingEventSchema } from '../data/seo';
 ---
 
 <BaseLayout
-  title={`${UPCOMING_EVENT.title} | Levensmark`}
-  description={UPCOMING_EVENT.subtitle}
-  canonicalPath="/evento"
+  title="Experiencia Sin Límites | Inscripción al Evento Levensmark"
+  description="Reserva tu cupo en Experiencia Sin Límites de Levensmark: juegos extremos, actividades al aire libre, gastronomía compartida y propósito en comunidad."
+  canonicalPath="/evento/"
+  ogImage="/og/levensmark-evento.jpg"
+  ogImageAlt="Experiencia Sin Límites — Lanzamiento presencial de Levensmark con juegos extremos y aire libre"
+  structuredData={[
+    buildUpcomingEventSchema(),
+    buildBreadcrumbSchema([
+      { name: 'Inicio', path: '/' },
+      { name: 'Experiencia Sin Límites', path: '/evento/' },
+    ]),
+  ]}
 >
   <section class="bg-black py-12 text-white sm:py-20">
     <div class="mx-auto max-w-6xl px-5 sm:px-8">
@@ -289,7 +299,7 @@ import { UPCOMING_EVENT } from '../data/event';
                   <span class="text-xs leading-relaxed text-neutral-200 sm:text-sm">
                     Acepto la{' '}
                     <a
-                      href="/politica-privacidad"
+                      href="/politica-privacidad/"
                       target="_blank"
                       rel="noopener noreferrer"
                       class="font-semibold text-gold-light underline underline-offset-4 hover:text-white"

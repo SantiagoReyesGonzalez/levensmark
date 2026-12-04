@@ -20,7 +20,7 @@ export const EXPERIENCES: ExperienceCard[] = [
     tag: 'Inscripciones abiertas',
     title: 'Experiencia Sin Límites',
     tagline: 'Desafía tu mente, rompe barreras y activa tu propósito al aire libre.',
-    href: '/evento',
+    href: '/evento/',
     image: retiroImg,
     imageAlt: 'Comunidad joven celebrando al aire libre en un retiro de montaña',
   },

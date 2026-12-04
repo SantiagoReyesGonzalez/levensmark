@@ -2,12 +2,21 @@
 import { ArrowLeft } from 'lucide-astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../data/site';
+import { buildBreadcrumbSchema } from '../data/seo';
 ---
 
 <BaseLayout
-  title="Política de Privacidad | Levensmark"
-  description="Política de privacidad y tratamiento de datos personales de Levensmark."
-  canonicalPath="/politica-privacidad"
+  title="Política de Privacidad y Tratamiento de Datos | Levensmark"
+  description="Consulta la política de privacidad, protección y tratamiento de datos personales de Levensmark y sus eventos presenciales."
+  canonicalPath="/politica-privacidad/"
+  ogImage="/og/levensmark-home.jpg"
+  ogImageAlt="Política de Privacidad y Tratamiento de Datos de Levensmark"
+  structuredData={[
+    buildBreadcrumbSchema([
+      { name: 'Inicio', path: '/' },
+      { name: 'Política de Privacidad', path: '/politica-privacidad/' },
+    ]),
+  ]}
 >
   <section class="bg-black py-12 text-white sm:py-16">
     <div class="mx-auto max-w-4xl px-5 sm:px-8">
@@ -167,7 +176,7 @@ import { SITE } from '../data/site';
           ¿Listo para vivir la próxima experiencia de Levensmark?
         </p>
         <a
-          href="/evento"
+          href="/evento/"
           class="rounded-full bg-neutral-950 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-gold-deep"
         >
           Reservar mi cupo

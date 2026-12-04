@@ -33,13 +33,13 @@ export const NAV_LINKS: NavLink[] = [
   { label: 'Propósito', href: '/#proposito' },
   { label: 'Experiencias', href: '/#experiencias' },
   { label: 'Pilares', href: '/#pilares' },
-  { label: 'Evento', href: '/evento' },
+  { label: 'Evento', href: '/evento/' },
   { label: 'Equipo', href: '/#equipo' },
 ];
 
 export const HEADER_CTA = {
   label: 'Reservar cupo',
-  href: '/evento',
+  href: '/evento/',
 };
 
 export const FOOTER_COLUMNS: FooterColumn[] = [
@@ -55,7 +55,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
   {
     title: 'Experiencias',
     links: [
-      { label: 'Experiencia Sin Límites', href: '/evento' },
+      { label: 'Experiencia Sin Límites', href: '/evento/' },
       { label: 'Retiros y Comunidad', href: '/#experiencias' },
       { label: 'El Libro Levensmark', href: '/#experiencias' },
       { label: 'Lista Prioritaria', href: '/#comunidad' },
@@ -64,9 +64,9 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
   {
     title: 'Legal y Ayuda',
     links: [
-      { label: 'Política de Privacidad', href: '/politica-privacidad' },
-      { label: 'Tratamiento de Datos', href: '/politica-privacidad#derechos' },
-      { label: 'Inscribirme al Evento', href: '/evento' },
+      { label: 'Política de Privacidad', href: '/politica-privacidad/' },
+      { label: 'Tratamiento de Datos', href: '/politica-privacidad/#derechos' },
+      { label: 'Inscribirme al Evento', href: '/evento/' },
     ],
   },
 ];

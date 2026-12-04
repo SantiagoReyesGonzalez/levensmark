@@ -1,0 +1,17 @@
+{
+  "name": "Levensmark",
+  "short_name": "Levensmark",
+  "description": "Comunidad, propósito y experiencias en vivo en salud, familia, finanzas y espiritualidad.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "es-CO",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
