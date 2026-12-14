@@ -30,9 +30,15 @@ import { HEADER_CTA, NAV_LINKS, SITE } from '../data/site';
         NAV_LINKS.map((item) => (
           <a
             href={item.href}
-            class="text-sm font-medium text-neutral-300 transition-colors hover:text-white whitespace-nowrap"
+            class:list={[
+              'text-sm transition-colors whitespace-nowrap inline-flex items-center gap-1.5',
+              item.featured
+                ? 'font-bold text-gold-light hover:text-white'
+                : 'font-medium text-neutral-300 hover:text-white',
+            ]}
           >
-            {item.label}
+            {item.featured && <span class="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true"></span>}
+            <span>{item.label}</span>
           </a>
         ))
       }
@@ -69,9 +75,15 @@ import { HEADER_CTA, NAV_LINKS, SITE } from '../data/site';
         NAV_LINKS.map((item) => (
           <a
             href={item.href}
-            class="mobile-nav-link rounded-xl px-3 py-3 text-base font-medium text-neutral-200 transition-colors hover:bg-white/5 hover:text-white"
+            class:list={[
+              'mobile-nav-link rounded-xl px-3 py-3 text-base transition-colors hover:bg-white/5 flex items-center gap-2',
+              item.featured
+                ? 'font-bold text-gold-light hover:text-white'
+                : 'font-medium text-neutral-200 hover:text-white',
+            ]}
           >
-            {item.label}
+            {item.featured && <span class="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true"></span>}
+            <span>{item.label}</span>
           </a>
         ))
       }

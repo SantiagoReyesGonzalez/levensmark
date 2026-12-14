@@ -1,19 +1,19 @@
 ---
 import { Image } from 'astro:assets';
-import { ArrowRight, Calendar, MapPin, Pause, Play, Sparkles, Volume2 } from 'lucide-astro';
+import { ArrowRight, Calendar, ExternalLink, MapPin, Pause, Play, Ticket, Volume2 } from 'lucide-astro';
 import eventPosterImg from '../assets/images/event-video-poster.jpg';
-import eventExtremosImg from '../assets/images/event-extremos.jpg';
-import eventAireLibreImg from '../assets/images/event-airelibre.jpg';
-import eventComidaImg from '../assets/images/event-comida.jpg';
+import heroStageImg from '../assets/images/hero-stage.jpg';
 import eventComunidadImg from '../assets/images/event-comunidad.jpg';
+import eventExtremosImg from '../assets/images/event-extremos.jpg';
+import eventComidaImg from '../assets/images/event-comida.jpg';
 import { EVENT_EXPERIENCE_PILLARS, UPCOMING_EVENT, type EventExperiencePillar } from '../data/event';
 import EventVideoModal from './EventVideoModal.astro';
 
 const PILLAR_IMAGES: Record<EventExperiencePillar['imageKey'], ImageMetadata> = {
-  extremos: eventExtremosImg,
-  airelibre: eventAireLibreImg,
-  comida: eventComidaImg,
-  comunidad: eventComunidadImg,
+  crece: heroStageImg,
+  conecta: eventComunidadImg,
+  disfruta: eventExtremosImg,
+  comparte: eventComidaImg,
 };
 ---
 
@@ -22,10 +22,13 @@ const PILLAR_IMAGES: Record<EventExperiencePillar['imageKey'], ImageMetadata> = 
     <!-- Encabezado editorial asimétrico -->
     <div class="grid grid-cols-1 items-end gap-8 lg:grid-cols-12 lg:gap-14">
       <div class="lg:col-span-7">
-        <p class="eyebrow-dot text-gold-light">{UPCOMING_EVENT.eyebrow}</p>
-        <h2 class="mt-4 text-4xl font-bold tracking-[-0.035em] text-white sm:text-6xl lg:text-[68px] leading-[0.98]">
-          {UPCOMING_EVENT.title}.
+        <p class="eyebrow-dot text-gold-light">Así se vive {UPCOMING_EVENT.title}</p>
+        <h2 class="mt-4 text-4xl font-bold tracking-[-0.035em] text-white sm:text-6xl lg:text-[64px] leading-[0.98]">
+          {UPCOMING_EVENT.slogan}
         </h2>
+        <p class="mt-3 text-base font-medium text-neutral-300 sm:text-lg">
+          {UPCOMING_EVENT.sloganDetail}
+        </p>
       </div>
 
       <div class="lg:col-span-5">
@@ -35,12 +38,18 @@ const PILLAR_IMAGES: Record<EventExperiencePillar['imageKey'], ImageMetadata> = 
         <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-neutral-400">
           <span class="inline-flex items-center gap-1.5 text-neutral-200">
             <Calendar class="h-3.5 w-3.5 text-gold-light" aria-hidden="true" />
-            {UPCOMING_EVENT.tentativeDateLabel}
+            {UPCOMING_EVENT.dateLabel}
           </span>
-          <span class="inline-flex items-center gap-1.5">
+          <a
+            href={UPCOMING_EVENT.mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 text-neutral-200 hover:text-gold-light transition-colors"
+          >
             <MapPin class="h-3.5 w-3.5 text-gold-light" aria-hidden="true" />
-            Sede natural reservada
-          </span>
+            <span>{UPCOMING_EVENT.locationFull}</span>
+            <ExternalLink class="h-3 w-3 opacity-70" aria-hidden="true" />
+          </a>
         </div>
       </div>
     </div>
@@ -54,7 +63,7 @@ const PILLAR_IMAGES: Record<EventExperiencePillar['imageKey'], ImageMetadata> = 
         >
           <Image
             src={eventPosterImg}
-            alt="Participante lanzándose en tobogán extremo de agua rodeado de naturaleza en la experiencia Levensmark"
+            alt="Participante disfrutando actividades de aventura al aire libre en EcoParque Ozagua"
             width={1280}
             height={720}
             class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
@@ -88,7 +97,7 @@ const PILLAR_IMAGES: Record<EventExperiencePillar['imageKey'], ImageMetadata> = 
           <div class="pointer-events-none absolute inset-x-0 top-0 z-10 hidden items-center justify-between gap-3 p-5 sm:flex sm:p-7">
             <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/55 px-3.5 py-1.5 text-xs font-bold tracking-[0.16em] text-white uppercase backdrop-blur-md whitespace-nowrap">
               <span class="h-2 w-2 rounded-full bg-gold" aria-hidden="true"></span>
-              Video real · Así se vive
+              Video real · EcoParque Ozagua
             </span>
 
             <span class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3.5 py-1.5 text-xs font-bold tracking-[0.14em] text-gold-light uppercase backdrop-blur-md whitespace-nowrap">
@@ -102,7 +111,7 @@ const PILLAR_IMAGES: Record<EventExperiencePillar['imageKey'], ImageMetadata> = 
             <button
               type="button"
               data-open-event-video
-              aria-label="Reproducir video completo de Experiencia Sin Límites con sonido"
+              aria-label="Reproducir video completo de LEVENSMARK EXPERIENCE 2026 con sonido"
               class="group/play flex flex-col items-center gap-3.5 cursor-pointer focus-visible:outline-none"
             >
               <span class="relative flex h-14 w-14 items-center justify-center rounded-full border border-white/55 bg-black/50 text-white shadow-2xl backdrop-blur-md transition-all duration-300 group-hover/play:scale-110 group-hover/play:border-gold group-hover/play:bg-white group-hover/play:text-black sm:h-24 sm:w-24">
@@ -117,7 +126,7 @@ const PILLAR_IMAGES: Record<EventExperiencePillar['imageKey'], ImageMetadata> = 
           <!-- Pie cinemático y control discreto de preview (desktop) -->
           <div class="absolute inset-x-0 bottom-0 z-10 hidden items-end justify-between gap-4 p-5 sm:flex sm:p-7">
             <p class="pointer-events-none text-xs font-semibold tracking-[0.14em] text-white/90 uppercase sm:text-sm">
-              Desafía tu mente · Rompe barreras · Supera tus miedos
+              Crece · Conecta · Disfruta · Comparte
             </p>
 
             <button
@@ -140,7 +149,7 @@ const PILLAR_IMAGES: Record<EventExperiencePillar['imageKey'], ImageMetadata> = 
             <span>Video real · HD con sonido</span>
           </div>
           <p class="mt-1 text-xs leading-relaxed text-neutral-300">
-            Desafía tu mente · Rompe barreras · Supera tus miedos
+            Crece · Conecta · Disfruta · Comparte
           </p>
           <button
             type="button"
@@ -154,7 +163,7 @@ const PILLAR_IMAGES: Record<EventExperiencePillar['imageKey'], ImageMetadata> = 
       </div>
     </div>
 
-    <!-- Tira editorial de 4 vivencias reales -->
+    <!-- Tira editorial de 4 vivencias reales: CRECE · CONECTA · DISFRUTA · COMPARTE -->
     <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {
         EVENT_EXPERIENCE_PILLARS.map((pillar) => (
@@ -192,39 +201,48 @@ const PILLAR_IMAGES: Record<EventExperiencePillar['imageKey'], ImageMetadata> = 
     <div class="mt-8 flex flex-col justify-between gap-6 rounded-[24px] border border-white/12 bg-elevated p-6 sm:p-8 lg:flex-row lg:items-center">
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-3 lg:flex-1 lg:gap-8">
         <div>
-          <p class="text-[11px] font-bold tracking-[0.16em] text-neutral-400 uppercase">Fecha tentativa</p>
-          <p class="mt-1 text-sm font-semibold text-white">{UPCOMING_EVENT.tentativeDateLabel}</p>
+          <p class="text-[11px] font-bold tracking-[0.16em] text-neutral-400 uppercase">Fecha y horario</p>
+          <p class="mt-1 text-sm font-semibold text-white">{UPCOMING_EVENT.dateLabel}</p>
+          <p class="mt-0.5 text-xs text-neutral-400">{UPCOMING_EVENT.timeLabel}</p>
         </div>
         <div>
-          <p class="text-[11px] font-bold tracking-[0.16em] text-neutral-400 uppercase">Ubicación</p>
-          <p class="mt-1 text-sm font-semibold text-white">{UPCOMING_EVENT.locationLabel}</p>
+          <p class="text-[11px] font-bold tracking-[0.16em] text-neutral-400 uppercase">Lugar</p>
+          <a
+            href={UPCOMING_EVENT.mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:text-gold-light transition-colors"
+          >
+            <span>{UPCOMING_EVENT.locationFull}</span>
+            <ExternalLink class="h-3.5 w-3.5 text-gold-light" aria-hidden="true" />
+          </a>
+          <p class="mt-0.5 text-xs text-neutral-400">Ver en Google Maps</p>
         </div>
         <div>
-          <p class="text-[11px] font-bold tracking-[0.16em] text-neutral-400 uppercase">Incluye</p>
+          <p class="text-[11px] font-bold tracking-[0.16em] text-neutral-400 uppercase">Entradas todo incluido</p>
           <p class="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-gold-light">
-            <Sparkles class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>{UPCOMING_EVENT.includedLabel}</span>
+            <Ticket class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Adultos $70.000 · Niños $50.000</span>
           </p>
+          <p class="mt-0.5 text-xs text-neutral-400">Refrigerios, almuerzo, aventura y conferencia</p>
         </div>
       </div>
 
       <div class="flex flex-col gap-3 shrink-0 sm:flex-row sm:flex-wrap sm:items-center">
         <a
-          href={UPCOMING_EVENT.ctaHref}
+          href={UPCOMING_EVENT.reserveHref}
           class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-black transition-colors hover:bg-neutral-200 sm:w-auto"
         >
           <span>{UPCOMING_EVENT.ctaLabel}</span>
           <ArrowRight class="h-4 w-4" aria-hidden="true" />
         </a>
 
-        <button
-          type="button"
-          data-open-event-video
-          class="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/25 bg-black/40 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/10 cursor-pointer sm:w-auto"
+        <a
+          href={UPCOMING_EVENT.ctaHref}
+          class="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/25 bg-black/40 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/10 sm:w-auto"
         >
-          <Play class="h-3.5 w-3.5 fill-current text-gold-light" aria-hidden="true" />
-          <span>Ver video completo</span>
-        </button>
+          <span>Ver detalles y agenda</span>
+        </a>
       </div>
     </div>
   </div>

@@ -127,7 +127,7 @@ import logoImg from '../assets/images/logo-levensmark.png';
           <div>
             <p class="eyebrow-dot text-gold-light">Gestión en tiempo real</p>
             <h1 id="admin-event-title" class="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              Experiencia Sin Límites
+              LEVENSMARK EXPERIENCE 2026
             </h1>
             <p id="admin-event-meta" class="mt-1 text-sm text-neutral-400">
               Cargando información del evento...
@@ -155,20 +155,27 @@ import logoImg from '../assets/images/logo-levensmark.png';
           </div>
         </div>
 
-        <!-- 3 KPIs -->
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <!-- 4 KPIs -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div class="rounded-2xl border border-white/10 bg-elevated p-5">
             <span class="text-xs font-semibold tracking-wider text-neutral-400 uppercase">
-              Inscritos al evento
+              Reservas
             </span>
             <p id="stat-total-reg" class="mt-2 text-3xl font-bold text-white">0</p>
           </div>
 
           <div class="rounded-2xl border border-white/10 bg-elevated p-5">
             <span class="text-xs font-semibold tracking-wider text-neutral-400 uppercase">
+              Total personas
+            </span>
+            <p id="stat-total-attendees" class="mt-2 text-3xl font-bold text-gold-light">0</p>
+          </div>
+
+          <div class="rounded-2xl border border-white/10 bg-elevated p-5">
+            <span class="text-xs font-semibold tracking-wider text-neutral-400 uppercase">
               Últimos 7 días
             </span>
-            <p id="stat-recent-reg" class="mt-2 text-3xl font-bold text-gold-light">0</p>
+            <p id="stat-recent-reg" class="mt-2 text-3xl font-bold text-white">0</p>
           </div>
 
           <div class="rounded-2xl border border-white/10 bg-elevated p-5">
@@ -220,6 +227,7 @@ import logoImg from '../assets/images/logo-levensmark.png';
                 <tr>
                   <th class="px-5 py-3.5">Persona</th>
                   <th class="px-5 py-3.5">Contacto</th>
+                  <th class="px-5 py-3.5">Cupos / Estimado</th>
                   <th class="px-5 py-3.5">Ciudad / Edad</th>
                   <th class="px-5 py-3.5">Origen e interés</th>
                   <th class="px-5 py-3.5">Fecha</th>
@@ -265,6 +273,9 @@ import logoImg from '../assets/images/logo-levensmark.png';
         phone: string;
         city: string;
         age: number;
+        adults_count: number;
+        children_count: number;
+        estimated_total_cop: number;
         referral_source: string;
         interest: string | null;
         created_at: string;
@@ -290,6 +301,7 @@ import logoImg from '../assets/images/logo-levensmark.png';
       const eventTitleEl = document.getElementById('admin-event-title');
       const eventMetaEl = document.getElementById('admin-event-meta');
       const statTotalReg = document.getElementById('stat-total-reg');
+      const statTotalAttendees = document.getElementById('stat-total-attendees');
       const statRecentReg = document.getElementById('stat-recent-reg');
       const statTotalSub = document.getElementById('stat-total-sub');
 
@@ -319,6 +331,8 @@ import logoImg from '../assets/images/logo-levensmark.png';
           timeStyle: 'short',
         }).format(d);
       };
+
+      const formatCop = (val: number) => `$${new Intl.NumberFormat('es-CO').format(val)} COP`;
 
       const escapeHtml = (val: unknown) =>
         String(val ?? '')
@@ -370,7 +384,13 @@ import logoImg from '../assets/images/logo-levensmark.png';
             regEmpty.classList.add('hidden');
             regTbody.innerHTML = filteredRegs
               .map(
-                (r) => `
+                (r) => {
+                  const adults = Number(r.adults_count ?? 1);
+                  const children = Number(r.children_count ?? 0);
+                  const estimated = Number(r.estimated_total_cop ?? adults * 70000 + children * 50000);
+                  const adultsTxt = adults === 1 ? '1 adulto' : `${adults} adultos`;
+                  const childrenTxt = children === 1 ? '1 niño' : `${children} niños`;
+                  return `
                   <tr class="hover:bg-white/[0.02]">
                     <td class="px-5 py-4 align-top">
                       <p class="font-semibold text-white">${escapeHtml(r.full_name)}</p>
@@ -378,6 +398,10 @@ import logoImg from '../assets/images/logo-levensmark.png';
                     <td class="px-5 py-4 align-top text-xs space-y-1">
                       <a href="mailto:${escapeHtml(r.email)}" class="block text-neutral-300 hover:text-white underline underline-offset-2">${escapeHtml(r.email)}</a>
                       <a href="https://wa.me/57${escapeHtml(r.phone)}" target="_blank" rel="noopener noreferrer" class="inline-block font-semibold text-gold-light hover:underline">WhatsApp: ${escapeHtml(r.phone)}</a>
+                    </td>
+                    <td class="px-5 py-4 align-top text-xs whitespace-nowrap">
+                      <p class="font-semibold text-white">${escapeHtml(adultsTxt)} · ${escapeHtml(childrenTxt)}</p>
+                      <p class="mt-0.5 font-semibold text-gold-light">${escapeHtml(formatCop(estimated))}</p>
                     </td>
                     <td class="px-5 py-4 align-top text-xs">
                       <p class="text-white">${escapeHtml(r.city)}</p>
@@ -402,7 +426,8 @@ import logoImg from '../assets/images/logo-levensmark.png';
                       </button>
                     </td>
                   </tr>
-                `
+                `;
+                }
               )
               .join('');
           }
@@ -458,9 +483,11 @@ import logoImg from '../assets/images/logo-levensmark.png';
 
         const data = (await res.json().catch(() => null)) as {
           ok?: boolean;
-          activeEvent?: { title?: string; event_date?: string; modality?: string } | null;
+          activeEvent?: { title?: string; event_date?: string; location?: string } | null;
           stats?: {
             totalRegistrations: number;
+            totalAttendees: number;
+            totalEstimatedCop: number;
             last7DaysRegistrations: number;
             totalSubscribers: number;
           };
@@ -474,14 +501,18 @@ import logoImg from '../assets/images/logo-levensmark.png';
         }
 
         if (data.activeEvent && eventTitleEl && eventMetaEl) {
-          eventTitleEl.textContent = data.activeEvent.title ?? 'Experiencia Sin Límites';
-          eventMetaEl.textContent = `${data.activeEvent.event_date ?? ''} · ${data.activeEvent.modality ?? ''}`;
+          eventTitleEl.textContent = data.activeEvent.title ?? 'LEVENSMARK EXPERIENCE 2026';
+          const estTxt = data.stats?.totalEstimatedCop
+            ? ` · Total estimado: ${formatCop(data.stats.totalEstimatedCop)}`
+            : '';
+          eventMetaEl.textContent = `${data.activeEvent.event_date ?? ''} · ${data.activeEvent.location ?? ''}${estTxt}`;
         }
 
         registrationsData = data.registrations ?? [];
         subscribersData = data.subscribers ?? [];
 
         if (statTotalReg) statTotalReg.textContent = String(data.stats?.totalRegistrations ?? registrationsData.length);
+        if (statTotalAttendees) statTotalAttendees.textContent = String(data.stats?.totalAttendees ?? registrationsData.length);
         if (statRecentReg) statRecentReg.textContent = String(data.stats?.last7DaysRegistrations ?? 0);
         if (statTotalSub) statTotalSub.textContent = String(data.stats?.totalSubscribers ?? subscribersData.length);
 
@@ -623,7 +654,7 @@ import logoImg from '../assets/images/logo-levensmark.png';
         const rows =
           activeTab === 'registrations'
             ? [
-                ['ID', 'Nombre', 'Correo', 'Teléfono', 'Ciudad', 'Edad', 'Origen', 'Interés', 'Fecha'],
+                ['ID', 'Nombre', 'Correo', 'Teléfono', 'Ciudad', 'Edad', 'Adultos', 'Niños', 'Total Estimado COP', 'Origen', 'Interés', 'Fecha'],
                 ...registrationsData.map((r) => [
                   r.id,
                   r.full_name,
@@ -631,6 +662,9 @@ import logoImg from '../assets/images/logo-levensmark.png';
                   r.phone,
                   r.city,
                   r.age,
+                  r.adults_count ?? 1,
+                  r.children_count ?? 0,
+                  r.estimated_total_cop ?? 70000,
                   r.referral_source,
                   r.interest ?? '',
                   formatBogotaDate(r.created_at),

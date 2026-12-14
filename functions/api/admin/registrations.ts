@@ -9,6 +9,13 @@ function jsonResponse(body: Record<string, unknown>, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: jsonHeaders });
 }
 
+interface RegistrationStatsRow {
+  adults_count?: number;
+  children_count?: number;
+  estimated_total_cop?: number;
+  created_at?: string;
+}
+
 export const onRequestGet: PagesFunction<AdminEnv> = async (context) => {
   if (!(await verifyAdminSession(context.request, context.env))) {
     return jsonResponse({ ok: false, message: 'No autorizado.' }, 401);
@@ -20,25 +27,39 @@ export const onRequestGet: PagesFunction<AdminEnv> = async (context) => {
   }
 
   try {
-    const activeEvent = await db
+    let activeEvent = await db
       .prepare(
-        `SELECT id, slug, title, event_date, location, modality, status
+        `SELECT id, slug, title, event_date, event_time, location, modality, status
          FROM events
-         WHERE slug = 'experiencia-sin-limites-2027'
+         WHERE slug = 'levensmark-experience-2026'
          LIMIT 1`
       )
       .first();
 
+    if (!activeEvent) {
+      activeEvent = await db
+        .prepare(
+          `SELECT id, slug, title, event_date, event_time, location, modality, status
+           FROM events
+           ORDER BY id DESC
+           LIMIT 1`
+        )
+        .first();
+    }
+
     const registrationsResult = await db
       .prepare(
         `SELECT r.id, r.full_name, r.email, r.phone, r.city, r.age,
+                COALESCE(r.adults_count, 1) AS adults_count,
+                COALESCE(r.children_count, 0) AS children_count,
+                COALESCE(r.estimated_total_cop, 70000) AS estimated_total_cop,
                 r.referral_source, r.interest, r.created_at,
                 e.title AS event_title, e.slug AS event_slug
          FROM registrations r
          LEFT JOIN events e ON e.id = r.event_id
          ORDER BY r.created_at DESC`
       )
-      .all();
+      .all<RegistrationStatsRow>();
 
     const subscribersResult = await db
       .prepare(
@@ -52,16 +73,30 @@ export const onRequestGet: PagesFunction<AdminEnv> = async (context) => {
     const subscribers = subscribersResult.results ?? [];
 
     const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-    const last7DaysRegistrations = registrations.filter((row) => {
-      const created = Date.parse(String((row as { created_at?: string }).created_at ?? ''));
-      return Number.isFinite(created) && created >= sevenDaysAgo;
-    }).length;
+    let last7DaysRegistrations = 0;
+    let totalAttendees = 0;
+    let totalEstimatedCop = 0;
+
+    for (const row of registrations) {
+      const adults = Number(row.adults_count ?? 1);
+      const children = Number(row.children_count ?? 0);
+      const estimated = Number(row.estimated_total_cop ?? adults * 70000 + children * 50000);
+      totalAttendees += adults + children;
+      totalEstimatedCop += estimated;
+
+      const created = Date.parse(String(row.created_at ?? ''));
+      if (Number.isFinite(created) && created >= sevenDaysAgo) {
+        last7DaysRegistrations += 1;
+      }
+    }
 
     return jsonResponse({
       ok: true,
       activeEvent: activeEvent ?? null,
       stats: {
         totalRegistrations: registrations.length,
+        totalAttendees,
+        totalEstimatedCop,
         last7DaysRegistrations,
         totalSubscribers: subscribers.length,
       },

@@ -1,0 +1,537 @@
+---
+import { Image } from 'astro:assets';
+import {
+  ArrowDown,
+  ArrowLeft,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  MapPin,
+  Mic2,
+  Play,
+  ShieldCheck,
+  Sparkles,
+  Ticket,
+  Users,
+} from 'lucide-astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EventCountdown from '../components/EventCountdown.astro';
+import EventRegistrationForm from '../components/EventRegistrationForm.astro';
+import EventVideoModal from '../components/EventVideoModal.astro';
+import heroOutdoorImg from '../assets/images/exp-retiro.jpg';
+import eventPosterImg from '../assets/images/event-video-poster.jpg';
+import heroStageImg from '../assets/images/hero-stage.jpg';
+import eventComunidadImg from '../assets/images/event-comunidad.jpg';
+import eventExtremosImg from '../assets/images/event-extremos.jpg';
+import eventComidaImg from '../assets/images/event-comida.jpg';
+import eventAireLibreImg from '../assets/images/event-airelibre.jpg';
+import {
+  EVENT_EXPERIENCE_PILLARS,
+  UPCOMING_EVENT,
+  type EventExperiencePillar,
+} from '../data/event';
+import {
+  buildBreadcrumbSchema,
+  buildEventVideoSchema,
+  buildUpcomingEventSchema,
+} from '../data/seo';
+
+const PILLAR_IMAGES: Record<EventExperiencePillar['imageKey'], ImageMetadata> = {
+  crece: heroStageImg,
+  conecta: eventComunidadImg,
+  disfruta: eventExtremosImg,
+  comparte: eventComidaImg,
+};
+---
+
+<BaseLayout
+  title="LEVENSMARK EXPERIENCE 2026 | Domingo 27 de diciembre · EcoParque Ozagua"
+  description="Un año termina. Una nueva historia comienza. Vive LEVENSMARK EXPERIENCE 2026 el 27 de diciembre en EcoParque Ozagua, Sibaté: conferencia, aventura, almuerzo e integración."
+  canonicalPath="/experience-2026/"
+  ogImage="/og/levensmark-experience-2026.jpg"
+  ogImageAlt="LEVENSMARK EXPERIENCE 2026 — 27 de diciembre en EcoParque Ozagua, Sibaté"
+  structuredData={[
+    buildUpcomingEventSchema(),
+    buildEventVideoSchema(),
+    buildBreadcrumbSchema([
+      { name: 'Inicio', path: '/' },
+      { name: 'LEVENSMARK EXPERIENCE 2026', path: '/experience-2026/' },
+    ]),
+  ]}
+>
+  <!-- BLOQUE 1: Hero de Campaña (Jerarquía visual oficial del brief) -->
+  <section class="relative overflow-hidden bg-black pb-16 pt-8 text-white sm:pb-24 sm:pt-12">
+    <div class="mx-auto max-w-[1440px] px-4 sm:px-8">
+      <div class="mb-5">
+        <a
+          href="/"
+          class="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-neutral-400 uppercase transition-colors hover:text-white"
+        >
+          <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+          Volver al inicio
+        </a>
+      </div>
+
+      <div class="relative overflow-hidden rounded-[26px] border border-white/12 bg-obsidian sm:rounded-[32px]">
+        <Image
+          src={heroOutdoorImg}
+          alt="Familias y amigos disfrutando un encuentro transformador al aire libre en LEVENSMARK EXPERIENCE 2026"
+          width={1600}
+          height={900}
+          loading="eager"
+          fetchpriority="high"
+          class="absolute inset-0 h-full w-full object-cover object-[70%_25%] opacity-55 sm:object-center"
+        />
+        <div
+          class="absolute inset-0 bg-gradient-to-t from-black via-black/75 to-black/45"
+          aria-hidden="true"
+        ></div>
+        <div
+          class="absolute inset-0 bg-gradient-to-r from-black/95 via-black/75 to-transparent"
+          aria-hidden="true"
+        ></div>
+
+        <div class="relative z-10 p-6 sm:p-12 lg:p-16">
+          <div class="max-w-3xl">
+            <p class="eyebrow-dot text-gold-light">
+              Cierre de año · EcoParque Ozagua, Sibaté
+            </p>
+
+            <h1 class="mt-4 text-4xl font-bold tracking-[-0.035em] text-white sm:text-6xl lg:text-[70px] leading-[0.98]">
+              Un año termina.
+              <br />
+              Una nueva historia comienza.
+            </h1>
+
+            <p class="mt-5 text-base font-extrabold tracking-[0.18em] text-gold-light uppercase sm:text-xl">
+              {UPCOMING_EVENT.title}
+            </p>
+            <p class="mt-1.5 text-xl font-bold tracking-tight text-white sm:text-2xl">
+              {UPCOMING_EVENT.slogan}
+            </p>
+            <p class="mt-3 max-w-xl text-sm leading-relaxed text-neutral-300 sm:text-base">
+              {UPCOMING_EVENT.sloganDetail}
+            </p>
+
+            <!-- Datos clave + cuenta regresiva -->
+            <div class="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div class="rounded-2xl border border-white/12 bg-black/65 px-4 py-3.5 backdrop-blur-md">
+                <p class="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.16em] text-gold-light uppercase">
+                  <Calendar class="h-3.5 w-3.5" aria-hidden="true" />
+                  Fecha y horario
+                </p>
+                <p class="mt-1 text-sm font-semibold text-white">{UPCOMING_EVENT.dateLabel}</p>
+                <p class="text-xs text-neutral-400">{UPCOMING_EVENT.timeLabel}</p>
+              </div>
+
+              <div class="rounded-2xl border border-white/12 bg-black/65 px-4 py-3.5 backdrop-blur-md">
+                <p class="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.16em] text-gold-light uppercase">
+                  <MapPin class="h-3.5 w-3.5" aria-hidden="true" />
+                  Ubicación
+                </p>
+                <p class="mt-1 text-sm font-semibold text-white">{UPCOMING_EVENT.locationName}</p>
+                <p class="text-xs text-neutral-400">Sibaté, Cundinamarca</p>
+              </div>
+
+              <div class="rounded-2xl border border-white/12 bg-black/65 px-4 py-3.5 backdrop-blur-md">
+                <p class="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.16em] text-gold-light uppercase">
+                  <Ticket class="h-3.5 w-3.5" aria-hidden="true" />
+                  Entradas
+                </p>
+                <p class="mt-1 text-sm font-semibold text-white">Adultos $70.000 COP</p>
+                <p class="text-xs text-neutral-400">Niños $50.000 COP (5+ años)</p>
+              </div>
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center gap-4">
+              <a
+                href="#reservar"
+                class="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-black transition-colors hover:bg-neutral-200"
+              >
+                <span>Reservar mi lugar</span>
+                <ArrowDown class="h-4 w-4" aria-hidden="true" />
+              </a>
+
+              <button
+                type="button"
+                data-open-event-video
+                class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/50 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:border-white/60 hover:bg-white/10 cursor-pointer"
+              >
+                <Play class="h-3.5 w-3.5 fill-current text-gold-light" aria-hidden="true" />
+                <span>Ver video real ({UPCOMING_EVENT.video.durationLabel})</span>
+              </button>
+
+              <EventCountdown />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOQUE 2: Historia y Propósito (Banda blanca editorial + video limpio) -->
+  <section class="bg-white py-20 text-neutral-950 sm:py-28">
+    <div class="mx-auto max-w-[1440px] px-5 sm:px-8">
+      <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
+        <div class="lg:col-span-6 space-y-6">
+          <p class="eyebrow-dot text-neutral-900">Por qué vivir esta experiencia</p>
+          <h2 class="text-3xl font-bold tracking-[-0.03em] text-neutral-950 sm:text-5xl leading-[1.06]">
+            ¿Y si este año decides despedirlo de una manera diferente?
+          </h2>
+          <p class="text-base leading-relaxed text-neutral-600 sm:text-lg">
+            El 2026 está llegando a su final. Es momento de hacer una pausa, compartir con las personas que queremos, celebrar lo vivido y mirar hacia lo que viene.
+          </p>
+          <p class="text-base leading-relaxed text-neutral-600 sm:text-lg">
+            No se trata solamente de terminar un año. Se trata de crear recuerdos, fortalecer relaciones y comenzar a mirar el futuro con nuevos propósitos.
+          </p>
+
+          <blockquote class="rounded-2xl border-l-4 border-gold bg-stone p-5 text-base font-semibold italic leading-relaxed text-neutral-900 sm:text-lg">
+            «¡Yo quiero terminar el año así! Quiero vivirlo con mi familia, mi pareja o mis amigos.»
+          </blockquote>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="overflow-hidden rounded-[24px] border border-neutral-200 bg-black shadow-xl">
+            <div class="relative aspect-video w-full overflow-hidden">
+              <Image
+                src={eventPosterImg}
+                alt="Aventura y alegría en EcoParque Ozagua durante encuentro comunitario Levensmark"
+                width={1280}
+                height={720}
+                class="h-full w-full object-cover"
+              />
+              <div
+                class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-black/20"
+                aria-hidden="true"
+              ></div>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <button
+                  type="button"
+                  data-open-event-video
+                  aria-label="Reproducir video promocional con sonido"
+                  class="group/play flex h-16 w-16 items-center justify-center rounded-full border border-white/60 bg-black/55 text-white backdrop-blur-md transition-all hover:scale-110 hover:bg-white hover:text-black cursor-pointer sm:h-20 sm:w-20"
+                >
+                  <Play class="ml-1 h-7 w-7 fill-current" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-obsidian px-5 py-4 text-white">
+              <div>
+                <p class="text-xs font-bold tracking-[0.14em] text-gold-light uppercase">Así se vive la experiencia</p>
+                <p class="mt-0.5 text-xs text-neutral-400">Video con sonido · {UPCOMING_EVENT.video.durationLabel}</p>
+              </div>
+              <button
+                type="button"
+                data-open-event-video
+                class="rounded-full bg-white px-4 py-2 text-xs font-bold text-black transition-colors hover:bg-neutral-200 cursor-pointer"
+              >
+                Reproducir ahora
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOQUE 3: Lo que vas a vivir — CRECE · CONECTA · DISFRUTA · COMPARTE -->
+  <section class="bg-black py-20 text-white sm:py-28">
+    <div class="mx-auto max-w-[1440px] px-5 sm:px-8">
+      <div class="max-w-2xl">
+        <p class="eyebrow-dot text-gold-light">Lo que vas a vivir</p>
+        <h2 class="mt-4 text-3xl font-bold tracking-[-0.03em] text-white sm:text-5xl leading-[1.05]">
+          Crece. Conecta. Disfruta. Comparte.
+        </h2>
+        <p class="mt-4 text-base leading-relaxed text-neutral-400 sm:text-lg">
+          Una jornada diseñada para combinar momentos felices, nuevas conexiones, aventura en la naturaleza y crecimiento personal.
+        </p>
+      </div>
+
+      <div class="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          EVENT_EXPERIENCE_PILLARS.map((pillar) => (
+            <article class="group overflow-hidden rounded-[22px] border border-white/10 bg-obsidian transition-colors hover:border-white/25">
+              <div class="relative aspect-[16/10] overflow-hidden bg-elevated">
+                <Image
+                  src={PILLAR_IMAGES[pillar.imageKey]}
+                  alt={pillar.alt}
+                  width={800}
+                  height={500}
+                  class="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                />
+                <div
+                  class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/15"
+                  aria-hidden="true"
+                ></div>
+                <div class="absolute inset-x-4 bottom-3 flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold tracking-[0.2em] text-gold-light">{pillar.number}</span>
+                  <span class="rounded-full bg-black/65 px-2.5 py-1 text-[10px] font-bold tracking-[0.12em] text-white/90 uppercase backdrop-blur-sm">
+                    {pillar.tag}
+                  </span>
+                </div>
+              </div>
+
+              <div class="p-6">
+                <h3 class="text-xl font-bold tracking-tight text-white">{pillar.title}</h3>
+                <p class="mt-2.5 text-sm leading-relaxed text-neutral-400">{pillar.description}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOQUE 4: Conferencia Principal -->
+  <section class="bg-obsidian py-20 text-white sm:py-28">
+    <div class="mx-auto max-w-[1440px] px-5 sm:px-8">
+      <div class="grid grid-cols-1 items-center gap-10 overflow-hidden rounded-[28px] border border-gold/25 bg-black p-6 sm:p-10 lg:grid-cols-12 lg:gap-14 lg:p-14">
+        <div class="lg:col-span-6">
+          <div class="overflow-hidden rounded-[20px] bg-elevated">
+            <Image
+              src={heroStageImg}
+              alt="Conferencia principal NO DEJES TU VIDA EN AUTOMÁTICO en escenario"
+              width={1000}
+              height={700}
+              class="h-72 w-full object-cover object-[70%_20%] sm:h-96"
+            />
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <span class="inline-flex items-center gap-2 rounded-full border border-gold/35 bg-gold/10 px-4 py-1.5 text-[11px] font-bold tracking-[0.16em] text-gold-light uppercase">
+            <Mic2 class="h-3.5 w-3.5" aria-hidden="true" />
+            {UPCOMING_EVENT.keynote.eyebrow}
+          </span>
+
+          <h2 class="mt-5 text-3xl font-extrabold tracking-[-0.03em] text-white sm:text-5xl leading-[1.03]">
+            {UPCOMING_EVENT.keynote.title}
+          </h2>
+
+          <p class="mt-4 text-xl font-semibold text-gold-light sm:text-2xl">
+            {UPCOMING_EVENT.keynote.subtitle}
+          </p>
+
+          <p class="mt-5 text-base leading-relaxed text-neutral-300 sm:text-lg">
+            {UPCOMING_EVENT.keynote.description}
+          </p>
+
+          <div class="mt-8">
+            <a
+              href="#reservar"
+              class="inline-flex items-center gap-2 rounded-full bg-gold px-7 py-3.5 text-sm font-bold text-black transition-colors hover:bg-gold-light"
+            >
+              <span>Asegurar mi cupo en la conferencia</span>
+              <ArrowDown class="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOQUE 5: Todo lo que incluye & Entradas (Banda blanca de alta conversión) -->
+  <section class="bg-white py-20 text-neutral-950 sm:py-28">
+    <div class="mx-auto max-w-[1440px] px-5 sm:px-8">
+      <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
+        <!-- Qué incluye -->
+        <div class="lg:col-span-6">
+          <p class="eyebrow-dot text-neutral-900">Experiencia todo incluido</p>
+          <h2 class="mt-4 text-3xl font-bold tracking-[-0.03em] text-neutral-950 sm:text-4xl leading-[1.08]">
+            Todo lo que incluye tu entrada.
+          </h2>
+          <p class="mt-4 text-base leading-relaxed text-neutral-600">
+            Solo llega con disposición para disfrutar. Nosotros nos encargamos de cada detalle de alimentación, seguridad, aventura y contenido.
+          </p>
+
+          <ul class="mt-8 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            {
+              UPCOMING_EVENT.includedItems.map((item) => (
+                <li class="flex items-start gap-3 rounded-2xl border border-neutral-200 bg-stone p-4 text-sm font-semibold text-neutral-900">
+                  <CheckCircle2 class="mt-0.5 h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))
+            }
+          </ul>
+
+          <p class="mt-6 flex items-start gap-2.5 text-xs leading-relaxed text-neutral-600">
+            <ShieldCheck class="mt-0.5 h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />
+            <span>{UPCOMING_EVENT.pricing.adventureAgeNote}</span>
+          </p>
+        </div>
+
+        <!-- Tarjetas de Entradas -->
+        <div class="lg:col-span-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:content-center">
+          <!-- Tarjeta Adultos -->
+          <div class="flex flex-col justify-between rounded-[24px] bg-black p-7 text-white shadow-xl">
+            <div>
+              <span class="text-[11px] font-bold tracking-[0.16em] text-gold-light uppercase">Entrada general</span>
+              <h3 class="mt-2 text-2xl font-bold">Adultos</h3>
+              <p class="mt-4 text-4xl font-extrabold tracking-tight text-white">
+                $70.000 <span class="text-base font-semibold text-neutral-400">COP</span>
+              </p>
+              <ul class="mt-6 space-y-2.5 text-xs leading-relaxed text-neutral-300">
+                <li class="flex items-start gap-2">
+                  <Sparkles class="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-light" aria-hidden="true" />
+                  <span>Conferencia «No dejes tu vida en automático»</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <Sparkles class="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-light" aria-hidden="true" />
+                  <span>Refrigerios, almuerzo e integración</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <Sparkles class="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-light" aria-hidden="true" />
+                  <span>Aventura, instructor, equipos y seguro</span>
+                </li>
+              </ul>
+            </div>
+
+            <button
+              type="button"
+              data-preset-tickets="1:0"
+              class="mt-8 w-full rounded-full bg-white px-5 py-3 text-xs font-bold text-black transition-colors hover:bg-neutral-200 cursor-pointer"
+            >
+              Elegir entrada Adulto
+            </button>
+          </div>
+
+          <!-- Tarjeta Niños -->
+          <div class="flex flex-col justify-between rounded-[24px] border border-neutral-200 bg-stone p-7 text-neutral-950">
+            <div>
+              <span class="text-[11px] font-bold tracking-[0.16em] text-gold-deep uppercase">Tarifa infantil (5+ años)</span>
+              <h3 class="mt-2 text-2xl font-bold">Niños</h3>
+              <p class="mt-4 text-4xl font-extrabold tracking-tight text-neutral-950">
+                $50.000 <span class="text-base font-semibold text-neutral-500">COP</span>
+              </p>
+              <ul class="mt-6 space-y-2.5 text-xs leading-relaxed text-neutral-700">
+                <li class="flex items-start gap-2">
+                  <Sparkles class="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-deep" aria-hidden="true" />
+                  <span>Menú infantil y refrigerios incluidos</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <Sparkles class="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-deep" aria-hidden="true" />
+                  <span>Actividades recreativas apropiadas para su edad</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <Sparkles class="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-deep" aria-hidden="true" />
+                  <span>Acompañamiento y seguro para actividades</span>
+                </li>
+              </ul>
+            </div>
+
+            <button
+              type="button"
+              data-preset-tickets="1:1"
+              class="mt-8 w-full rounded-full bg-neutral-950 px-5 py-3 text-xs font-bold text-white transition-colors hover:bg-gold-deep cursor-pointer"
+            >
+              Agregar Adulto + Niño
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOQUE 6: Ubicación EcoParque Ozagua & Horario -->
+  <section class="bg-black py-16 text-white sm:py-24">
+    <div class="mx-auto max-w-[1440px] px-5 sm:px-8">
+      <div class="grid grid-cols-1 items-center gap-10 rounded-[26px] border border-white/10 bg-elevated p-6 sm:p-10 lg:grid-cols-12">
+        <div class="lg:col-span-6 space-y-5">
+          <p class="eyebrow-dot text-gold-light">Cómo llegar</p>
+          <h2 class="text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
+            {UPCOMING_EVENT.locationFull}
+          </h2>
+
+          <div class="space-y-3 text-sm text-neutral-300">
+            <p class="flex items-start gap-2.5">
+              <Calendar class="mt-0.5 h-4 w-4 shrink-0 text-gold-light" aria-hidden="true" />
+              <span><strong class="text-white">Fecha:</strong> {UPCOMING_EVENT.dateLabel}</span>
+            </p>
+            <p class="flex items-start gap-2.5">
+              <Clock class="mt-0.5 h-4 w-4 shrink-0 text-gold-light" aria-hidden="true" />
+              <span>
+                <strong class="text-white">Horario:</strong> {UPCOMING_EVENT.timeLabel}
+                <span class="block text-xs text-neutral-400">{UPCOMING_EVENT.timeNote}</span>
+              </span>
+            </p>
+            <p class="flex items-start gap-2.5">
+              <Users class="mt-0.5 h-4 w-4 shrink-0 text-gold-light" aria-hidden="true" />
+              <span>Ven con tu familia, tu pareja o tus amigos.</span>
+            </p>
+          </div>
+
+          <div class="pt-2">
+            <a
+              href={UPCOMING_EVENT.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-black/50 px-6 py-3 text-sm font-bold text-gold-light transition-colors hover:border-gold hover:bg-gold hover:text-black"
+            >
+              <MapPin class="h-4 w-4" aria-hidden="true" />
+              <span>Abrir ubicación en Google Maps</span>
+              <ExternalLink class="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="overflow-hidden rounded-[20px] bg-black">
+            <Image
+              src={eventAireLibreImg}
+              alt="Entorno natural verde y actividades campestres en EcoParque Ozagua, Sibaté"
+              width={1000}
+              height={625}
+              class="h-64 w-full object-cover sm:h-80"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOQUE 7: Formulario Oficial de Reserva -->
+  <section id="reservar" class="bg-black pb-24 pt-6 text-white sm:pb-32">
+    <div class="mx-auto max-w-6xl px-5 sm:px-8">
+      <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-5 space-y-5">
+          <p class="eyebrow-dot text-gold-light">Reserva oficial</p>
+          <h2 class="text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl leading-[1.06]">
+            Asegura tu lugar para cerrar el 2026 en grande.
+          </h2>
+          <p class="text-sm leading-relaxed text-neutral-300 sm:text-base">
+            Indica cuántos adultos y niños te acompañan y deja tus datos básicos. Nuestro equipo confirmará tus cupos y te compartirá la información de acceso.
+          </p>
+
+          <div class="rounded-2xl border border-white/10 bg-elevated p-5 space-y-3 text-xs text-neutral-300">
+            <p class="font-bold text-white uppercase tracking-wider">Resumen del encuentro</p>
+            <p><strong class="text-gold-light">Evento:</strong> {UPCOMING_EVENT.title}</p>
+            <p><strong class="text-gold-light">Fecha:</strong> {UPCOMING_EVENT.dateLabel}</p>
+            <p><strong class="text-gold-light">Horario:</strong> {UPCOMING_EVENT.timeLabel}</p>
+            <p><strong class="text-gold-light">Lugar:</strong> {UPCOMING_EVENT.locationFull}</p>
+            <p><strong class="text-gold-light">Tarifas:</strong> Adultos $70.000 · Niños $50.000</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <EventRegistrationForm title="Reserva tu lugar en Experience 2026" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <EventVideoModal />
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-preset-tickets]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const [adultsRaw, childrenRaw] = (btn.dataset.presetTickets ?? '1:0').split(':');
+      const adults = Number.parseInt(adultsRaw ?? '1', 10) || 1;
+      const children = Number.parseInt(childrenRaw ?? '0', 10) || 0;
+      window.dispatchEvent(new CustomEvent('levensmark:select-tickets', { detail: { adults, children } }));
+      document.getElementById('reservar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+</script>

@@ -4,8 +4,11 @@ interface Env {
   DB?: D1Database;
 }
 
+const ADULT_PRICE_COP = 70000;
+const CHILD_PRICE_COP = 50000;
+
 const RegistrationSchema = z.object({
-  event_slug: z.string().trim().min(1).max(100).default('experiencia-sin-limites-2027'),
+  event_slug: z.string().trim().min(1).max(100).default('levensmark-experience-2026'),
   nombre: z
     .string()
     .trim()
@@ -16,13 +19,25 @@ const RegistrationSchema = z.object({
   telefono: z
     .string()
     .trim()
-    .regex(/^[0-9]{10}$/, 'Ingresa un número celular válido de 10 dígitos (ej: 3057861105).'),
+    .regex(/^[0-9]{10}$/, 'Ingresa un número celular válido de 10 dígitos (ej: 3105551234).'),
   ciudad: z.string().trim().min(2, 'Ingresa tu ciudad de residencia.').max(100),
   edad: z.coerce
     .number({ error: 'Ingresa una edad válida.' })
     .int('La edad debe ser un número entero.')
-    .min(14, 'Debes tener al menos 14 años para registrarte.')
+    .min(14, 'El titular de la reserva debe tener al menos 14 años.')
     .max(120, 'Ingresa una edad válida.'),
+  adultos: z.coerce
+    .number({ error: 'Indica la cantidad de entradas para adultos.' })
+    .int('La cantidad de adultos debe ser un número entero.')
+    .min(1, 'Debes seleccionar al menos 1 entrada de adulto.')
+    .max(20, 'Para grupos mayores a 20 personas contáctanos directamente.')
+    .default(1),
+  ninos: z.coerce
+    .number({ error: 'Indica la cantidad de entradas para niños.' })
+    .int('La cantidad de niños debe ser un número entero.')
+    .min(0, 'La cantidad de niños no puede ser negativa.')
+    .max(20, 'Para grupos mayores a 20 niños contáctanos directamente.')
+    .default(0),
   comoSeEntero: z
     .enum(['comunidad', 'amigo', 'redes', 'organizadores', 'otro', ''], {
       error: 'Selecciona cómo te enteraste del evento.',
@@ -74,7 +89,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       typeof (rawBody as { website?: unknown }).website === 'string' &&
       (rawBody as { website: string }).website.trim().length > 0
     ) {
-      return jsonResponse({ ok: true, message: '¡Tu preinscripción quedó confirmada!' }, 200);
+      return jsonResponse({ ok: true, message: '¡Tu reserva quedó confirmada!' }, 200);
     }
 
     const parsed = RegistrationSchema.safeParse(rawBody);
@@ -119,15 +134,17 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     }
 
     const referral = data.comoSeEntero || 'no_especificado';
+    const estimatedTotalCop = data.adultos * ADULT_PRICE_COP + data.ninos * CHILD_PRICE_COP;
 
     try {
       const result = await db
         .prepare(
           `INSERT INTO registrations (
             event_id, full_name, email, city, age, phone,
+            adults_count, children_count, estimated_total_cop,
             referral_source, interest, knows_levensmark,
             wants_book_preview, accepts_updates, accepts_image, accepts_privacy
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'no_especificado', 0, 1, 0, ?)`
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'no_especificado', 0, 1, 0, ?)`
         )
         .bind(
           eventRow.id,
@@ -136,6 +153,9 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
           data.ciudad,
           data.edad,
           data.telefono,
+          data.adultos,
+          data.ninos,
+          estimatedTotalCop,
           referral,
           data.interes,
           data.aceptaPolitica ? 1 : 0
@@ -145,8 +165,11 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       return jsonResponse(
         {
           ok: true,
-          message: '¡Tu inscripción quedó registrada! Pronto te enviaremos los detalles privados del encuentro.',
+          message: '¡Tu lugar en LEVENSMARK EXPERIENCE 2026 quedó reservado!',
           registrationId: result.meta?.last_row_id ?? null,
+          adultsCount: data.adultos,
+          childrenCount: data.ninos,
+          estimatedTotalCop,
         },
         201
       );
@@ -156,7 +179,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
         return jsonResponse(
           {
             ok: false,
-            message: 'Este correo electrónico ya se encuentra inscrito en este evento.',
+            message: 'Este correo electrónico ya tiene una reserva registrada para este evento.',
             fieldErrors: { correo: 'Ya existe un registro con este correo electrónico.' },
           },
           409
@@ -167,7 +190,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   } catch (err) {
     console.error('Error en /api/register:', err);
     return jsonResponse(
-      { ok: false, message: 'No pudimos completar tu inscripción en este momento. Intenta nuevamente.' },
+      { ok: false, message: 'No pudimos completar tu reserva en este momento. Intenta nuevamente.' },
       500
     );
   }

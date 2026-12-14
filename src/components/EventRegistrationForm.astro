@@ -1,0 +1,554 @@
+---
+import { Calendar, CheckCircle2, ExternalLink, MapPin, Minus, Plus, Ticket } from 'lucide-astro';
+import { UPCOMING_EVENT } from '../data/event';
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+}
+
+const {
+  title = 'Reserva tu lugar',
+  subtitle = 'Selecciona tus entradas y completa los datos del titular. Recibirás los detalles de acceso y pago.',
+} = Astro.props;
+---
+
+<div class="rounded-[24px] border border-white/12 bg-elevated p-6 sm:p-10">
+  <!-- Confirmación exitosa -->
+  <div id="event-success" class="hidden py-8 text-center">
+    <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400">
+      <CheckCircle2 class="h-9 w-9" aria-hidden="true" />
+    </div>
+    <h3 class="mt-5 text-2xl font-bold text-white sm:text-3xl">
+      ¡Tu lugar quedó reservado!
+    </h3>
+    <p id="event-success-subtitle" class="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-neutral-300">
+      Guardamos tu reserva correctamente. Nuestro equipo te contactará por WhatsApp y correo con los pasos siguientes.
+    </p>
+
+    <div
+      id="event-success-summary"
+      class="mx-auto mt-6 max-w-md rounded-2xl border border-white/10 bg-black/55 p-4 text-left text-xs text-neutral-300 space-y-2"
+    >
+      <p class="flex items-center gap-2 text-white font-semibold">
+        <Calendar class="h-4 w-4 text-gold-light shrink-0" aria-hidden="true" />
+        <span>{UPCOMING_EVENT.dateLabel} · {UPCOMING_EVENT.timeLabel}</span>
+      </p>
+      <p class="flex items-center gap-2">
+        <MapPin class="h-4 w-4 text-gold-light shrink-0" aria-hidden="true" />
+        <span>{UPCOMING_EVENT.locationFull}</span>
+      </p>
+      <p id="event-success-tickets" class="pt-1 font-semibold text-gold-light"></p>
+    </div>
+
+    <div class="mt-7 flex flex-wrap justify-center gap-3">
+      <a
+        href={UPCOMING_EVENT.mapsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-3 text-xs font-semibold text-white transition-colors hover:border-white/60 sm:text-sm"
+      >
+        <span>Ver cómo llegar en Google Maps</span>
+        <ExternalLink class="h-3.5 w-3.5" aria-hidden="true" />
+      </a>
+      <button
+        id="event-register-another"
+        type="button"
+        class="rounded-full bg-white px-6 py-3 text-xs font-bold text-black transition-colors hover:bg-neutral-200 cursor-pointer sm:text-sm"
+      >
+        Hacer otra reserva
+      </button>
+    </div>
+  </div>
+
+  <!-- Formulario de reserva -->
+  <form id="event-registration-form" class="space-y-6" novalidate>
+    <div class="border-b border-white/10 pb-5">
+      <h3 class="text-xl font-bold tracking-tight text-white sm:text-2xl">
+        {title}
+      </h3>
+      <p class="mt-1.5 text-xs text-neutral-400">
+        {subtitle} Los campos con <span class="font-semibold text-gold-light">*</span> son obligatorios.
+      </p>
+    </div>
+
+    <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden" />
+    <input type="hidden" name="event_slug" value={UPCOMING_EVENT.slug} />
+
+    <div
+      id="event-error-banner"
+      role="alert"
+      class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
+    ></div>
+
+    <!-- Selector de entradas Adultos y Niños -->
+    <div class="rounded-2xl border border-white/10 bg-black/50 p-4 sm:p-5 space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <Ticket class="h-4 w-4 text-gold-light" aria-hidden="true" />
+          <span class="text-xs font-bold tracking-wider text-white uppercase">Entradas para el evento</span>
+        </div>
+        <span class="text-[11px] text-neutral-400">27 dic · EcoParque Ozagua</span>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <!-- Adultos -->
+        <div class="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-obsidian px-4 py-3">
+          <div>
+            <p class="text-sm font-bold text-white">Adultos</p>
+            <p class="text-xs font-semibold text-gold-light">{UPCOMING_EVENT.pricing.adultLabel}</p>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button
+              type="button"
+              data-ticket-step="adults:-1"
+              aria-label="Disminuir cantidad de adultos"
+              class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-white/50 cursor-pointer"
+            >
+              <Minus class="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+            <input
+              id="adultos"
+              name="adultos"
+              type="number"
+              min="1"
+              max="20"
+              value="1"
+              readonly
+              aria-label="Cantidad de adultos"
+              class="w-7 bg-transparent text-center text-sm font-bold text-white focus:outline-none"
+            />
+            <button
+              type="button"
+              data-ticket-step="adults:1"
+              aria-label="Aumentar cantidad de adultos"
+              class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-white/50 cursor-pointer"
+            >
+              <Plus class="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        <!-- Niños -->
+        <div class="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-obsidian px-4 py-3">
+          <div>
+            <p class="text-sm font-bold text-white">Niños <span class="text-[11px] font-normal text-neutral-400">(5+ años)</span></p>
+            <p class="text-xs font-semibold text-gold-light">{UPCOMING_EVENT.pricing.childLabel}</p>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button
+              type="button"
+              data-ticket-step="children:-1"
+              aria-label="Disminuir cantidad de niños"
+              class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-white/50 cursor-pointer"
+            >
+              <Minus class="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+            <input
+              id="ninos"
+              name="ninos"
+              type="number"
+              min="0"
+              max="20"
+              value="0"
+              readonly
+              aria-label="Cantidad de niños"
+              class="w-7 bg-transparent text-center text-sm font-bold text-white focus:outline-none"
+            />
+            <button
+              type="button"
+              data-ticket-step="children:1"
+              aria-label="Aumentar cantidad de niños"
+              class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-white/50 cursor-pointer"
+            >
+              <Plus class="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
+        <span id="ticket-breakdown" class="text-xs text-neutral-400">1 adulto · 0 niños</span>
+        <p class="text-sm font-bold text-white">
+          Total estimado: <span id="ticket-total-cop" class="text-gold-light">$70.000 COP</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <div class="sm:col-span-2">
+        <label for="nombre" class="block text-xs font-semibold tracking-wider text-neutral-300 uppercase">
+          Nombre completo del titular <span class="text-gold-light">*</span>
+        </label>
+        <input
+          id="nombre"
+          name="nombre"
+          type="text"
+          required
+          autocomplete="name"
+          placeholder="Ej: Camila Torres"
+          class="mt-2 w-full rounded-xl border border-white/15 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-neutral-500 focus:border-gold focus:outline-none"
+        />
+        <p data-error-for="nombre" class="mt-1 hidden text-xs text-rose-400"></p>
+      </div>
+
+      <div>
+        <label for="correo" class="block text-xs font-semibold tracking-wider text-neutral-300 uppercase">
+          Correo electrónico <span class="text-gold-light">*</span>
+        </label>
+        <input
+          id="correo"
+          name="correo"
+          type="email"
+          required
+          autocomplete="email"
+          placeholder="tu@correo.com"
+          class="mt-2 w-full rounded-xl border border-white/15 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-neutral-500 focus:border-gold focus:outline-none"
+        />
+        <p data-error-for="correo" class="mt-1 hidden text-xs text-rose-400"></p>
+      </div>
+
+      <div>
+        <label for="telefono" class="block text-xs font-semibold tracking-wider text-neutral-300 uppercase">
+          WhatsApp / Celular <span class="text-gold-light">*</span>
+        </label>
+        <input
+          id="telefono"
+          name="telefono"
+          type="tel"
+          inputmode="numeric"
+          pattern="[0-9]{10}"
+          maxlength="10"
+          minlength="10"
+          required
+          autocomplete="tel-national"
+          placeholder="Ej: 3105551234"
+          class="mt-2 w-full rounded-xl border border-white/15 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-neutral-500 focus:border-gold focus:outline-none"
+        />
+        <p data-error-for="telefono" class="mt-1 hidden text-xs text-rose-400"></p>
+      </div>
+
+      <div>
+        <label for="ciudad" class="block text-xs font-semibold tracking-wider text-neutral-300 uppercase">
+          Ciudad <span class="text-gold-light">*</span>
+        </label>
+        <input
+          id="ciudad"
+          name="ciudad"
+          type="text"
+          required
+          autocomplete="address-level2"
+          placeholder="Ej: Bogotá"
+          class="mt-2 w-full rounded-xl border border-white/15 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-neutral-500 focus:border-gold focus:outline-none"
+        />
+        <p data-error-for="ciudad" class="mt-1 hidden text-xs text-rose-400"></p>
+      </div>
+
+      <div>
+        <label for="edad" class="block text-xs font-semibold tracking-wider text-neutral-300 uppercase">
+          Edad del titular <span class="text-gold-light">*</span>
+        </label>
+        <input
+          id="edad"
+          name="edad"
+          type="number"
+          min="14"
+          max="120"
+          required
+          placeholder="Ej: 28"
+          class="mt-2 w-full rounded-xl border border-white/15 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-neutral-500 focus:border-gold focus:outline-none"
+        />
+        <p data-error-for="edad" class="mt-1 hidden text-xs text-rose-400"></p>
+      </div>
+    </div>
+
+    <div>
+      <label for="comoSeEntero" class="block text-xs font-semibold tracking-wider text-neutral-300 uppercase">
+        ¿Cómo te enteraste? <span class="text-neutral-500 font-normal normal-case">(opcional)</span>
+      </label>
+      <select
+        id="comoSeEntero"
+        name="comoSeEntero"
+        class="mt-2 w-full rounded-xl border border-white/15 bg-black/60 px-4 py-3 text-sm text-white focus:border-gold focus:outline-none"
+      >
+        <option value="">Selecciona una opción</option>
+        <option value="comunidad">Comunidad Levensmark</option>
+        <option value="amigo">Recomendación de un amigo o familiar</option>
+        <option value="redes">Redes sociales</option>
+        <option value="organizadores">Equipo organizador</option>
+        <option value="otro">Otro</option>
+      </select>
+      <p data-error-for="comoSeEntero" class="mt-1 hidden text-xs text-rose-400"></p>
+    </div>
+
+    <div>
+      <label for="interes" class="block text-xs font-semibold tracking-wider text-neutral-300 uppercase">
+        ¿Con quién vienes o qué esperas vivir este 27 de diciembre? <span class="text-neutral-500 font-normal normal-case">(opcional)</span>
+      </label>
+      <textarea
+        id="interes"
+        name="interes"
+        rows="3"
+        maxlength="400"
+        placeholder="Ej: Vengo con mi familia / pareja, nos emociona la aventura y la conferencia..."
+        class="mt-2 w-full resize-none rounded-xl border border-white/15 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-neutral-500 focus:border-gold focus:outline-none"
+      ></textarea>
+      <p data-error-for="interes" class="mt-1 hidden text-xs text-rose-400"></p>
+    </div>
+
+    <div>
+      <label class="flex items-start gap-3 rounded-xl border border-white/10 bg-black/45 p-4 cursor-pointer hover:border-white/25 transition-colors">
+        <input
+          id="aceptaPolitica"
+          name="aceptaPolitica"
+          type="checkbox"
+          required
+          class="mt-0.5 h-4 w-4 rounded accent-[#d4af37]"
+        />
+        <span class="text-xs leading-relaxed text-neutral-200 sm:text-sm">
+          Acepto la{' '}
+          <a
+            href="/politica-privacidad/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-semibold text-gold-light underline underline-offset-4 hover:text-white"
+          >
+            política de privacidad y tratamiento de datos personales
+          </a>
+          <span class="font-semibold text-gold-light"> *</span>
+        </span>
+      </label>
+      <p data-error-for="aceptaPolitica" class="mt-1.5 hidden text-xs text-rose-400"></p>
+    </div>
+
+    <button
+      id="event-submit-btn"
+      type="submit"
+      class="w-full rounded-full bg-white px-6 py-4 text-sm font-bold tracking-wide text-black transition-all hover:bg-neutral-200 disabled:opacity-60 cursor-pointer"
+    >
+      Confirmar mi reserva
+    </button>
+  </form>
+</div>
+
+<script>
+  const ADULT_PRICE = 70000;
+  const CHILD_PRICE = 50000;
+
+  const form = document.getElementById('event-registration-form') as HTMLFormElement | null;
+  const successBox = document.getElementById('event-success');
+  const successSubtitle = document.getElementById('event-success-subtitle');
+  const successTicketsEl = document.getElementById('event-success-tickets');
+  const anotherBtn = document.getElementById('event-register-another');
+  const errorBanner = document.getElementById('event-error-banner');
+  const submitBtn = document.getElementById('event-submit-btn') as HTMLButtonElement | null;
+
+  const adultsInput = document.getElementById('adultos') as HTMLInputElement | null;
+  const childrenInput = document.getElementById('ninos') as HTMLInputElement | null;
+  const breakdownEl = document.getElementById('ticket-breakdown');
+  const totalCopEl = document.getElementById('ticket-total-cop');
+
+  const formatCop = (amount: number) =>
+    `$${new Intl.NumberFormat('es-CO').format(amount)} COP`;
+
+  const clampCount = (val: number, min: number, max: number) =>
+    Math.min(max, Math.max(min, val));
+
+  const syncTicketsUi = () => {
+    if (!adultsInput || !childrenInput) return;
+    const adults = clampCount(Number.parseInt(adultsInput.value || '1', 10) || 1, 1, 20);
+    const children = clampCount(Number.parseInt(childrenInput.value || '0', 10) || 0, 0, 20);
+    adultsInput.value = String(adults);
+    childrenInput.value = String(children);
+
+    const total = adults * ADULT_PRICE + children * CHILD_PRICE;
+    if (breakdownEl) {
+      const aLabel = adults === 1 ? '1 adulto' : `${adults} adultos`;
+      const cLabel = children === 1 ? '1 niño' : `${children} niños`;
+      breakdownEl.textContent = `${aLabel} · ${cLabel}`;
+    }
+    if (totalCopEl) {
+      totalCopEl.textContent = formatCop(total);
+    }
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('[data-ticket-step]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const [kind, deltaRaw] = (btn.dataset.ticketStep ?? '').split(':');
+      const delta = Number.parseInt(deltaRaw ?? '0', 10);
+      if (kind === 'adults' && adultsInput) {
+        adultsInput.value = String(clampCount((Number.parseInt(adultsInput.value, 10) || 1) + delta, 1, 20));
+      } else if (kind === 'children' && childrenInput) {
+        childrenInput.value = String(clampCount((Number.parseInt(childrenInput.value, 10) || 0) + delta, 0, 20));
+      }
+      syncTicketsUi();
+    });
+  });
+
+  window.addEventListener('levensmark:select-tickets', (event) => {
+    const detail = (event as CustomEvent<{ adults?: number; children?: number }>).detail;
+    if (detail && adultsInput && childrenInput) {
+      if (typeof detail.adults === 'number') {
+        adultsInput.value = String(clampCount(detail.adults, 1, 20));
+      }
+      if (typeof detail.children === 'number') {
+        childrenInput.value = String(clampCount(detail.children, 0, 20));
+      }
+      syncTicketsUi();
+    }
+  });
+
+  const clearErrors = () => {
+    if (errorBanner) {
+      errorBanner.classList.add('hidden');
+      errorBanner.textContent = '';
+    }
+    document.querySelectorAll<HTMLElement>('[data-error-for]').forEach((el) => {
+      el.classList.add('hidden');
+      el.textContent = '';
+    });
+  };
+
+  const setFieldError = (field: string, msg: string) => {
+    const el = document.querySelector<HTMLElement>(`[data-error-for="${field}"]`);
+    if (el) {
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+  };
+
+  const showBannerError = (msg: string) => {
+    if (!errorBanner) return;
+    errorBanner.textContent = msg;
+    errorBanner.classList.remove('hidden');
+    errorBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  anotherBtn?.addEventListener('click', () => {
+    form?.reset();
+    if (adultsInput) adultsInput.value = '1';
+    if (childrenInput) childrenInput.value = '0';
+    syncTicketsUi();
+    clearErrors();
+    successBox?.classList.add('hidden');
+    form?.classList.remove('hidden');
+  });
+
+  syncTicketsUi();
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearErrors();
+
+    const fd = new FormData(form);
+    const nombre = String(fd.get('nombre') ?? '').trim();
+    const correo = String(fd.get('correo') ?? '').trim();
+    const telefono = String(fd.get('telefono') ?? '').trim();
+    const ciudad = String(fd.get('ciudad') ?? '').trim();
+    const edadRaw = String(fd.get('edad') ?? '').trim();
+    const adultos = clampCount(Number.parseInt(String(fd.get('adultos') ?? '1'), 10) || 1, 1, 20);
+    const ninos = clampCount(Number.parseInt(String(fd.get('ninos') ?? '0'), 10) || 0, 0, 20);
+    const comoSeEntero = String(fd.get('comoSeEntero') ?? '');
+    const interes = String(fd.get('interes') ?? '').trim();
+    const aceptaPolitica =
+      (document.getElementById('aceptaPolitica') as HTMLInputElement | null)?.checked ?? false;
+
+    let hasError = false;
+    if (nombre.length < 2) {
+      setFieldError('nombre', 'Ingresa tu nombre completo.');
+      hasError = true;
+    }
+    if (!correo || !(document.getElementById('correo') as HTMLInputElement | null)?.checkValidity()) {
+      setFieldError('correo', 'Ingresa un correo electrónico válido.');
+      hasError = true;
+    }
+    if (!/^[0-9]{10}$/.test(telefono)) {
+      setFieldError('telefono', 'Ingresa exactamente 10 dígitos numéricos.');
+      hasError = true;
+    }
+    if (ciudad.length < 2) {
+      setFieldError('ciudad', 'Ingresa tu ciudad.');
+      hasError = true;
+    }
+    const edad = Number.parseInt(edadRaw, 10);
+    if (!Number.isInteger(edad) || edad < 14 || edad > 120) {
+      setFieldError('edad', 'Ingresa una edad válida (14 a 120).');
+      hasError = true;
+    }
+    if (!aceptaPolitica) {
+      setFieldError('aceptaPolitica', 'Debes aceptar la política de privacidad para continuar.');
+      hasError = true;
+    }
+
+    if (hasError) {
+      showBannerError('Revisa los campos obligatorios marcados arriba.');
+      return;
+    }
+
+    if (!submitBtn) return;
+    const originalText = submitBtn.textContent ?? 'Confirmar mi reserva';
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Registrando...';
+
+    try {
+      const response = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          event_slug: String(fd.get('event_slug') ?? 'levensmark-experience-2026'),
+          nombre,
+          correo,
+          telefono,
+          ciudad,
+          edad,
+          adultos,
+          ninos,
+          comoSeEntero,
+          interes,
+          aceptaPolitica,
+          website: String(fd.get('website') ?? ''),
+        }),
+      });
+
+      const payload = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        message?: string;
+        fieldErrors?: Record<string, string>;
+        adultsCount?: number;
+        childrenCount?: number;
+        estimatedTotalCop?: number;
+      } | null;
+
+      if (!response.ok || !payload?.ok) {
+        if (payload?.fieldErrors) {
+          for (const [key, msg] of Object.entries(payload.fieldErrors)) {
+            setFieldError(key, msg);
+          }
+        }
+        showBannerError(payload?.message ?? 'No pudimos completar tu reserva. Intenta nuevamente.');
+        return;
+      }
+
+      const finalAdults = payload.adultsCount ?? adultos;
+      const finalChildren = payload.childrenCount ?? ninos;
+      const finalTotal = payload.estimatedTotalCop ?? finalAdults * ADULT_PRICE + finalChildren * CHILD_PRICE;
+
+      form.classList.add('hidden');
+      if (successSubtitle) {
+        successSubtitle.textContent = `Gracias, ${nombre}. Registramos tu reserva con ${correo} para LEVENSMARK EXPERIENCE 2026.`;
+      }
+      if (successTicketsEl) {
+        const aLabel = finalAdults === 1 ? '1 adulto' : `${finalAdults} adultos`;
+        const cLabel = finalChildren === 1 ? '1 niño' : `${finalChildren} niños`;
+        successTicketsEl.textContent = `Cupos: ${aLabel} · ${cLabel} — Total estimado: ${formatCop(finalTotal)}`;
+      }
+      successBox?.classList.remove('hidden');
+      successBox?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch {
+      showBannerError('No fue posible conectar con el servidor. Inténtalo de nuevo.');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalText;
+    }
+  });
+</script>

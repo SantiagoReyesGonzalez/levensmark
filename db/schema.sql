@@ -22,6 +22,9 @@ CREATE TABLE IF NOT EXISTS registrations (
   city TEXT NOT NULL,
   age INTEGER NOT NULL,
   phone TEXT NOT NULL,
+  adults_count INTEGER NOT NULL DEFAULT 1,
+  children_count INTEGER NOT NULL DEFAULT 0,
+  estimated_total_cop INTEGER NOT NULL DEFAULT 70000,
   referral_source TEXT NOT NULL DEFAULT 'no_especificado',
   interest TEXT,
   knows_levensmark TEXT NOT NULL DEFAULT 'no_especificado',
@@ -46,14 +49,22 @@ CREATE INDEX IF NOT EXISTS idx_registrations_event_id ON registrations(event_id)
 CREATE INDEX IF NOT EXISTS idx_registrations_created_at ON registrations(created_at);
 CREATE INDEX IF NOT EXISTS idx_subscribers_created_at ON community_subscribers(created_at);
 
-INSERT OR IGNORE INTO events (slug, title, subtitle, event_date, event_time, location, modality, status)
+INSERT INTO events (slug, title, subtitle, event_date, event_time, location, modality, status)
 VALUES (
-  'experiencia-sin-limites-2027',
-  'Experiencia Sin Límites',
-  'Inmersión presencial al aire libre para desafiar tu mente, romper barreras y activar tu propósito en comunidad.',
-  'Fecha tentativa: Febrero 2027 · Por confirmar',
-  'Jornada completa · Por confirmar',
-  'Entorno natural reservado',
-  'Presencial · Naturaleza',
+  'levensmark-experience-2026',
+  'LEVENSMARK EXPERIENCE 2026',
+  'Un año termina. Una nueva historia comienza. Vive algo diferente: crece, conecta, disfruta y comparte.',
+  'Domingo 27 de diciembre de 2026',
+  '8:30 a. m. a 6:00 p. m.',
+  'EcoParque Ozagua, Sibaté, Cundinamarca',
+  'Presencial · EcoParque Ozagua · Adultos $70.000 / Niños $50.000',
   'open'
-);
+)
+ON CONFLICT(slug) DO UPDATE SET
+  title = excluded.title,
+  subtitle = excluded.subtitle,
+  event_date = excluded.event_date,
+  event_time = excluded.event_time,
+  location = excluded.location,
+  modality = excluded.modality,
+  status = excluded.status;

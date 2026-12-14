@@ -16,13 +16,13 @@ export interface ExperienceCard {
 
 export const EXPERIENCES: ExperienceCard[] = [
   {
-    id: 'retiro-sin-limites',
-    tag: 'Inscripciones abiertas',
-    title: 'Experiencia Sin Límites',
-    tagline: 'Desafía tu mente, rompe barreras y activa tu propósito al aire libre.',
-    href: '/evento/',
+    id: 'experience-2026',
+    tag: '27 Dic · EcoParque Ozagua',
+    title: 'Experience 2026',
+    tagline: 'Un año termina, una nueva historia comienza. Vive aventura, integración y conferencia.',
+    href: '/experience-2026/',
     image: retiroImg,
-    imageAlt: 'Comunidad joven celebrando al aire libre en un retiro de montaña',
+    imageAlt: 'Comunidad celebrando al aire libre en una experiencia Levensmark en la naturaleza',
   },
   {
     id: 'encuentros',

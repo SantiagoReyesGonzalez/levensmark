@@ -1,0 +1,78 @@
+---
+import { UPCOMING_EVENT } from '../data/event';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<div
+  data-countdown-target={UPCOMING_EVENT.isoStartDate}
+  class:list={[
+    'inline-flex flex-wrap items-center gap-2 rounded-2xl border border-gold/30 bg-black/55 backdrop-blur-md',
+    compact ? 'px-3.5 py-2' : 'px-4 py-3 sm:gap-3',
+  ]}
+>
+  <span class="text-[10px] font-bold tracking-[0.16em] text-gold-light uppercase whitespace-nowrap">
+    Faltan
+  </span>
+
+  <div class="flex items-center gap-2 text-center" data-countdown-digits>
+    <div class="min-w-[2.4rem]">
+      <span data-cd="days" class="block text-sm font-extrabold tabular-nums text-white sm:text-base">--</span>
+      <span class="block text-[9px] font-semibold tracking-wider text-neutral-400 uppercase">Días</span>
+    </div>
+    <span class="text-xs font-bold text-gold/70">:</span>
+    <div class="min-w-[2.1rem]">
+      <span data-cd="hours" class="block text-sm font-extrabold tabular-nums text-white sm:text-base">--</span>
+      <span class="block text-[9px] font-semibold tracking-wider text-neutral-400 uppercase">Hrs</span>
+    </div>
+    <span class="text-xs font-bold text-gold/70">:</span>
+    <div class="min-w-[2.1rem]">
+      <span data-cd="minutes" class="block text-sm font-extrabold tabular-nums text-white sm:text-base">--</span>
+      <span class="block text-[9px] font-semibold tracking-wider text-neutral-400 uppercase">Min</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const countdownEls = Array.from(document.querySelectorAll<HTMLElement>('[data-countdown-target]'));
+
+  const updateCountdowns = () => {
+    const now = Date.now();
+    for (const root of countdownEls) {
+      const targetStr = root.dataset.countdownTarget;
+      if (!targetStr) continue;
+      const targetMs = Date.parse(targetStr);
+      if (!Number.isFinite(targetMs)) continue;
+
+      const diff = targetMs - now;
+      const daysEl = root.querySelector<HTMLElement>('[data-cd="days"]');
+      const hoursEl = root.querySelector<HTMLElement>('[data-cd="hours"]');
+      const minsEl = root.querySelector<HTMLElement>('[data-cd="minutes"]');
+
+      if (diff <= 0) {
+        if (daysEl) daysEl.textContent = '00';
+        if (hoursEl) hoursEl.textContent = '00';
+        if (minsEl) minsEl.textContent = '00';
+        continue;
+      }
+
+      const totalMinutes = Math.floor(diff / 60000);
+      const days = Math.floor(totalMinutes / (60 * 24));
+      const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+      const minutes = totalMinutes % 60;
+
+      if (daysEl) daysEl.textContent = String(days).padStart(2, '0');
+      if (hoursEl) hoursEl.textContent = String(hours).padStart(2, '0');
+      if (minsEl) minsEl.textContent = String(minutes).padStart(2, '0');
+    }
+  };
+
+  if (countdownEls.length > 0) {
+    updateCountdowns();
+    window.setInterval(updateCountdowns, 30000);
+  }
+</script>

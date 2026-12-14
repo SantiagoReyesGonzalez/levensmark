@@ -9,45 +9,110 @@ export interface EventExperiencePillar {
   tag: string;
   title: string;
   description: string;
-  imageKey: 'extremos' | 'airelibre' | 'comida' | 'comunidad';
+  imageKey: 'crece' | 'conecta' | 'disfruta' | 'comparte';
   alt: string;
+}
+
+export interface EventPricing {
+  adultCop: number;
+  adultLabel: string;
+  childCop: number;
+  childLabel: string;
+  childAgeNote: string;
+  adventureAgeNote: string;
+}
+
+export interface EventKeynote {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  description: string;
 }
 
 export interface UpcomingEvent {
   slug: string;
   eyebrow: string;
+  campaignConcept: string;
+  campaignSubconcept: string;
   title: string;
+  slogan: string;
+  sloganDetail: string;
   subtitle: string;
-  tentativeDateLabel: string;
-  locationLabel: string;
+  dateLabel: string;
+  dateShortLabel: string;
+  isoStartDate: string;
+  isoEndDate: string;
+  timeLabel: string;
+  timeNote: string;
+  locationName: string;
+  locationFull: string;
+  mapsUrl: string;
   modalityLabel: string;
-  durationLabel: string;
-  includedLabel: string;
+  pricing: EventPricing;
+  keynote: EventKeynote;
+  includedItems: string[];
   highlights: string[];
   ctaLabel: string;
   ctaHref: string;
+  reserveHref: string;
   video: EventVideoAssets;
 }
 
 export const UPCOMING_EVENT: UpcomingEvent = {
-  slug: 'experiencia-sin-limites-2027',
-  eyebrow: 'Lanzamiento oficial · Cupos limitados',
-  title: 'Experiencia Sin Límites',
+  slug: 'levensmark-experience-2026',
+  eyebrow: 'Evento de cierre de año · Domingo 27 de diciembre de 2026',
+  campaignConcept: 'Un año termina. Una nueva historia comienza.',
+  campaignSubconcept: 'No termines el año como cualquier otro. Comienza el siguiente como nunca antes.',
+  title: 'LEVENSMARK EXPERIENCE 2026',
+  slogan: 'Vive algo diferente.',
+  sloganDetail: 'Crece, conecta, disfruta y prepárate para un nuevo comienzo.',
   subtitle:
-    'Una jornada de inmersión total en medio de la naturaleza con juegos extremos en altura, circuitos al aire libre, gastronomía compartida y retos diseñados para romper tus límites junto a la comunidad Levensmark.',
-  tentativeDateLabel: 'Fecha tentativa: Febrero 2027 · Por confirmar',
-  locationLabel: 'Sede natural reservada · Se revela al confirmar cupo',
-  modalityLabel: 'Presencial · Inmersión en naturaleza',
-  durationLabel: 'Jornada completa',
-  includedLabel: 'Retos extremos · Aire libre · Alimentación incluida',
-  highlights: [
-    'Juegos extremos y circuitos de aventura en altura para vencer tus miedos',
-    'Actividades y dinámicas al aire libre rodeados de naturaleza y fogata',
-    'Gastronomía campestre y mesa compartida incluida durante la jornada',
-    'Espacios guiados de propósito, liderazgo personal y comunidad Levensmark',
+    'Un día para dejar atrás la rutina, compartir con quienes más quieres, disfrutar de la naturaleza, vivir aventuras, conocer nuevas personas y dedicar tiempo a tu crecimiento personal.',
+  dateLabel: 'Domingo 27 de diciembre de 2026',
+  dateShortLabel: '27 Dic 2026',
+  isoStartDate: '2026-12-27T08:30:00-05:00',
+  isoEndDate: '2026-12-27T18:00:00-05:00',
+  timeLabel: '8:30 a. m. a 6:00 p. m.',
+  timeNote: 'Registro desde las 8:30 a. m. · Inicio de actividades 9:00 a. m.',
+  locationName: 'EcoParque Ozagua',
+  locationFull: 'EcoParque Ozagua, Sibaté, Cundinamarca',
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=EcoParque+Ozagua+Sibate+Cundinamarca',
+  modalityLabel: 'Presencial · Naturaleza, aventura y conferencia',
+  pricing: {
+    adultCop: 70000,
+    adultLabel: '$70.000 COP',
+    childCop: 50000,
+    childLabel: '$50.000 COP',
+    childAgeNote: 'A partir de los 5 años · Incluye menú infantil y actividades apropiadas para su edad',
+    adventureAgeNote:
+      'Edad recomendada para actividades de aventura: mayores de 5 años, sujeta a las condiciones de cada actividad.',
+  },
+  keynote: {
+    eyebrow: 'Conferencia principal',
+    title: 'NO DEJES TU VIDA EN AUTOMÁTICO',
+    subtitle: 'Cinco decisiones que pueden cambiar tu futuro.',
+    description:
+      'El componente de reflexión y crecimiento personal de la experiencia: una pausa real para revisar lo que viviste en 2026 y elegir con intención el rumbo de tu próximo año en propósito, familia, salud y finanzas.',
+  },
+  includedItems: [
+    'Conferencia de crecimiento personal',
+    'Actividades de integración',
+    'Refrigerios',
+    'Almuerzo',
+    'Actividades de aventura en el parque',
+    'Acompañamiento de instructor',
+    'Equipos de seguridad',
+    'Seguro para las actividades',
   ],
-  ctaLabel: 'Reservar mi cupo',
-  ctaHref: '/evento/',
+  highlights: [
+    'Conferencia principal: NO DEJES TU VIDA EN AUTOMÁTICO',
+    'Actividades de aventura en el parque con instructor, equipos de seguridad y seguro',
+    'Refrigerios y almuerzo incluidos (menú infantil para niños)',
+    'Espacios de integración para familia, pareja y amigos en EcoParque Ozagua',
+  ],
+  ctaLabel: 'Reservar mi lugar',
+  ctaHref: '/experience-2026/',
+  reserveHref: '/experience-2026/#reservar',
   video: {
     previewUrl: '/media/experiencia-preview.mp4',
     fullUrl: '/media/experiencia-full.mp4',
@@ -58,38 +123,38 @@ export const UPCOMING_EVENT: UpcomingEvent = {
 export const EVENT_EXPERIENCE_PILLARS: EventExperiencePillar[] = [
   {
     number: '01',
-    tag: 'Adrenalina real',
-    title: 'Juegos Extremos',
+    tag: 'Conferencia',
+    title: 'CRECE',
     description:
-      'Escalada en redes entre árboles gigantes, tobogán de agua y desafíos en altura para transformar el miedo en impulso.',
-    imageKey: 'extremos',
-    alt: 'Participantes escalando circuitos de cuerdas en altura entre eucaliptos durante la experiencia al aire libre',
+      'Una conferencia para reflexionar sobre las decisiones que pueden transformar nuestro futuro: No dejes tu vida en automático.',
+    imageKey: 'crece',
+    alt: 'Conferencista en escenario inspirando al público durante una experiencia Levensmark',
   },
   {
     number: '02',
-    tag: 'Conexión vital',
-    title: 'Aire Libre y Naturaleza',
+    tag: 'Comunidad',
+    title: 'CONECTA',
     description:
-      'Senderos ecológicos, dinámicas en campo abierto y espacios alrededor del bosque para desconectarte del ruido diario.',
-    imageKey: 'airelibre',
-    alt: 'Grupo disfrutando actividades al aire libre y contacto con la naturaleza en reserva campestre',
+      'Espacios intencionales para compartir, conocer personas nuevas con tus mismos valores y fortalecer relaciones reales.',
+    imageKey: 'conecta',
+    alt: 'Comunidad Levensmark sonriendo reunida en el bosque tras completar los retos de la jornada',
   },
   {
     number: '03',
-    tag: 'Experiencia completa',
-    title: 'Comida y Mesa Compartida',
+    tag: 'Naturaleza y aventura',
+    title: 'DISFRUTA',
     description:
-      'Alimentación incluida pensada para recargar energía, conversar sin afán y celebrar lo vivido alrededor de la mesa.',
-    imageKey: 'comida',
-    alt: 'Asistentes compartiendo almuerzo campestre al aire libre bajo carpa rodeados de árboles',
+      'Un día entero de naturaleza, diversión y aventura en EcoParque Ozagua con acompañamiento de instructor y equipos de seguridad.',
+    imageKey: 'disfruta',
+    alt: 'Participantes escalando circuitos de cuerdas en altura entre eucaliptos en EcoParque Ozagua',
   },
   {
     number: '04',
-    tag: 'Propósito vivo',
-    title: 'Comunidad y Legado',
+    tag: 'Familia, pareja y amigos',
+    title: 'COMPARTE',
     description:
-      'Vínculos auténticos, mentoría práctica y un cierre memorable con personas que eligen crecer con intención.',
-    imageKey: 'comunidad',
-    alt: 'Comunidad Levensmark sonriendo reunida en el bosque tras completar los retos de la jornada',
+      'Momentos especiales alrededor de la mesa con refrigerios y almuerzo incluidos junto a quienes más quieres.',
+    imageKey: 'comparte',
+    alt: 'Familias y amigos compartiendo almuerzo campestre al aire libre en reserva natural',
   },
 ];
