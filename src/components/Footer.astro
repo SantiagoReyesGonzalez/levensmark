@@ -4,11 +4,14 @@ import logoImg from '../assets/images/logo-levensmark.png';
 import { FOOTER_COLUMNS, SITE } from '../data/site';
 ---
 
-<footer class="border-t border-white/10 bg-black text-neutral-400">
+<footer class="border-t border-white/10 bg-navy-deep text-[#B4C2D9]">
   <div class="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:py-20">
     <div class="grid grid-cols-1 gap-12 lg:grid-cols-12">
       <div class="lg:col-span-5">
-        <a href="/" class="inline-flex items-center gap-3 text-white">
+        <a
+          href="/"
+          class="inline-flex items-center gap-3 text-[#F5F7FA] transition-opacity hover:opacity-90"
+        >
           <Image
             src={logoImg}
             alt="Monograma oficial de Levensmark"
@@ -16,16 +19,16 @@ import { FOOTER_COLUMNS, SITE } from '../data/site';
             height={35}
             class="h-8 w-auto object-contain"
           />
-          <span class="text-sm font-extrabold tracking-[0.22em] text-white uppercase">
+          <span class="text-sm font-bold tracking-[0.24em] text-[#F5F7FA] uppercase">
             {SITE.name}
           </span>
         </a>
 
-        <p class="mt-4 max-w-sm text-sm leading-relaxed text-neutral-400">
+        <p class="mt-4 max-w-sm text-sm leading-relaxed text-[#B4C2D9]">
           Comunidad global y escuela de vida enfocada en propósito, salud, familia, finanzas con principios y espiritualidad.
         </p>
 
-        <p class="mt-5 text-xs text-neutral-500">
+        <p class="mt-5 text-xs tracking-[0.04em] text-[#7F93B2]">
           {SITE.address}
         </p>
       </div>
@@ -34,7 +37,7 @@ import { FOOTER_COLUMNS, SITE } from '../data/site';
         {
           FOOTER_COLUMNS.map((column) => (
             <div>
-              <p class="text-xs font-bold tracking-[0.16em] text-white uppercase">
+              <p class="text-xs font-semibold tracking-[0.18em] text-[#F5F7FA] uppercase">
                 {column.title}
               </p>
               <ul class="mt-4 space-y-3">
@@ -42,7 +45,7 @@ import { FOOTER_COLUMNS, SITE } from '../data/site';
                   <li>
                     <a
                       href={link.href}
-                      class="text-sm text-neutral-400 transition-colors hover:text-white"
+                      class="text-sm text-[#B4C2D9] transition-colors duration-200 hover:text-[#F5F7FA]"
                     >
                       {link.label}
                     </a>
@@ -56,14 +59,14 @@ import { FOOTER_COLUMNS, SITE } from '../data/site';
     </div>
 
     <div
-      class="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 text-xs text-neutral-500 sm:flex-row sm:items-center"
+      class="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 text-xs text-[#7F93B2] sm:flex-row sm:items-center"
     >
       <p>© 2026 {SITE.name}. Todos los derechos reservados.</p>
       <div class="flex flex-wrap items-center gap-6">
-        <a href="/politica-privacidad/" class="transition-colors hover:text-neutral-200">
+        <a href="/politica-privacidad/" class="transition-colors duration-200 hover:text-[#F5F7FA]">
           Política de Privacidad
         </a>
-        <a href="/evento/" class="transition-colors hover:text-neutral-200">
+        <a href="/evento/" class="transition-colors duration-200 hover:text-[#F5F7FA]">
           Inscripción al Evento
         </a>
       </div>

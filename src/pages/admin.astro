@@ -14,11 +14,12 @@ import logoImg from '../assets/images/logo-levensmark.png';
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="midnight">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#020712" />
     <title>Administración | Levensmark</title>
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -28,9 +29,9 @@ import logoImg from '../assets/images/logo-levensmark.png';
       rel="stylesheet"
     />
   </head>
-  <body class="min-h-screen bg-obsidian text-stone antialiased">
+  <body class="min-h-screen bg-[#020712] font-sans text-[#F5F7FA] antialiased selection:bg-[#B09563] selection:text-[#020712]">
     <!-- Topbar minimalista de administración -->
-    <header class="sticky top-0 z-40 border-b border-white/10 bg-black/95 backdrop-blur-md">
+    <header class="sticky top-0 z-40 border-b border-[#B4C2D9]/12 bg-[#020712]/95 backdrop-blur-md">
       <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-8">
         <div class="flex items-center gap-3">
           <Image
@@ -41,10 +42,10 @@ import logoImg from '../assets/images/logo-levensmark.png';
             class="h-7 w-auto object-contain"
           />
           <div>
-            <span class="text-xs font-extrabold tracking-[0.2em] text-white uppercase block">
+            <span class="block text-xs font-bold tracking-[0.2em] text-[#F5F7FA] uppercase">
               Levensmark
             </span>
-            <span class="text-[11px] font-medium text-neutral-400">
+            <span class="text-[11px] font-medium text-[#7F93B2]">
               Panel de Administración
             </span>
           </div>
@@ -53,7 +54,7 @@ import logoImg from '../assets/images/logo-levensmark.png';
         <div class="flex items-center gap-3">
           <a
             href="/"
-            class="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-neutral-200 transition-colors hover:border-white/40 hover:text-white"
+            class="inline-flex items-center gap-1.5 rounded-full border border-[#B4C2D9]/18 bg-[#060F22] px-3.5 py-1.5 text-xs font-semibold text-[#B4C2D9] transition-colors hover:border-[#B4C2D9]/40 hover:text-[#F5F7FA]"
           >
             <span>Ver sitio</span>
             <ExternalLink class="h-3.5 w-3.5" aria-hidden="true" />
@@ -62,7 +63,7 @@ import logoImg from '../assets/images/logo-levensmark.png';
           <button
             id="admin-logout-btn"
             type="button"
-            class="hidden items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/20 cursor-pointer"
+            class="hidden items-center gap-1.5 rounded-full border border-[#B4C2D9]/16 bg-[#0C1A35] px-3.5 py-1.5 text-xs font-semibold text-[#F5F7FA] transition-colors hover:border-[#B4C2D9]/40 hover:bg-[#0F2347] cursor-pointer"
           >
             <LogOut class="h-3.5 w-3.5" aria-hidden="true" />
             <span>Salir</span>
@@ -73,27 +74,27 @@ import logoImg from '../assets/images/logo-levensmark.png';
 
     <main class="mx-auto max-w-7xl px-4 py-10 sm:px-8">
       <!-- Estado de carga inicial -->
-      <div id="admin-loading" class="py-20 text-center text-sm text-neutral-400">
+      <div id="admin-loading" class="py-20 text-center text-sm text-[#7F93B2]">
         Verificando sesión...
       </div>
 
       <!-- Pantalla de acceso -->
       <section id="admin-login-section" class="mx-auto hidden max-w-md pt-8">
-        <div class="rounded-[24px] border border-white/10 bg-elevated p-7 sm:p-9 shadow-2xl">
-          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-black border border-white/10 text-gold-light">
+        <div class="rounded-[24px] border border-[#B4C2D9]/14 bg-[#060F22] p-7 shadow-[0_24px_60px_-24px_rgba(2,7,18,0.85)] sm:p-9">
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#B4C2D9]/16 bg-[#0C1A35] text-[#CBB68B]">
             <Lock class="h-5 w-5" aria-hidden="true" />
           </div>
 
-          <h1 class="mt-5 text-2xl font-bold tracking-tight text-white">
+          <h1 class="mt-5 text-2xl font-bold tracking-tight text-[#F5F7FA]">
             Acceso al panel
           </h1>
-          <p class="mt-2 text-sm text-neutral-400">
+          <p class="mt-2 text-sm text-[#B4C2D9]">
             Ingresa la contraseña administrativa para consultar y gestionar las personas inscritas.
           </p>
 
           <form id="admin-login-form" class="mt-6 space-y-4">
             <div>
-              <label for="admin-password" class="block text-xs font-semibold tracking-wider text-neutral-300 uppercase">
+              <label for="admin-password" class="block text-xs font-semibold tracking-wider text-[#B4C2D9] uppercase">
                 Contraseña
               </label>
               <input
@@ -103,16 +104,16 @@ import logoImg from '../assets/images/logo-levensmark.png';
                 required
                 autocomplete="current-password"
                 placeholder="••••••••••••"
-                class="mt-2 w-full rounded-xl border border-white/15 bg-black/70 px-4 py-3 text-sm text-white placeholder:text-neutral-600 focus:border-gold focus:outline-none"
+                class="mt-2 w-full rounded-xl border border-[#B4C2D9]/18 bg-[#0C1A35] px-4 py-3 text-sm text-[#F5F7FA] placeholder:text-[#7F93B2] transition-colors focus:border-[#B09563] focus:outline-none"
               />
             </div>
 
-            <p id="admin-login-error" role="alert" class="hidden text-xs font-medium text-rose-400"></p>
+            <p id="admin-login-error" role="alert" class="hidden text-xs font-medium text-rose-300"></p>
 
             <button
               id="admin-login-submit"
               type="submit"
-              class="w-full rounded-full bg-white px-6 py-3.5 text-sm font-bold text-black transition-colors hover:bg-neutral-200 disabled:opacity-60 cursor-pointer"
+              class="lm-btn-sweep w-full rounded-full bg-[#F5F7FA] px-6 py-3.5 text-sm font-bold text-[#020712] transition-colors disabled:opacity-60 cursor-pointer"
             >
               Ingresar
             </button>
@@ -125,11 +126,11 @@ import logoImg from '../assets/images/logo-levensmark.png';
         <!-- Encabezado y KPIs -->
         <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p class="eyebrow-dot text-gold-light">Gestión en tiempo real</p>
-            <h1 id="admin-event-title" class="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            <p class="eyebrow-dot text-[#9EB0CC]">Gestión en tiempo real</p>
+            <h1 id="admin-event-title" class="mt-2 text-2xl font-bold tracking-tight text-[#F5F7FA] sm:text-3xl">
               LEVENSMARK EXPERIENCE 2026
             </h1>
-            <p id="admin-event-meta" class="mt-1 text-sm text-neutral-400">
+            <p id="admin-event-meta" class="mt-1 text-sm text-[#B4C2D9]">
               Cargando información del evento...
             </p>
           </div>
@@ -138,7 +139,7 @@ import logoImg from '../assets/images/logo-levensmark.png';
             <button
               id="admin-refresh-btn"
               type="button"
-              class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-elevated px-4 py-2 text-xs font-semibold text-white transition-colors hover:border-white/40 cursor-pointer"
+              class="inline-flex items-center gap-1.5 rounded-full border border-[#B4C2D9]/18 bg-[#060F22] px-4 py-2 text-xs font-semibold text-[#F5F7FA] transition-colors hover:border-[#B4C2D9]/40 hover:bg-[#0C1A35] cursor-pointer"
             >
               <RefreshCw class="h-3.5 w-3.5" aria-hidden="true" />
               <span>Actualizar</span>
@@ -147,7 +148,7 @@ import logoImg from '../assets/images/logo-levensmark.png';
             <button
               id="admin-export-btn"
               type="button"
-              class="inline-flex items-center gap-1.5 rounded-full bg-gold px-4 py-2 text-xs font-bold text-black transition-colors hover:bg-gold-light cursor-pointer"
+              class="lm-btn-sweep inline-flex items-center gap-1.5 rounded-full bg-[#F5F7FA] px-4 py-2 text-xs font-bold text-[#020712] transition-colors cursor-pointer"
             >
               <Download class="h-3.5 w-3.5" aria-hidden="true" />
               <span>Exportar CSV</span>
@@ -157,73 +158,73 @@ import logoImg from '../assets/images/logo-levensmark.png';
 
         <!-- 4 KPIs -->
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div class="rounded-2xl border border-white/10 bg-elevated p-5">
-            <span class="text-xs font-semibold tracking-wider text-neutral-400 uppercase">
+          <div class="rounded-2xl border border-[#B4C2D9]/12 bg-[#060F22] p-5">
+            <span class="text-xs font-semibold tracking-wider text-[#7F93B2] uppercase">
               Reservas
             </span>
-            <p id="stat-total-reg" class="mt-2 text-3xl font-bold text-white">0</p>
+            <p id="stat-total-reg" class="mt-2 text-3xl font-bold tabular-nums text-[#F5F7FA]">0</p>
           </div>
 
-          <div class="rounded-2xl border border-white/10 bg-elevated p-5">
-            <span class="text-xs font-semibold tracking-wider text-neutral-400 uppercase">
+          <div class="rounded-2xl border border-[#B09563]/24 bg-[#060F22] p-5">
+            <span class="text-xs font-semibold tracking-wider text-[#7F93B2] uppercase">
               Total personas
             </span>
-            <p id="stat-total-attendees" class="mt-2 text-3xl font-bold text-gold-light">0</p>
+            <p id="stat-total-attendees" class="mt-2 text-3xl font-bold tabular-nums text-[#CBB68B]">0</p>
           </div>
 
-          <div class="rounded-2xl border border-white/10 bg-elevated p-5">
-            <span class="text-xs font-semibold tracking-wider text-neutral-400 uppercase">
+          <div class="rounded-2xl border border-[#B4C2D9]/12 bg-[#060F22] p-5">
+            <span class="text-xs font-semibold tracking-wider text-[#7F93B2] uppercase">
               Últimos 7 días
             </span>
-            <p id="stat-recent-reg" class="mt-2 text-3xl font-bold text-white">0</p>
+            <p id="stat-recent-reg" class="mt-2 text-3xl font-bold tabular-nums text-[#F5F7FA]">0</p>
           </div>
 
-          <div class="rounded-2xl border border-white/10 bg-elevated p-5">
-            <span class="text-xs font-semibold tracking-wider text-neutral-400 uppercase">
+          <div class="rounded-2xl border border-[#B4C2D9]/12 bg-[#060F22] p-5">
+            <span class="text-xs font-semibold tracking-wider text-[#7F93B2] uppercase">
               Lista comunidad
             </span>
-            <p id="stat-total-sub" class="mt-2 text-3xl font-bold text-white">0</p>
+            <p id="stat-total-sub" class="mt-2 text-3xl font-bold tabular-nums text-[#F5F7FA]">0</p>
           </div>
         </div>
 
         <!-- Controles: Tabs + Buscador -->
-        <div class="flex flex-col justify-between gap-4 border-b border-white/10 pb-4 sm:flex-row sm:items-center">
+        <div class="flex flex-col justify-between gap-4 border-b border-[#B4C2D9]/12 pb-4 sm:flex-row sm:items-center">
           <div class="flex items-center gap-2">
             <button
               type="button"
               data-admin-tab="registrations"
-              class="admin-tab rounded-full bg-white px-4 py-2 text-xs font-bold text-black transition-colors cursor-pointer"
+              class="admin-tab rounded-full bg-[#F5F7FA] px-4 py-2 text-xs font-bold text-[#020712] transition-colors cursor-pointer"
             >
               Inscritos al evento
             </button>
             <button
               type="button"
               data-admin-tab="subscribers"
-              class="admin-tab rounded-full bg-elevated px-4 py-2 text-xs font-semibold text-neutral-300 transition-colors hover:text-white cursor-pointer"
+              class="admin-tab rounded-full bg-[#0C1A35] px-4 py-2 text-xs font-semibold text-[#B4C2D9] transition-colors hover:text-[#F5F7FA] cursor-pointer"
             >
               Lista comunidad
             </button>
           </div>
 
           <div class="relative w-full sm:w-72">
-            <Search class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" aria-hidden="true" />
+            <Search class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7F93B2]" aria-hidden="true" />
             <input
               id="admin-search"
               type="search"
               placeholder="Buscar por nombre, correo o ciudad..."
-              class="w-full rounded-full border border-white/15 bg-elevated py-2 pl-10 pr-4 text-xs text-white placeholder:text-neutral-500 focus:border-gold focus:outline-none"
+              class="w-full rounded-full border border-[#B4C2D9]/18 bg-[#060F22] py-2 pl-10 pr-4 text-xs text-[#F5F7FA] placeholder:text-[#7F93B2] transition-colors focus:border-[#B09563] focus:outline-none"
             />
           </div>
         </div>
 
         <!-- Mensaje de estado CRUD -->
-        <p id="admin-status-msg" role="status" class="hidden text-xs font-medium text-neutral-300"></p>
+        <p id="admin-status-msg" role="status" class="hidden text-xs font-medium text-[#B4C2D9]"></p>
 
         <!-- Tabla de Inscritos -->
-        <div id="panel-registrations" class="overflow-hidden rounded-2xl border border-white/10 bg-elevated">
+        <div id="panel-registrations" class="overflow-hidden rounded-2xl border border-[#B4C2D9]/12 bg-[#060F22]">
           <div class="overflow-x-auto">
             <table class="w-full min-w-[780px] text-left text-sm">
-              <thead class="border-b border-white/10 bg-black/50 text-[11px] font-bold tracking-wider text-neutral-400 uppercase">
+              <thead class="border-b border-[#B4C2D9]/12 bg-[#0C1A35]/85 text-[11px] font-bold tracking-wider text-[#B4C2D9] uppercase">
                 <tr>
                   <th class="px-5 py-3.5">Persona</th>
                   <th class="px-5 py-3.5">Contacto</th>
@@ -234,20 +235,20 @@ import logoImg from '../assets/images/logo-levensmark.png';
                   <th class="px-5 py-3.5 text-right">Acción</th>
                 </tr>
               </thead>
-              <tbody id="registrations-tbody" class="divide-y divide-white/10 text-neutral-200"></tbody>
+              <tbody id="registrations-tbody" class="divide-y divide-[#B4C2D9]/10 text-[#B4C2D9]"></tbody>
             </table>
           </div>
-          <div id="registrations-empty" class="hidden py-14 text-center text-sm text-neutral-400">
-            <Users class="mx-auto mb-2 h-6 w-6 text-neutral-500" aria-hidden="true" />
+          <div id="registrations-empty" class="hidden py-14 text-center text-sm text-[#7F93B2]">
+            <Users class="mx-auto mb-2 h-6 w-6 text-[#7F93B2]/70" aria-hidden="true" />
             No hay personas inscritas que coincidan con tu búsqueda.
           </div>
         </div>
 
         <!-- Tabla de Comunidad -->
-        <div id="panel-subscribers" class="hidden overflow-hidden rounded-2xl border border-white/10 bg-elevated">
+        <div id="panel-subscribers" class="hidden overflow-hidden rounded-2xl border border-[#B4C2D9]/12 bg-[#060F22]">
           <div class="overflow-x-auto">
             <table class="w-full min-w-[540px] text-left text-sm">
-              <thead class="border-b border-white/10 bg-black/50 text-[11px] font-bold tracking-wider text-neutral-400 uppercase">
+              <thead class="border-b border-[#B4C2D9]/12 bg-[#0C1A35]/85 text-[11px] font-bold tracking-wider text-[#B4C2D9] uppercase">
                 <tr>
                   <th class="px-5 py-3.5">Correo electrónico</th>
                   <th class="px-5 py-3.5">Origen</th>
@@ -255,10 +256,10 @@ import logoImg from '../assets/images/logo-levensmark.png';
                   <th class="px-5 py-3.5 text-right">Acción</th>
                 </tr>
               </thead>
-              <tbody id="subscribers-tbody" class="divide-y divide-white/10 text-neutral-200"></tbody>
+              <tbody id="subscribers-tbody" class="divide-y divide-[#B4C2D9]/10 text-[#B4C2D9]"></tbody>
             </table>
           </div>
-          <div id="subscribers-empty" class="hidden py-14 text-center text-sm text-neutral-400">
+          <div id="subscribers-empty" class="hidden py-14 text-center text-sm text-[#7F93B2]">
             No hay suscriptores registrados todavía.
           </div>
         </div>
@@ -391,27 +392,27 @@ import logoImg from '../assets/images/logo-levensmark.png';
                   const adultsTxt = adults === 1 ? '1 adulto' : `${adults} adultos`;
                   const childrenTxt = children === 1 ? '1 niño' : `${children} niños`;
                   return `
-                  <tr class="hover:bg-white/[0.02]">
+                  <tr class="transition-colors hover:bg-[#0C1A35]/65">
                     <td class="px-5 py-4 align-top">
-                      <p class="font-semibold text-white">${escapeHtml(r.full_name)}</p>
+                      <p class="font-semibold text-[#F5F7FA]">${escapeHtml(r.full_name)}</p>
                     </td>
                     <td class="px-5 py-4 align-top text-xs space-y-1">
-                      <a href="mailto:${escapeHtml(r.email)}" class="block text-neutral-300 hover:text-white underline underline-offset-2">${escapeHtml(r.email)}</a>
-                      <a href="https://wa.me/57${escapeHtml(r.phone)}" target="_blank" rel="noopener noreferrer" class="inline-block font-semibold text-gold-light hover:underline">WhatsApp: ${escapeHtml(r.phone)}</a>
+                      <a href="mailto:${escapeHtml(r.email)}" class="block text-[#B4C2D9] hover:text-[#F5F7FA] underline underline-offset-2">${escapeHtml(r.email)}</a>
+                      <a href="https://wa.me/57${escapeHtml(r.phone)}" target="_blank" rel="noopener noreferrer" class="inline-block font-semibold text-[#CBB68B] hover:text-[#F5F7FA] hover:underline">WhatsApp: ${escapeHtml(r.phone)}</a>
                     </td>
                     <td class="px-5 py-4 align-top text-xs whitespace-nowrap">
-                      <p class="font-semibold text-white">${escapeHtml(adultsTxt)} · ${escapeHtml(childrenTxt)}</p>
-                      <p class="mt-0.5 font-semibold text-gold-light">${escapeHtml(formatCop(estimated))}</p>
+                      <p class="font-semibold text-[#F5F7FA]">${escapeHtml(adultsTxt)} · ${escapeHtml(childrenTxt)}</p>
+                      <p class="mt-0.5 font-semibold text-[#CBB68B]">${escapeHtml(formatCop(estimated))}</p>
                     </td>
                     <td class="px-5 py-4 align-top text-xs">
-                      <p class="text-white">${escapeHtml(r.city)}</p>
-                      <p class="text-neutral-400">${escapeHtml(r.age)} años</p>
+                      <p class="text-[#F5F7FA]">${escapeHtml(r.city)}</p>
+                      <p class="text-[#7F93B2]">${escapeHtml(r.age)} años</p>
                     </td>
                     <td class="px-5 py-4 align-top text-xs max-w-xs">
-                      <p class="text-neutral-300 uppercase tracking-wider text-[10px] font-semibold">${escapeHtml(r.referral_source.replace(/_/g, ' '))}</p>
-                      ${r.interest ? `<p class="mt-1 text-neutral-400 line-clamp-2">${escapeHtml(r.interest)}</p>` : ''}
+                      <p class="text-[#B4C2D9] uppercase tracking-wider text-[10px] font-semibold">${escapeHtml(r.referral_source.replace(/_/g, ' '))}</p>
+                      ${r.interest ? `<p class="mt-1 text-[#7F93B2] line-clamp-2">${escapeHtml(r.interest)}</p>` : ''}
                     </td>
-                    <td class="px-5 py-4 align-top text-xs text-neutral-400 whitespace-nowrap">
+                    <td class="px-5 py-4 align-top text-xs text-[#7F93B2] whitespace-nowrap">
                       ${escapeHtml(formatBogotaDate(r.created_at))}
                     </td>
                     <td class="px-5 py-4 align-top text-right">
@@ -420,7 +421,7 @@ import logoImg from '../assets/images/logo-levensmark.png';
                         data-delete-type="registration"
                         data-delete-id="${r.id}"
                         data-delete-label="${escapeHtml(r.full_name)}"
-                        class="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs font-medium text-neutral-300 transition-colors hover:border-rose-500/50 hover:text-rose-300 cursor-pointer"
+                        class="inline-flex items-center gap-1 rounded-lg border border-[#B4C2D9]/16 bg-[#0C1A35]/60 px-2.5 py-1.5 text-xs font-medium text-[#B4C2D9] transition-colors hover:border-rose-400/55 hover:text-rose-300 cursor-pointer"
                       >
                         Eliminar
                       </button>
@@ -450,17 +451,17 @@ import logoImg from '../assets/images/logo-levensmark.png';
             subTbody.innerHTML = filteredSubs
               .map(
                 (s) => `
-                  <tr class="hover:bg-white/[0.02]">
-                    <td class="px-5 py-4 font-medium text-white">${escapeHtml(s.email)}</td>
-                    <td class="px-5 py-4 text-xs text-neutral-400">${escapeHtml(s.source)}</td>
-                    <td class="px-5 py-4 text-xs text-neutral-400 whitespace-nowrap">${escapeHtml(formatBogotaDate(s.created_at))}</td>
+                  <tr class="transition-colors hover:bg-[#0C1A35]/65">
+                    <td class="px-5 py-4 font-medium text-[#F5F7FA]">${escapeHtml(s.email)}</td>
+                    <td class="px-5 py-4 text-xs text-[#7F93B2]">${escapeHtml(s.source)}</td>
+                    <td class="px-5 py-4 text-xs text-[#7F93B2] whitespace-nowrap">${escapeHtml(formatBogotaDate(s.created_at))}</td>
                     <td class="px-5 py-4 text-right">
                       <button
                         type="button"
                         data-delete-type="subscriber"
                         data-delete-id="${s.id}"
                         data-delete-label="${escapeHtml(s.email)}"
-                        class="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs font-medium text-neutral-300 transition-colors hover:border-rose-500/50 hover:text-rose-300 cursor-pointer"
+                        class="inline-flex items-center gap-1 rounded-lg border border-[#B4C2D9]/16 bg-[#0C1A35]/60 px-2.5 py-1.5 text-xs font-medium text-[#B4C2D9] transition-colors hover:border-rose-400/55 hover:text-rose-300 cursor-pointer"
                       >
                         Eliminar
                       </button>
@@ -598,11 +599,12 @@ import logoImg from '../assets/images/logo-levensmark.png';
 
           tabBtns.forEach((item) => {
             const isCurrent = item === btn;
-            item.classList.toggle('bg-white', isCurrent);
-            item.classList.toggle('text-black', isCurrent);
+            item.classList.toggle('bg-[#F5F7FA]', isCurrent);
+            item.classList.toggle('text-[#020712]', isCurrent);
             item.classList.toggle('font-bold', isCurrent);
-            item.classList.toggle('bg-elevated', !isCurrent);
-            item.classList.toggle('text-neutral-300', !isCurrent);
+            item.classList.toggle('bg-[#0C1A35]', !isCurrent);
+            item.classList.toggle('text-[#B4C2D9]', !isCurrent);
+            item.classList.toggle('font-semibold', !isCurrent);
           });
 
           panelReg?.classList.toggle('hidden', tab !== 'registrations');
@@ -618,12 +620,12 @@ import logoImg from '../assets/images/logo-levensmark.png';
         if (target.dataset.armed !== 'true') {
           target.dataset.armed = 'true';
           target.textContent = '¿Confirmar?';
-          target.classList.add('border-rose-500', 'text-rose-300');
+          target.classList.add('border-rose-400', 'text-rose-300');
           setTimeout(() => {
             if (target.isConnected && target.dataset.armed === 'true') {
               target.dataset.armed = 'false';
               target.textContent = 'Eliminar';
-              target.classList.remove('border-rose-500', 'text-rose-300');
+              target.classList.remove('border-rose-400', 'text-rose-300');
             }
           }, 8000);
           return;

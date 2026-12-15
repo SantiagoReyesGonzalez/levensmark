@@ -4,14 +4,14 @@ import { ChevronRight } from 'lucide-astro';
 import { PILLARS } from '../data/pillars';
 ---
 
-<section id="pilares" class="bg-white py-20 text-neutral-950 sm:py-28">
+<section id="pilares" class="lm-pillars-section py-20 text-[#040B1A] sm:py-28">
   <div class="mx-auto max-w-[1440px] px-5 sm:px-8">
-    <h2 class="eyebrow-dot text-neutral-900">
+    <h2 class="eyebrow-dot text-[#5A6D87]">
       Pilares para una vida extraordinaria
     </h2>
 
     <div class="mt-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
-      <!-- Tipografía cruda gigante sin cajas ni bordes -->
+      <!-- Tipografía editorial en serif sin cajas ni bordes -->
       <div
         role="tablist"
         aria-label="Pilares de Levensmark"
@@ -29,10 +29,7 @@ import { PILLARS } from '../data/pillars';
                   aria-selected={isFirst ? 'true' : 'false'}
                   aria-controls={`panel-pillar-${pillar.id}`}
                   data-pillar-tab={pillar.id}
-                  class:list={[
-                    'pillar-tab text-left text-4xl font-bold tracking-[-0.035em] leading-[1.05] transition-colors cursor-pointer sm:text-5xl lg:text-[60px]',
-                    isFirst ? 'text-neutral-950' : 'text-neutral-300 hover:text-neutral-500',
-                  ]}
+                  class="pillar-tab font-serif text-left text-4xl font-semibold tracking-[-0.015em] leading-[1.04] cursor-pointer sm:text-5xl lg:text-[62px]"
                 >
                   {pillar.title}
                 </button>
@@ -40,22 +37,22 @@ import { PILLARS } from '../data/pillars';
                 <div
                   data-pillar-copy={pillar.id}
                   class:list={[
-                    'pillar-copy mt-3 max-w-md space-y-3',
+                    'pillar-copy mt-3 max-w-md space-y-3 pl-4',
                     isFirst ? 'block animate-fade-slide' : 'hidden',
                   ]}
                 >
-                  <p class="text-sm font-semibold tracking-wide text-gold-deep uppercase">
+                  <p class="text-xs font-semibold tracking-[0.16em] text-[#5A6D87] uppercase">
                     {pillar.tagline}
                   </p>
-                  <p class="text-base leading-relaxed text-neutral-600">
+                  <p class="text-base leading-relaxed text-[#33445E]">
                     {pillar.description}
                   </p>
                   <a
                     href="/experience-2026/"
-                    class="inline-flex items-center gap-1 rounded-full bg-stone px-4 py-2 text-xs font-bold text-neutral-950 transition-colors hover:bg-neutral-200"
+                    class="lm-btn-sweep [--lm-btn-hover-bg:#102447] inline-flex items-center gap-1.5 rounded-full bg-navy-anchor px-5 py-2.5 text-xs font-semibold tracking-wide text-[#F5F7FA] transition-colors hover:text-[#F5F7FA]"
                   >
                     <span>Explorar</span>
-                    <ChevronRight class="h-3.5 w-3.5" aria-hidden="true" />
+                    <ChevronRight class="lm-arrow h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 </div>
               </div>
@@ -64,7 +61,7 @@ import { PILLARS } from '../data/pillars';
         }
       </div>
 
-      <!-- Gran fotografía humana limpia -->
+      <!-- Gran fotografía humana limpia con zoom suave (sin sello L extra) -->
       <div class="lg:col-span-7">
         {
           PILLARS.map((pillar, idx) => {
@@ -76,7 +73,7 @@ import { PILLARS } from '../data/pillars';
                 aria-labelledby={`tab-pillar-${pillar.id}`}
                 data-pillar-panel={pillar.id}
                 class:list={[
-                  'pillar-panel overflow-hidden rounded-[24px] bg-stone',
+                  'pillar-panel lm-photo-card overflow-hidden rounded-[24px] bg-ivory',
                   isFirst ? 'block animate-fade-slide' : 'hidden',
                 ]}
               >
@@ -85,7 +82,7 @@ import { PILLARS } from '../data/pillars';
                   alt={pillar.imageAlt}
                   width={1200}
                   height={900}
-                  class="h-[340px] w-full object-cover sm:h-[440px] lg:h-[560px]"
+                  class="lm-card-media h-[340px] w-full object-cover sm:h-[440px] lg:h-[560px]"
                 />
               </div>
             );
@@ -96,6 +93,67 @@ import { PILLARS } from '../data/pillars';
   </div>
 </section>
 
+<style>
+  .lm-pillars-section {
+    background-color: #ffffff;
+  }
+
+  :global(html[data-theme="daylight"]) .lm-pillars-section {
+    background-color: var(--lm-ivory);
+  }
+
+  .pillar-tab {
+    position: relative;
+    padding-left: 0;
+    transition:
+      color 360ms var(--ease-luxury),
+      transform 360ms var(--ease-luxury),
+      padding-left 360ms var(--ease-luxury);
+  }
+
+  .pillar-tab::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 1.5px;
+    height: 66%;
+    background-color: var(--lm-gold);
+    transform: translateY(-50%) scaleY(0);
+    transform-origin: center;
+    opacity: 0;
+    transition:
+      transform 380ms var(--ease-luxury),
+      opacity 380ms var(--ease-luxury);
+  }
+
+  .pillar-tab[aria-selected="true"] {
+    color: #040b1a;
+    padding-left: 1rem;
+  }
+
+  .pillar-tab[aria-selected="true"]::before {
+    opacity: 0.78;
+    transform: translateY(-50%) scaleY(1);
+  }
+
+  .pillar-tab[aria-selected="false"] {
+    color: rgba(4, 11, 26, 0.28);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .pillar-tab[aria-selected="false"]:hover {
+      color: rgba(4, 11, 26, 0.62);
+      transform: translateX(6px);
+    }
+
+    .pillar-tab[aria-selected="false"]:hover::before {
+      opacity: 0.45;
+      transform: translateY(-50%) scaleY(0.6);
+    }
+  }
+</style>
+
 <script>
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-pillar-tab]'));
   const copies = Array.from(document.querySelectorAll<HTMLElement>('[data-pillar-copy]'));
@@ -105,9 +163,6 @@ import { PILLARS } from '../data/pillars';
     tabs.forEach((tab) => {
       const isSelected = tab.dataset.pillarTab === targetId;
       tab.setAttribute('aria-selected', String(isSelected));
-      tab.classList.toggle('text-neutral-950', isSelected);
-      tab.classList.toggle('text-neutral-300', !isSelected);
-      tab.classList.toggle('hover:text-neutral-500', !isSelected);
     });
 
     copies.forEach((copy) => {

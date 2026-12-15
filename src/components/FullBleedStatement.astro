@@ -1,9 +1,14 @@
 ---
 import { Image } from 'astro:assets';
+import { ArrowRight } from 'lucide-astro';
 import breakImg from '../assets/images/interstitial-break.jpg';
+import LevensmarkMotif from './LevensmarkMotif.astro';
 ---
 
-<section class="relative flex min-h-[540px] lg:min-h-[640px] items-center overflow-hidden bg-black text-white">
+<section
+  data-surface="navy-fixed"
+  class="relative flex min-h-[540px] lg:min-h-[640px] items-center overflow-hidden bg-navy-deep text-[#F5F7FA]"
+>
   <Image
     src={breakImg}
     alt="Mujer sonriendo con serenidad y confianza bajo luz dorada del atardecer"
@@ -13,24 +18,39 @@ import breakImg from '../assets/images/interstitial-break.jpg';
   />
 
   <div
-    class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/20"
+    class="pointer-events-none absolute inset-0 bg-gradient-to-r from-navy-deep/92 via-navy-deep/58 to-navy-deep/20"
+    aria-hidden="true"
+  ></div>
+  <div
+    class="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy-deep/65 via-transparent to-navy-deep/25"
     aria-hidden="true"
   ></div>
 
+  <!-- Sello SVG #2: anclado en el cuadrante izquierdo oscuro (follaje libre del rostro) -->
+  <LevensmarkMotif
+    variant="editorial-seal"
+    class="pointer-events-none absolute -left-8 bottom-0 z-[5] w-[240px] text-[#F5F7FA] opacity-[0.06] mix-blend-soft-light sm:left-4 sm:w-[310px] lg:left-8 lg:w-[370px]"
+  />
+
   <div class="relative z-10 mx-auto w-full max-w-[1440px] px-5 py-20 sm:px-8">
     <div class="max-w-2xl">
-      <h2 class="text-4xl font-bold tracking-[-0.035em] text-white sm:text-6xl leading-[1.02]">
-        Domina cada área de tu vida.
+      <p class="eyebrow-dot text-[#8FA3C2]">Carácter y dirección</p>
+
+      <h2 class="mt-4 font-serif text-4xl font-semibold tracking-[-0.02em] text-[#F5F7FA] sm:text-6xl lg:text-[66px] leading-[1.02]">
+        Domina cada área de <em class="italic font-medium text-[#F5F7FA]">tu vida</em>.
       </h2>
-      <p class="mt-5 max-w-lg text-base leading-relaxed text-white/85 sm:text-lg">
+
+      <p class="mt-5 max-w-lg text-base leading-relaxed text-[#B4C2D9] sm:text-lg">
         No se trata de motivación pasajera. Se trata de construir carácter, hábitos y decisiones diarias que alineen cuerpo, hogar, finanzas y fe.
       </p>
+
       <div class="mt-8">
         <a
           href="/experience-2026/"
-          class="inline-flex items-center rounded-full bg-white px-7 py-3.5 text-sm font-bold text-black transition-all hover:bg-neutral-200"
+          class="lm-btn-sweep inline-flex items-center gap-2.5 rounded-full bg-[#F5F7FA] px-7 py-3.5 text-sm font-semibold text-[#020712] transition-colors hover:text-[#020712]"
         >
-          Empieza ahora
+          <span>Empieza ahora</span>
+          <ArrowRight class="lm-arrow h-4 w-4" aria-hidden="true" />
         </a>
       </div>
     </div>

@@ -3,36 +3,91 @@ import { UPCOMING_EVENT } from '../data/event';
 
 interface Props {
   compact?: boolean;
+  surface?: 'adaptive' | 'navy';
 }
 
-const { compact = false } = Astro.props;
+const { compact = false, surface = 'adaptive' } = Astro.props;
+const isNavy = surface === 'navy';
 ---
 
 <div
   data-countdown-target={UPCOMING_EVENT.isoStartDate}
   class:list={[
-    'inline-flex flex-wrap items-center gap-2 rounded-2xl border border-gold/30 bg-black/55 backdrop-blur-md',
+    'inline-flex flex-wrap items-center gap-2 rounded-2xl border backdrop-blur-md font-sans',
     compact ? 'px-3.5 py-2' : 'px-4 py-3 sm:gap-3',
+    isNavy
+      ? 'border-white/10 bg-navy-card/80 text-[#F5F7FA]'
+      : 'border-line bg-surface/90 text-ink',
   ]}
 >
-  <span class="text-[10px] font-bold tracking-[0.16em] text-gold-light uppercase whitespace-nowrap">
+  <span
+    class:list={[
+      'text-[10px] font-bold tracking-[0.18em] uppercase whitespace-nowrap',
+      isNavy ? 'text-[#8FA3C2]' : 'text-ink-muted',
+    ]}
+  >
     Faltan
   </span>
 
   <div class="flex items-center gap-2 text-center" data-countdown-digits>
     <div class="min-w-[2.4rem]">
-      <span data-cd="days" class="block text-sm font-extrabold tabular-nums text-white sm:text-base">--</span>
-      <span class="block text-[9px] font-semibold tracking-wider text-neutral-400 uppercase">Días</span>
+      <span
+        data-cd="days"
+        class:list={[
+          'block text-sm font-bold tabular-nums sm:text-base',
+          isNavy ? 'text-[#F5F7FA]' : 'text-ink',
+        ]}
+      >
+        --
+      </span>
+      <span
+        class:list={[
+          'block text-[9px] font-semibold tracking-wider uppercase',
+          isNavy ? 'text-[#B4C2D9]' : 'text-ink-muted',
+        ]}
+      >
+        Días
+      </span>
     </div>
-    <span class="text-xs font-bold text-gold/70">:</span>
+    <span class:list={['text-xs font-semibold', isNavy ? 'text-[#8FA3C2]/70' : 'text-ink-muted/70']}>:</span>
     <div class="min-w-[2.1rem]">
-      <span data-cd="hours" class="block text-sm font-extrabold tabular-nums text-white sm:text-base">--</span>
-      <span class="block text-[9px] font-semibold tracking-wider text-neutral-400 uppercase">Hrs</span>
+      <span
+        data-cd="hours"
+        class:list={[
+          'block text-sm font-bold tabular-nums sm:text-base',
+          isNavy ? 'text-[#F5F7FA]' : 'text-ink',
+        ]}
+      >
+        --
+      </span>
+      <span
+        class:list={[
+          'block text-[9px] font-semibold tracking-wider uppercase',
+          isNavy ? 'text-[#B4C2D9]' : 'text-ink-muted',
+        ]}
+      >
+        Hrs
+      </span>
     </div>
-    <span class="text-xs font-bold text-gold/70">:</span>
+    <span class:list={['text-xs font-semibold', isNavy ? 'text-[#8FA3C2]/70' : 'text-ink-muted/70']}>:</span>
     <div class="min-w-[2.1rem]">
-      <span data-cd="minutes" class="block text-sm font-extrabold tabular-nums text-white sm:text-base">--</span>
-      <span class="block text-[9px] font-semibold tracking-wider text-neutral-400 uppercase">Min</span>
+      <span
+        data-cd="minutes"
+        class:list={[
+          'block text-sm font-bold tabular-nums sm:text-base',
+          isNavy ? 'text-[#F5F7FA]' : 'text-ink',
+        ]}
+      >
+        --
+      </span>
+      <span
+        class:list={[
+          'block text-[9px] font-semibold tracking-wider uppercase',
+          isNavy ? 'text-[#B4C2D9]' : 'text-ink-muted',
+        ]}
+      >
+        Min
+      </span>
     </div>
   </div>
 </div>

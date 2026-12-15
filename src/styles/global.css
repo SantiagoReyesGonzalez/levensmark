@@ -1,39 +1,120 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+:root,
+html[data-theme="midnight"] {
+  color-scheme: dark;
+  --lm-bg-base: #020712;
+  --lm-bg-surface: #060f22;
+  --lm-bg-elevated: #0c1a35;
+  --lm-navy-deep: #020712;
+  --lm-navy-anchor: #050e20;
+  --lm-navy-card: #0b1832;
+  --lm-ink-primary: #f5f7fa;
+  --lm-ink-secondary: #b4c2d9;
+  --lm-ink-muted: #7f93b2;
+  --lm-gold: #b09563;
+  --lm-gold-light: #cbb68b;
+  --lm-gold-deep: #78633b;
+  --lm-gold-accent: #cbb68b;
+  --lm-border: rgba(180, 194, 217, 0.12);
+  --lm-border-strong: rgba(180, 194, 217, 0.22);
+  --lm-border-gold: rgba(176, 149, 99, 0.28);
+  --lm-shadow: 0 24px 60px -24px rgba(1, 4, 12, 0.72);
+  --lm-ivory: #f6f7f9;
+  --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
-  --color-obsidian: #0a0a0d;
-  --color-elevated: #141418;
-  --color-stone: #f5f5f7;
-  --color-gold: #d4af37;
-  --color-gold-light: #e8ca6b;
-  --color-gold-deep: #9e7b1e;
+html[data-theme="daylight"] {
+  color-scheme: light;
+  --lm-bg-base: #ffffff;
+  --lm-bg-surface: #f5f7fa;
+  --lm-bg-elevated: #eaeff5;
+  --lm-ink-primary: #040b1a;
+  --lm-ink-secondary: #33445e;
+  --lm-ink-muted: #5a6d87;
+  --lm-gold-accent: #78633b;
+  --lm-border: rgba(5, 14, 32, 0.11);
+  --lm-border-strong: rgba(5, 14, 32, 0.20);
+  --lm-border-gold: rgba(120, 99, 59, 0.28);
+  --lm-shadow: 0 20px 50px -24px rgba(5, 14, 32, 0.15);
+}
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+
+  --color-canvas: var(--lm-bg-base);
+  --color-surface: var(--lm-bg-surface);
+  --color-elevated: var(--lm-bg-elevated);
+  --color-navy-deep: var(--lm-navy-deep);
+  --color-navy-anchor: var(--lm-navy-anchor);
+  --color-navy-card: var(--lm-navy-card);
+  --color-ink: var(--lm-ink-primary);
+  --color-ink-soft: var(--lm-ink-secondary);
+  --color-ink-muted: var(--lm-ink-muted);
+  --color-ivory: var(--lm-ivory);
+  --color-gold: var(--lm-gold);
+  --color-gold-light: var(--lm-gold-light);
+  --color-gold-deep: var(--lm-gold-deep);
+  --color-gold-accent: var(--lm-gold-accent);
+  --color-line: var(--lm-border);
+  --color-line-strong: var(--lm-border-strong);
+  --color-line-gold: var(--lm-border-gold);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #000000;
-    color: #f5f5f7;
+    background-color: var(--lm-bg-base);
+    color: var(--lm-ink-primary);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    transition: background-color 280ms ease, color 280ms ease;
   }
 
   body {
     overflow-x: hidden;
-    background-color: #000000;
+    background-color: var(--lm-bg-base);
+    color: var(--lm-ink-primary);
+    transition: background-color 280ms ease, color 280ms ease;
   }
 
   ::selection {
-    background-color: #d4af37;
-    color: #000000;
+    background-color: var(--lm-gold);
+    color: var(--lm-navy-deep);
   }
 
   :focus-visible {
-    outline: 2px solid #d4af37;
+    outline: 2px solid var(--lm-gold);
     outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .lm-photo-card {
+    position: relative;
+    border: 1px solid var(--lm-border);
+  }
+
+  .lm-btn-sweep {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .lm-btn-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .lm-nav-link {
+    position: relative;
+  }
+
+  .lm-ticket-card {
+    position: relative;
+    overflow: hidden;
   }
 }
 
@@ -43,7 +124,7 @@
   gap: 0.55rem;
   font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 
@@ -52,7 +133,8 @@
   width: 0.42rem;
   height: 0.42rem;
   border-radius: 9999px;
-  background-color: #d4af37;
+  background-color: var(--lm-gold);
+  opacity: 0.85;
   flex-shrink: 0;
 }
 
@@ -77,7 +159,246 @@
 }
 
 .animate-fade-slide {
-  animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: fadeSlideUp 0.35s var(--ease-luxury) forwards;
+}
+
+/* Architectural "L" corner bracket (resting hairline visible on all devices) */
+.lm-corner-l::before,
+.lm-corner-l::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  background-color: rgba(203, 182, 139, 0.72);
+  pointer-events: none;
+  z-index: 20;
+  opacity: 0.22;
+}
+
+.lm-corner-l::before {
+  width: 1px;
+  height: 24px;
+  transform-origin: bottom;
+}
+
+.lm-corner-l::after {
+  width: 18px;
+  height: 1px;
+  transform-origin: left;
+}
+
+/* Slow-Down Tactility hover system (Ulysse Nardin + Orient Express) */
+@media (hover: hover) and (pointer: fine) {
+  .lm-photo-card {
+    transition:
+      border-color 500ms var(--ease-luxury),
+      box-shadow 600ms var(--ease-luxury);
+  }
+
+  .lm-photo-card:hover {
+    border-color: var(--lm-border-gold);
+    box-shadow: var(--lm-shadow);
+  }
+
+  .lm-photo-card .lm-card-media {
+    transition:
+      transform 850ms var(--ease-luxury),
+      filter 700ms var(--ease-luxury);
+    will-change: transform;
+  }
+
+  .lm-photo-card:hover .lm-card-media {
+    transform: scale(1.06);
+    filter: brightness(1.04) saturate(1.03);
+  }
+
+  .lm-photo-card .lm-card-scrim {
+    transition: opacity 650ms var(--ease-luxury);
+  }
+
+  .lm-photo-card:hover .lm-card-scrim {
+    opacity: 0.82;
+  }
+
+  .lm-photo-card .lm-card-body {
+    transition: transform 500ms var(--ease-luxury);
+  }
+
+  .lm-photo-card:hover .lm-card-body {
+    transform: translateY(-5px);
+  }
+
+  /* Staggered "L" corner draw: vertical arm first, horizontal arm 70ms later */
+  .lm-corner-l::before,
+  .lm-corner-l::after {
+    transition:
+      transform 520ms var(--ease-luxury),
+      opacity 420ms var(--ease-luxury);
+  }
+
+  .lm-corner-l::before {
+    transform: scaleY(0.55);
+  }
+
+  .lm-corner-l::after {
+    transform: scaleX(0.55);
+    transition-delay: 70ms;
+  }
+
+  .lm-photo-card:hover .lm-corner-l::before,
+  .lm-photo-card.lm-corner-l:hover::before {
+    opacity: 0.85;
+    transform: scaleY(1);
+  }
+
+  .lm-photo-card:hover .lm-corner-l::after,
+  .lm-photo-card.lm-corner-l:hover::after {
+    opacity: 0.85;
+    transform: scaleX(1);
+  }
+
+  /* Directional curtain sweep button + sliding arrow */
+  .lm-btn-sweep::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--lm-btn-hover-bg, #dce4f2);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 450ms var(--ease-luxury);
+  }
+
+  .lm-btn-sweep:hover::before {
+    transform: scaleX(1);
+  }
+
+  .lm-arrow {
+    transition: transform 380ms var(--ease-luxury);
+  }
+
+  .lm-btn-sweep:hover .lm-arrow,
+  a:hover .lm-arrow,
+  button:hover .lm-arrow {
+    transform: translateX(4px);
+  }
+
+  /* Single diagonal metallic sheen for flagship gold CTA */
+  .lm-btn-sheen {
+    transition:
+      transform 400ms var(--ease-luxury),
+      box-shadow 450ms var(--ease-luxury);
+  }
+
+  .lm-btn-sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent 35%,
+      rgba(255, 255, 255, 0.38) 50%,
+      transparent 65%
+    );
+    transform: translateX(-125%);
+  }
+
+  .lm-btn-sheen:hover {
+    transform: translateY(-1px);
+  }
+
+  .lm-btn-sheen:hover::after {
+    transform: translateX(125%);
+    transition: transform 720ms var(--ease-luxury);
+  }
+
+  /* Navigation center-out 1px whispered champagne hairline */
+  .lm-nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 1px;
+    background-color: rgba(203, 182, 139, 0.65);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 380ms var(--ease-luxury);
+  }
+
+  .lm-nav-link:hover::after,
+  .lm-nav-link:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  /* Ticket cards with expandable champagne top hairline */
+  .lm-ticket-card {
+    transition:
+      transform 500ms var(--ease-luxury),
+      border-color 450ms var(--ease-luxury),
+      box-shadow 550ms var(--ease-luxury);
+  }
+
+  .lm-ticket-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--lm-gold-light), transparent);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 550ms var(--ease-luxury);
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .lm-ticket-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--lm-border-gold);
+    box-shadow: var(--lm-shadow);
+  }
+
+  .lm-ticket-card:hover::before {
+    transform: scaleX(1);
+  }
+}
+
+/* YPO-inspired continuous right-to-left photographic marquee */
+@keyframes lm-marquee-rtl {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.lm-marquee {
+  position: relative;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
+}
+
+.lm-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: lm-marquee-rtl 60s linear infinite;
+}
+
+@media (max-width: 639px) {
+  .lm-marquee-track {
+    animation-duration: 42s;
+  }
+}
+
+.lm-marquee:hover .lm-marquee-track,
+.lm-marquee:focus-within .lm-marquee-track {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -94,5 +415,22 @@
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+
+  .lm-marquee {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .lm-marquee-track {
+    animation: none !important;
+    transform: none !important;
+    will-change: auto;
+  }
+
+  .lm-marquee-duplicate {
+    display: none !important;
   }
 }

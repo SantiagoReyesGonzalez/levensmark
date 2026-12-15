@@ -1,0 +1,22 @@
+---
+interface Props {
+  class?: string;
+  variant?: 'editorial-seal';
+}
+
+const { class: className = '', variant = 'editorial-seal' } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 120 144"
+  fill="currentColor"
+  aria-hidden="true"
+  focusable="false"
+  data-motif-variant={variant}
+  class:list={['pointer-events-none select-none', className]}
+>
+  <!-- Upper architectural stem sliced at ~30 deg echoing the diagonal sweep of the Levensmark monogram -->
+  <path d="M18 8H42V86L18 72V8Z" />
+  <!-- Lower architectural "L" base continuing parallel to the 30 deg diagonal channel -->
+  <path d="M18 84L42 98V114H102V136H18V84Z" />
+</svg>

@@ -1,15 +1,16 @@
 ---
 import { Image } from 'astro:assets';
-import { Menu, X } from 'lucide-astro';
+import { ChevronRight, Menu, X } from 'lucide-astro';
 import logoImg from '../assets/images/logo-levensmark.png';
+import ThemeToggle from './ThemeToggle.astro';
 import { HEADER_CTA, NAV_LINKS, SITE } from '../data/site';
 ---
 
-<header class="sticky top-0 z-50 border-b border-white/10 bg-black/95 backdrop-blur-md">
+<header class="sticky top-0 z-50 border-b border-white/[0.08] bg-[#030917]/92 backdrop-blur-md">
   <div class="mx-auto flex h-[76px] sm:h-[80px] max-w-[1440px] items-center justify-between gap-2 sm:gap-4 px-4 sm:px-8">
     <a
       href="/"
-      class="inline-flex shrink-0 items-center gap-2 sm:gap-3 text-white transition-opacity hover:opacity-90"
+      class="inline-flex shrink-0 items-center gap-2 sm:gap-3 text-[#F5F7FA] transition-opacity hover:opacity-90"
       aria-label="Inicio de Levensmark"
     >
       <Image
@@ -20,24 +21,24 @@ import { HEADER_CTA, NAV_LINKS, SITE } from '../data/site';
         loading="eager"
         class="h-7 sm:h-8 w-auto object-contain"
       />
-      <span class="text-xs sm:text-sm font-extrabold tracking-[0.16em] sm:tracking-[0.22em] text-white uppercase whitespace-nowrap">
+      <span class="text-xs sm:text-sm font-bold tracking-[0.18em] sm:tracking-[0.24em] text-[#F5F7FA] uppercase whitespace-nowrap">
         {SITE.name}
       </span>
     </a>
 
-    <nav aria-label="Navegación principal" class="hidden lg:flex items-center gap-7 xl:gap-10">
+    <nav aria-label="Navegación principal" class="hidden lg:flex items-center gap-6 xl:gap-9">
       {
         NAV_LINKS.map((item) => (
           <a
             href={item.href}
             class:list={[
-              'text-sm transition-colors whitespace-nowrap inline-flex items-center gap-1.5',
+              'lm-nav-link text-sm transition-colors duration-300 whitespace-nowrap inline-flex items-center gap-1.5',
               item.featured
-                ? 'font-bold text-gold-light hover:text-white'
-                : 'font-medium text-neutral-300 hover:text-white',
+                ? 'font-semibold text-[#F5F7FA] hover:text-white'
+                : 'font-medium text-[#B4C2D9] hover:text-[#F5F7FA]',
             ]}
           >
-            {item.featured && <span class="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true"></span>}
+            {item.featured && <span class="h-1.5 w-1.5 rounded-full bg-gold/80" aria-hidden="true"></span>}
             <span>{item.label}</span>
           </a>
         ))
@@ -45,11 +46,16 @@ import { HEADER_CTA, NAV_LINKS, SITE } from '../data/site';
     </nav>
 
     <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+      <div class="hidden sm:flex items-center">
+        <ThemeToggle />
+      </div>
+
       <a
         href={HEADER_CTA.href}
-        class="inline-flex items-center rounded-full bg-white px-3.5 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-semibold text-black transition-all hover:bg-neutral-200 whitespace-nowrap"
+        class="lm-btn-sweep [--lm-btn-hover-bg:#dbe4f3] inline-flex items-center gap-1.5 rounded-full bg-[#F5F7FA] px-3.5 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-semibold text-[#020712] hover:text-[#020712] transition-colors whitespace-nowrap"
       >
-        {HEADER_CTA.label}
+        <span>{HEADER_CTA.label}</span>
+        <ChevronRight class="lm-arrow hidden sm:inline h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       </a>
 
       <button
@@ -58,7 +64,7 @@ import { HEADER_CTA, NAV_LINKS, SITE } from '../data/site';
         aria-expanded="false"
         aria-controls="mobile-nav-panel"
         aria-label="Abrir menú de navegación"
-        class="inline-flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full border border-white/15 text-white transition-colors hover:border-white/40 lg:hidden cursor-pointer"
+        class="inline-flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#F5F7FA] transition-colors duration-300 hover:border-white/35 hover:text-white lg:hidden cursor-pointer"
       >
         <Menu id="icon-menu-open" class="h-5 w-5" aria-hidden="true" />
         <X id="icon-menu-close" class="hidden h-5 w-5" aria-hidden="true" />
@@ -68,7 +74,7 @@ import { HEADER_CTA, NAV_LINKS, SITE } from '../data/site';
 
   <div
     id="mobile-nav-panel"
-    class="hidden border-t border-white/10 bg-black px-5 pb-6 pt-4 lg:hidden"
+    class="hidden border-t border-white/[0.08] bg-navy-deep px-5 pb-6 pt-4 lg:hidden"
   >
     <nav aria-label="Navegación móvil" class="flex flex-col gap-1">
       {
@@ -78,21 +84,28 @@ import { HEADER_CTA, NAV_LINKS, SITE } from '../data/site';
             class:list={[
               'mobile-nav-link rounded-xl px-3 py-3 text-base transition-colors hover:bg-white/5 flex items-center gap-2',
               item.featured
-                ? 'font-bold text-gold-light hover:text-white'
-                : 'font-medium text-neutral-200 hover:text-white',
+                ? 'font-semibold text-[#F5F7FA] hover:text-white'
+                : 'font-medium text-[#B4C2D9] hover:text-[#F5F7FA]',
             ]}
           >
-            {item.featured && <span class="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true"></span>}
+            {item.featured && <span class="h-1.5 w-1.5 rounded-full bg-gold/80" aria-hidden="true"></span>}
             <span>{item.label}</span>
           </a>
         ))
       }
       <a
         href="/politica-privacidad/"
-        class="mobile-nav-link rounded-xl px-3 py-3 text-sm font-medium text-neutral-400 transition-colors hover:bg-white/5 hover:text-white"
+        class="mobile-nav-link rounded-xl px-3 py-3 text-sm font-medium text-[#7F93B2] transition-colors hover:bg-white/5 hover:text-[#F5F7FA]"
       >
         Política de Privacidad
       </a>
+
+      <div class="mt-3 flex items-center justify-between border-t border-white/10 px-3 pt-4">
+        <span class="text-xs font-semibold tracking-[0.16em] text-[#7F93B2] uppercase">
+          Apariencia
+        </span>
+        <ThemeToggle />
+      </div>
     </nav>
   </div>
 </header>
@@ -119,5 +132,11 @@ import { HEADER_CTA, NAV_LINKS, SITE } from '../data/site';
 
   document.querySelectorAll('.mobile-nav-link').forEach((link) => {
     link.addEventListener('click', () => setOpen(false));
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && toggleBtn?.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+    }
   });
 </script>
