@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
+import NewYear2027Band from '../components/NewYear2027Band.astro';
 import EventLaunchShowcase from '../components/EventLaunchShowcase.astro';
 import ExperiencesRail from '../components/ExperiencesRail.astro';
 import FullBleedStatement from '../components/FullBleedStatement.astro';
@@ -21,6 +22,7 @@ import { buildEventVideoSchema, buildOrganizationSchema, buildWebsiteSchema } fr
   structuredData={[buildOrganizationSchema(), buildWebsiteSchema(), buildEventVideoSchema()]}
 >
   <Hero />
+  <NewYear2027Band />
   <EventLaunchShowcase />
   <ExperiencesRail />
   <FullBleedStatement />

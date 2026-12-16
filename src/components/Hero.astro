@@ -1,6 +1,9 @@
 ---
 import { Image } from 'astro:assets';
-import { ArrowRight, Calendar, MapPin, Play, Ticket } from 'lucide-astro';
+import { ArrowRight, Play } from 'lucide-astro';
+import heroBgSummitImg from '../assets/images/hero-bg-summit.jpg';
+import heroBgPavilionImg from '../assets/images/hero-bg-pavilion.jpg';
+import heroBgAmphitheaterImg from '../assets/images/hero-bg-amphitheater.jpg';
 import retiroImg from '../assets/images/exp-retiro.jpg';
 import heroStageImg from '../assets/images/hero-stage.jpg';
 import summitImg from '../assets/images/manifesto-summit.png';
@@ -8,8 +11,35 @@ import breakImg from '../assets/images/interstitial-break.jpg';
 import libroImg from '../assets/images/exp-libro.jpg';
 import familiaImg from '../assets/images/pillar-familia.jpg';
 import { UPCOMING_EVENT } from '../data/event';
-import EventCountdown from './EventCountdown.astro';
-import LevensmarkMotif from './LevensmarkMotif.astro';
+import YearTransitionStage from './YearTransitionStage.astro';
+
+interface HeroBackdropSlide {
+  image: ImageMetadata;
+  width: number;
+  height: number;
+  objectPosition: string;
+}
+
+const HERO_BACKDROPS: HeroBackdropSlide[] = [
+  {
+    image: heroBgSummitImg,
+    width: 1600,
+    height: 900,
+    objectPosition: 'object-center',
+  },
+  {
+    image: heroBgPavilionImg,
+    width: 1600,
+    height: 900,
+    objectPosition: 'object-center',
+  },
+  {
+    image: heroBgAmphitheaterImg,
+    width: 1600,
+    height: 900,
+    objectPosition: 'object-center',
+  },
+];
 
 interface RibbonPhoto {
   image: ImageMetadata;
@@ -89,104 +119,140 @@ const RIBBON_PHOTOS: RibbonPhoto[] = [
 ---
 
 <section class="relative overflow-hidden bg-canvas text-ink">
-  <!-- Banda superior adaptable: titular, ficha del evento, countdown y CTAs -->
-  <div class="relative z-10 mx-auto max-w-[1440px] px-5 pt-7 pb-6 sm:px-8 sm:pt-9 sm:pb-7 lg:pt-10 lg:pb-8">
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end lg:gap-10">
-      <div class="lg:col-span-7 xl:col-span-8">
-        <p class="eyebrow-dot text-ink-muted">
-          {UPCOMING_EVENT.eyebrow}
-        </p>
-
-        <h1 class="mt-3.5 font-serif text-4xl font-semibold tracking-[-0.02em] text-ink sm:text-6xl lg:text-[64px] xl:text-[72px] leading-[0.98]">
-          Un año termina.
-          <br />
-          Una nueva <em class="italic font-medium text-ink/90">historia</em> comienza.
-        </h1>
-
-        <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span class="text-xs font-semibold tracking-[0.18em] text-ink-soft uppercase sm:text-sm">
-            {UPCOMING_EVENT.title}
-          </span>
-          <span class="text-ink-muted" aria-hidden="true">·</span>
-          <span class="text-sm font-semibold text-ink sm:text-base">
-            {UPCOMING_EVENT.slogan}
-          </span>
-        </div>
-
-        <p class="mt-2 max-w-xl text-sm leading-relaxed text-ink-soft sm:text-base">
-          {UPCOMING_EVENT.campaignSubconcept}
-        </p>
-
-        <!-- Jerarquía compactada de CTAs: 1 primario de alto contraste + 1 ghost fino + 1 enlace editorial -->
-        <div class="mt-6 flex flex-wrap items-center gap-3 sm:gap-4">
-          <a
-            href={UPCOMING_EVENT.ctaHref}
-            class="lm-btn-sweep lm-hero-primary-btn inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-colors"
-          >
-            <span>Ver experiencia completa</span>
-            <ArrowRight class="lm-arrow h-4 w-4" aria-hidden="true" />
-          </a>
-
-          <a
-            href={UPCOMING_EVENT.reserveHref}
-            data-open-registration-modal
-            class="lm-btn-sweep lm-hero-secondary-btn inline-flex items-center rounded-full border border-line-strong bg-transparent px-6 py-3 text-sm font-semibold text-ink transition-colors hover:border-gold/50 cursor-pointer"
-          >
-            Reservar mi lugar
-          </a>
-
-          <button
-            type="button"
-            data-open-event-video
-            class="group inline-flex items-center gap-2 px-1 py-2 text-sm font-semibold text-ink-soft transition-colors hover:text-ink cursor-pointer"
-          >
-            <span class="flex h-8 w-8 items-center justify-center rounded-full border border-line-strong bg-surface/65 text-ink transition-colors group-hover:border-ink/50 group-hover:bg-elevated">
-              <Play class="ml-0.5 h-3 w-3 fill-current" aria-hidden="true" />
-            </span>
-            <span>Ver video ({UPCOMING_EVENT.video.durationLabel})</span>
-            <ArrowRight
-              class="lm-arrow h-3.5 w-3.5 text-ink-muted transition-colors group-hover:text-ink"
-              aria-hidden="true"
-            />
-          </button>
-        </div>
+  <!-- Banda superior: Escenario Cinematográfico Fotográfico (siempre nítido a opacity 1 en Noche y Día) -->
+  <div
+    data-surface="navy-fixed"
+    class="relative overflow-hidden bg-navy-deep text-[#F5F7FA]"
+  >
+    <!-- Fondo fotográfico con 3 escenas panorámicas 16:9 + Ken Burns & crossfade -->
+    <div
+      data-hero-backdrop
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+    >
+      <div class="absolute inset-0">
+        {
+          HERO_BACKDROPS.map((slide, idx) => (
+            <div
+              data-hero-slide={idx}
+              data-active={idx === 0 ? 'true' : 'false'}
+              class="lm-hero-slide absolute inset-0"
+            >
+              <Image
+                src={slide.image}
+                alt=""
+                width={slide.width}
+                height={slide.height}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                fetchpriority={idx === 0 ? 'high' : undefined}
+                decoding={idx === 0 ? 'sync' : 'async'}
+                class:list={['h-full w-full object-cover', slide.objectPosition]}
+              />
+            </div>
+          ))
+        }
       </div>
 
-      <!-- Columna derecha: Sello SVG #1 limpio sobre espacio abierto + ficha compacta y countdown -->
-      <div class="lg:col-span-5 xl:col-span-4 lg:pb-1">
-        <div class="hidden lg:mb-5 lg:flex lg:justify-end" aria-hidden="true">
-          <LevensmarkMotif
-            variant="editorial-seal"
-            class="w-24 text-ink opacity-[0.05] xl:w-28"
-          />
+      <!-- Scrim asimétrico ligero: protege la columna izquierda del texto y deja brillar centro/derecha -->
+      <div class="lm-hero-scrim-dir absolute inset-0"></div>
+      <!-- Borde inferior suave solo en midnight; corte limpio sin neblina blanca en daylight -->
+      <div class="lm-hero-scrim-bottom absolute inset-0"></div>
+    </div>
+
+    <!-- Contenido editorial + cronógrafo mecánico split-flap -->
+    <div class="relative z-10 mx-auto max-w-[1440px] px-5 pt-8 pb-12 sm:px-8 sm:pt-10 sm:pb-14 lg:pt-10 lg:pb-16">
+      <div class="grid grid-cols-1 gap-7 lg:grid-cols-12 lg:items-start lg:gap-10">
+        <div class="lg:col-span-7">
+          <p class="eyebrow-dot text-[#D6E0F0]">
+            {UPCOMING_EVENT.eyebrow}
+          </p>
+
+          <h1 class="mt-3.5 font-serif text-4xl font-semibold tracking-[-0.02em] text-[#F5F7FA] drop-shadow-[0_2px_18px_rgba(2,7,18,0.45)] sm:text-6xl lg:text-[64px] xl:text-[72px] leading-[0.98]">
+            Un año termina.
+            <br />
+            Una nueva <em class="italic font-medium text-[#F5F7FA]/95">historia</em> comienza.
+          </h1>
+
+          <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span class="text-xs font-semibold tracking-[0.18em] text-[#D6E0F0] uppercase sm:text-sm">
+              {UPCOMING_EVENT.title}
+            </span>
+            <span class="text-[#8FA3C2]" aria-hidden="true">·</span>
+            <span class="text-sm font-semibold text-[#F5F7FA] sm:text-base">
+              {UPCOMING_EVENT.slogan}
+            </span>
+          </div>
+
+          <p class="mt-2 max-w-xl text-sm leading-relaxed text-[#D6E0F0] sm:text-base">
+            {UPCOMING_EVENT.campaignSubconcept}
+          </p>
+
+          <!-- Jerarquía compactada de CTAs sobre fotografía -->
+          <div class="mt-6 flex flex-wrap items-center gap-3 sm:gap-4">
+            <a
+              href={UPCOMING_EVENT.ctaHref}
+              class="lm-btn-sweep inline-flex items-center gap-2 rounded-full bg-[#F5F7FA] px-6 py-3 text-sm font-semibold text-[#020712] transition-colors hover:text-[#020712]"
+            >
+              <span>Ver experiencia completa</span>
+              <ArrowRight class="lm-arrow h-4 w-4" aria-hidden="true" />
+            </a>
+
+            <a
+              href={UPCOMING_EVENT.reserveHref}
+              data-open-registration-modal
+              class="lm-btn-sweep lm-hero-ghost-btn inline-flex items-center rounded-full border border-white/30 bg-[#020712]/35 px-6 py-3 text-sm font-semibold text-[#F5F7FA] backdrop-blur-sm transition-colors hover:border-white/55 hover:text-[#F5F7FA] cursor-pointer"
+            >
+              Reservar mi lugar
+            </a>
+
+            <button
+              type="button"
+              data-open-event-video
+              class="group inline-flex items-center gap-2 px-1 py-2 text-sm font-semibold text-[#D6E0F0] transition-colors hover:text-[#F5F7FA] cursor-pointer"
+            >
+              <span class="flex h-8 w-8 items-center justify-center rounded-full border border-white/30 bg-[#020712]/40 text-[#F5F7FA] backdrop-blur-sm transition-colors group-hover:border-white/60 group-hover:bg-[#020712]/65">
+                <Play class="ml-0.5 h-3 w-3 fill-current" aria-hidden="true" />
+              </span>
+              <span>Ver video ({UPCOMING_EVENT.video.durationLabel})</span>
+              <ArrowRight
+                class="lm-arrow h-3.5 w-3.5 text-[#B4C2D9] transition-colors group-hover:text-[#F5F7FA]"
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+
+          <!-- Micro-indicador discreto de las 3 escenas panorámicas -->
+          <div
+            role="group"
+            aria-label="Escenas de fondo del encabezado"
+            class="mt-6 flex items-center gap-2"
+          >
+            {
+              HERO_BACKDROPS.map((_, idx) => (
+                <button
+                  type="button"
+                  data-hero-dot={idx}
+                  aria-label={`Imagen ${idx + 1} de ${HERO_BACKDROPS.length}`}
+                  aria-pressed={idx === 0 ? 'true' : 'false'}
+                  class="lm-hero-dot group py-2 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold/60 rounded-sm"
+                >
+                  <span class="lm-hero-dot-bar block h-[2px] w-5 rounded-full transition-all duration-500"></span>
+                </button>
+              ))
+            }
+          </div>
         </div>
 
-        <div class="flex flex-col gap-3 rounded-[20px] border border-line bg-surface/85 p-4 backdrop-blur-md sm:p-5">
-          <div class="flex flex-col gap-2 text-xs text-ink-soft">
-            <span class="inline-flex items-center gap-2 font-medium text-ink">
-              <Calendar class="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
-              <span>{UPCOMING_EVENT.dateShortLabel} · {UPCOMING_EVENT.timeLabel}</span>
-            </span>
-            <span class="inline-flex items-center gap-2 font-medium text-ink">
-              <MapPin class="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
-              <span>{UPCOMING_EVENT.locationFull}</span>
-            </span>
-            <span class="inline-flex items-center gap-2 font-semibold text-ink">
-              <Ticket class="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
-              <span>Adultos $70.000 · Niños $50.000</span>
-            </span>
-          </div>
-
-          <div class="border-t border-line pt-3">
-            <EventCountdown compact />
-          </div>
+        <!-- Columna derecha: Cronógrafo mecánico split-flap 3D con proporción relojera controlada -->
+        <div class="w-full max-w-[460px] lg:max-w-none lg:col-span-5">
+          <YearTransitionStage />
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Banda inferior: Levensmark Living Ribbon (tira editorial continua derecha → izquierda) -->
-  <div class="relative z-10 pb-8 pt-1 sm:pb-10 lg:pb-12">
+  <!-- Banda inferior: Levensmark Living Ribbon (adaptable a midnight #020712 ↔ daylight #FFFFFF) -->
+  <div class="relative z-10 bg-canvas pt-6 pb-8 sm:pt-7 sm:pb-10 lg:pb-12">
     <div class="lm-marquee" role="region" aria-label="Galería editorial de la comunidad Levensmark">
       <div class="lm-marquee-track">
         <!-- Grupo A (interactivo y accesible) -->
@@ -309,23 +375,120 @@ const RIBBON_PHOTOS: RibbonPhoto[] = [
 </section>
 
 <style>
-  .lm-hero-primary-btn {
-    background-color: #f5f7fa;
-    color: #020712;
-    --lm-btn-hover-bg: #dce4f2;
+  /* Escenas fotográficas a nitidez plena (opacity: 1) con Ken Burns + Crossfade */
+  .lm-hero-slide {
+    opacity: 0;
+    transform: scale(1.05);
+    will-change: opacity, transform;
+    transition:
+      opacity 1500ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 7000ms ease-out;
   }
 
-  .lm-hero-secondary-btn {
-    --lm-btn-hover-bg: rgba(245, 247, 250, 0.08);
+  .lm-hero-slide[data-active="true"] {
+    opacity: 1;
+    transform: scale(1);
   }
 
-  :global(html[data-theme="daylight"]) .lm-hero-primary-btn {
-    background-color: #050e20;
-    color: #f5f7fa;
-    --lm-btn-hover-bg: #0f2347;
+  /* Scrim asimétrico ligero: protege columna izquierda y deja brillar centro/derecha */
+  .lm-hero-scrim-dir {
+    background: linear-gradient(
+      98deg,
+      rgba(2, 7, 18, 0.8) 0%,
+      rgba(2, 7, 18, 0.52) 40%,
+      rgba(2, 7, 18, 0.16) 72%,
+      rgba(2, 7, 18, 0.28) 100%
+    );
   }
 
-  :global(html[data-theme="daylight"]) .lm-hero-secondary-btn {
-    --lm-btn-hover-bg: rgba(5, 14, 32, 0.06);
+  /* Fundido inferior sutil solo en midnight; corte limpio sin neblina blanca en daylight */
+  .lm-hero-scrim-bottom {
+    background: linear-gradient(to bottom, transparent 76%, rgba(2, 7, 18, 0.65) 100%);
+  }
+
+  :global(html[data-theme="daylight"]) .lm-hero-scrim-bottom {
+    background: none;
+  }
+
+  /* Ghost CTA sobre fotografía */
+  .lm-hero-ghost-btn {
+    --lm-btn-hover-bg: rgba(245, 247, 250, 0.14);
+  }
+
+  /* Indicadores nítidos en blanco / champán */
+  .lm-hero-dot-bar {
+    background-color: rgba(255, 255, 255, 0.32);
+  }
+
+  .lm-hero-dot:hover .lm-hero-dot-bar {
+    background-color: rgba(255, 255, 255, 0.68);
+  }
+
+  .lm-hero-dot[aria-pressed="true"] .lm-hero-dot-bar {
+    width: 2rem;
+    background-color: #e2cea2;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lm-hero-slide {
+      transform: none !important;
+      transition: none !important;
+    }
   }
 </style>
+
+<script>
+  const backdrop = document.querySelector<HTMLElement>('[data-hero-backdrop]');
+  const slides = Array.from(backdrop?.querySelectorAll<HTMLElement>('[data-hero-slide]') ?? []);
+  const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-hero-dot]'));
+
+  if (slides.length > 1) {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const INTERVAL_MS = 5500;
+    let currentIndex = 0;
+    let timerId: number | null = null;
+
+    const activateSlide = (nextIndex: number) => {
+      currentIndex = ((nextIndex % slides.length) + slides.length) % slides.length;
+      slides.forEach((slide, idx) => {
+        slide.dataset.active = idx === currentIndex ? 'true' : 'false';
+      });
+      dots.forEach((dot, idx) => {
+        dot.setAttribute('aria-pressed', String(idx === currentIndex));
+      });
+    };
+
+    const stopRotation = () => {
+      if (timerId !== null) {
+        window.clearInterval(timerId);
+        timerId = null;
+      }
+    };
+
+    const startRotation = () => {
+      if (prefersReducedMotion || document.hidden || timerId !== null) return;
+      timerId = window.setInterval(() => {
+        activateSlide(currentIndex + 1);
+      }, INTERVAL_MS);
+    };
+
+    dots.forEach((dot, idx) => {
+      dot.addEventListener('click', () => {
+        activateSlide(idx);
+        stopRotation();
+        startRotation();
+      });
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopRotation();
+      } else {
+        startRotation();
+      }
+    });
+
+    activateSlide(0);
+    startRotation();
+  }
+</script>

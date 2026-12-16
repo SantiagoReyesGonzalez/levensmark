@@ -1,0 +1,84 @@
+---
+import { Image } from 'astro:assets';
+import { ArrowRight, Calendar, Sparkles } from 'lucide-astro';
+import hero2027Img from '../assets/images/hero-bg-2027.jpg';
+import { UPCOMING_EVENT } from '../data/event';
+---
+
+<section
+  id="rumbo-2027"
+  data-surface="navy-fixed"
+  class="relative overflow-hidden border-t border-white/10 bg-navy-deep py-16 text-[#F5F7FA] sm:py-24"
+>
+  <!-- Aura champán ultra-sutil detrás del cuadro fotográfico -->
+  <div
+    class="pointer-events-none absolute inset-0"
+    style="background: radial-gradient(ellipse 52% 62% at 72% 52%, rgba(203, 182, 139, 0.08), transparent 72%);"
+    aria-hidden="true"
+  ></div>
+
+  <div class="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8">
+    <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      <!-- Columna izquierda: narrativa editorial y CTA -->
+      <div class="lg:col-span-5">
+        <p class="eyebrow-dot text-[#8FA3C2]">Cierre 2026 · Inicio 2027</p>
+
+        <h2 class="mt-4 font-serif text-3xl font-semibold tracking-[-0.02em] text-[#F5F7FA] sm:text-5xl leading-[1.06]">
+          Despide el 2026. Diseña el <em class="italic font-medium">2027</em> que mereces.
+        </h2>
+
+        <p class="mt-5 text-base leading-relaxed text-[#B4C2D9]">
+          Un año no transforma tu vida solo por cambiar de número. Cambia cuando eliges con claridad tu propósito, las personas que te rodean y las decisiones que sostendrán tus próximos doce meses.
+        </p>
+
+        <div class="mt-7 space-y-3 border-t border-white/10 pt-6 text-xs text-[#D6E0F0] sm:text-sm">
+          <p class="flex items-center gap-2.5 font-medium">
+            <Calendar class="h-4 w-4 shrink-0 text-[#8FA3C2]" aria-hidden="true" />
+            <span>27 de diciembre · Encuentro de cierre</span>
+          </p>
+          <p class="flex items-center gap-2.5 font-medium">
+            <Sparkles class="h-4 w-4 shrink-0 text-[#8FA3C2]" aria-hidden="true" />
+            <span>1 de enero · Nuevo comienzo con propósito</span>
+          </p>
+        </div>
+
+        <div class="mt-8 flex flex-wrap items-center gap-4">
+          <a
+            href={UPCOMING_EVENT.reserveHref}
+            data-open-registration-modal
+            class="lm-btn-sweep inline-flex items-center gap-2.5 rounded-full bg-[#F5F7FA] px-7 py-3.5 text-sm font-semibold text-[#020712] transition-colors hover:text-[#020712] cursor-pointer"
+          >
+            <span>Reservar mi lugar</span>
+            <ArrowRight class="lm-arrow h-4 w-4" aria-hidden="true" />
+          </a>
+
+          <a
+            href={UPCOMING_EVENT.ctaHref}
+            class="group inline-flex items-center gap-1.5 text-sm font-semibold text-[#B4C2D9] transition-colors hover:text-[#F5F7FA]"
+          >
+            <span>Conocer Experience 2026</span>
+            <ArrowRight
+              class="lm-arrow h-3.5 w-3.5 text-[#8FA3C2] transition-colors group-hover:text-[#F5F7FA]"
+              aria-hidden="true"
+            />
+          </a>
+        </div>
+      </div>
+
+      <!-- Columna derecha: fotografía 16:9 íntegra sin texto ni tarjetas encima -->
+      <div class="lg:col-span-7">
+        <div
+          class="lm-photo-card lm-corner-l relative aspect-video overflow-hidden rounded-[22px] border border-gold/25 bg-navy-anchor shadow-2xl"
+        >
+          <Image
+            src={hero2027Img}
+            alt="Bloques 2026 hacia 2027 con fuegos artificiales celebrando un nuevo comienzo en Levensmark"
+            width={1400}
+            height={788}
+            class="lm-card-media h-full w-full object-cover object-center"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
