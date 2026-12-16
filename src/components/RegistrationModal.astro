@@ -76,6 +76,8 @@ import EventRegistrationForm from './EventRegistrationForm.astro';
     panel?.scrollTo({ top: 0 });
     closeBtn?.focus();
 
+    window.dispatchEvent(new CustomEvent('lm:registration-modal-opened'));
+
     if (ticketType === 'adulto' || ticketType === 'nino') {
       window.dispatchEvent(new CustomEvent('lm:prefill-ticket', { detail: { ticketType } }));
     }

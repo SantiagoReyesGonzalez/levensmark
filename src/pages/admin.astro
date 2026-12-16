@@ -1,13 +1,21 @@
 ---
 import { Image } from 'astro:assets';
 import {
+  Check,
+  CreditCard,
   Download,
   ExternalLink,
   Lock,
   LogOut,
+  QrCode,
   RefreshCw,
+  Save,
   Search,
+  ShieldCheck,
+  Trash2,
+  Upload,
   Users,
+  X,
 } from 'lucide-astro';
 import '../styles/global.css';
 import logoImg from '../assets/images/logo-levensmark.png';
@@ -89,7 +97,7 @@ import logoImg from '../assets/images/logo-levensmark.png';
             Acceso al panel
           </h1>
           <p class="mt-2 text-sm text-[#B4C2D9]">
-            Ingresa la contraseña administrativa para consultar y gestionar las personas inscritas.
+            Ingresa la contraseña administrativa para consultar inscripciones, verificar soportes de pago y configurar QR.
           </p>
 
           <form id="admin-login-form" class="mt-6 space-y-4">
@@ -123,7 +131,7 @@ import logoImg from '../assets/images/logo-levensmark.png';
 
       <!-- Dashboard autenticado -->
       <section id="admin-dashboard" class="hidden space-y-8">
-        <!-- Encabezado y KPIs -->
+        <!-- Encabezado y acciones globales -->
         <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p class="eyebrow-dot text-[#9EB0CC]">Gestión en tiempo real</p>
@@ -156,83 +164,162 @@ import logoImg from '../assets/images/logo-levensmark.png';
           </div>
         </div>
 
-        <!-- 4 KPIs -->
+        <!-- 4 KPIs mejorados -->
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div class="rounded-2xl border border-[#B4C2D9]/12 bg-[#060F22] p-5">
             <span class="text-xs font-semibold tracking-wider text-[#7F93B2] uppercase">
-              Reservas
+              Total inscritos
             </span>
-            <p id="stat-total-reg" class="mt-2 text-3xl font-bold tabular-nums text-[#F5F7FA]">0</p>
+            <p id="stat-total-attendees" class="mt-2 text-3xl font-bold tabular-nums text-[#F5F7FA]">0</p>
+            <p id="stat-total-reg-sub" class="mt-1.5 text-xs text-[#7F93B2]">0 reservas · 0 últimos 7 días</p>
           </div>
 
-          <div class="rounded-2xl border border-[#B09563]/24 bg-[#060F22] p-5">
+          <div class="rounded-2xl border border-emerald-400/20 bg-[#060F22] p-5">
             <span class="text-xs font-semibold tracking-wider text-[#7F93B2] uppercase">
-              Total personas
+              Recaudo verificado
             </span>
-            <p id="stat-total-attendees" class="mt-2 text-3xl font-bold tabular-nums text-[#CBB68B]">0</p>
+            <p id="stat-verified-cop" class="mt-2 text-2xl font-bold tabular-nums text-emerald-300 sm:text-[26px]">
+              $0 COP
+            </p>
+            <p id="stat-estimated-sub" class="mt-1.5 text-xs text-[#7F93B2]">Estimado total: $0 COP</p>
           </div>
+
+          <button
+            id="kpi-pending-card"
+            type="button"
+            class="rounded-2xl border border-[#B4C2D9]/12 bg-[#060F22] p-5 text-left transition-colors hover:border-[#B09563]/45 cursor-pointer"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold tracking-wider text-[#7F93B2] uppercase">
+                Soportes por revisar
+              </span>
+              <span
+                id="stat-pending-badge"
+                class="hidden rounded-full border border-[#CBB68B]/35 bg-[#B09563]/18 px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#E4D5B7] uppercase"
+              >
+                Pendiente
+              </span>
+            </div>
+            <p id="stat-pending-review" class="mt-2 text-3xl font-bold tabular-nums text-[#F5F7FA]">0</p>
+            <p id="stat-payment-summary" class="mt-1.5 text-xs text-[#7F93B2]">Verificados: 0 · Sin soporte: 0</p>
+          </button>
 
           <div class="rounded-2xl border border-[#B4C2D9]/12 bg-[#060F22] p-5">
             <span class="text-xs font-semibold tracking-wider text-[#7F93B2] uppercase">
-              Últimos 7 días
-            </span>
-            <p id="stat-recent-reg" class="mt-2 text-3xl font-bold tabular-nums text-[#F5F7FA]">0</p>
-          </div>
-
-          <div class="rounded-2xl border border-[#B4C2D9]/12 bg-[#060F22] p-5">
-            <span class="text-xs font-semibold tracking-wider text-[#7F93B2] uppercase">
-              Lista comunidad
+              Comunidad
             </span>
             <p id="stat-total-sub" class="mt-2 text-3xl font-bold tabular-nums text-[#F5F7FA]">0</p>
+            <p class="mt-1.5 text-xs text-[#7F93B2]">Suscriptores registrados</p>
           </div>
         </div>
 
-        <!-- Controles: Tabs + Buscador -->
-        <div class="flex flex-col justify-between gap-4 border-b border-[#B4C2D9]/12 pb-4 sm:flex-row sm:items-center">
-          <div class="flex items-center gap-2">
-            <button
-              type="button"
-              data-admin-tab="registrations"
-              class="admin-tab rounded-full bg-[#F5F7FA] px-4 py-2 text-xs font-bold text-[#020712] transition-colors cursor-pointer"
-            >
-              Inscritos al evento
-            </button>
-            <button
-              type="button"
-              data-admin-tab="subscribers"
-              class="admin-tab rounded-full bg-[#0C1A35] px-4 py-2 text-xs font-semibold text-[#B4C2D9] transition-colors hover:text-[#F5F7FA] cursor-pointer"
-            >
-              Lista comunidad
-            </button>
+        <!-- Controles: 3 Pestañas + Buscador -->
+        <div class="space-y-4 border-b border-[#B4C2D9]/12 pb-4">
+          <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                data-admin-tab="registrations"
+                class="admin-tab inline-flex items-center gap-2 rounded-full bg-[#F5F7FA] px-4 py-2 text-xs font-bold text-[#020712] transition-colors cursor-pointer"
+              >
+                <span>Inscripciones</span>
+                <span
+                  id="tab-pending-pill"
+                  class="hidden rounded-full bg-[#020712]/15 px-1.5 py-0.5 text-[10px] font-bold tabular-nums"
+                >
+                  0
+                </span>
+              </button>
+
+              <button
+                type="button"
+                data-admin-tab="subscribers"
+                class="admin-tab inline-flex items-center gap-2 rounded-full bg-[#0C1A35] px-4 py-2 text-xs font-semibold text-[#B4C2D9] transition-colors hover:text-[#F5F7FA] cursor-pointer"
+              >
+                <span>Comunidad</span>
+              </button>
+
+              <button
+                type="button"
+                data-admin-tab="payments"
+                class="admin-tab inline-flex items-center gap-1.5 rounded-full bg-[#0C1A35] px-4 py-2 text-xs font-semibold text-[#B4C2D9] transition-colors hover:text-[#F5F7FA] cursor-pointer"
+              >
+                <QrCode class="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Pagos y QR</span>
+              </button>
+            </div>
+
+            <div id="admin-search-wrap" class="relative w-full sm:w-80">
+              <Search class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7F93B2]" aria-hidden="true" />
+              <input
+                id="admin-search"
+                type="search"
+                placeholder="Buscar por nombre, correo, ciudad o ref..."
+                class="w-full rounded-full border border-[#B4C2D9]/18 bg-[#060F22] py-2 pl-10 pr-4 text-xs text-[#F5F7FA] placeholder:text-[#7F93B2] transition-colors focus:border-[#B09563] focus:outline-none"
+              />
+            </div>
           </div>
 
-          <div class="relative w-full sm:w-72">
-            <Search class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7F93B2]" aria-hidden="true" />
-            <input
-              id="admin-search"
-              type="search"
-              placeholder="Buscar por nombre, correo o ciudad..."
-              class="w-full rounded-full border border-[#B4C2D9]/18 bg-[#060F22] py-2 pl-10 pr-4 text-xs text-[#F5F7FA] placeholder:text-[#7F93B2] transition-colors focus:border-[#B09563] focus:outline-none"
-            />
+          <!-- Filtros de estado de pago (solo en Inscripciones) -->
+          <div id="admin-payment-filters" class="flex flex-wrap items-center gap-2">
+            <span class="mr-1 text-[11px] font-semibold tracking-wider text-[#7F93B2] uppercase">
+              Estado de pago:
+            </span>
+            <button
+              type="button"
+              data-payment-filter="all"
+              class="payment-filter-btn rounded-full border border-[#B4C2D9]/35 bg-[#122548] px-3 py-1 text-[11px] font-bold text-[#F5F7FA] transition-colors cursor-pointer"
+            >
+              Todos <span data-filter-count="all" class="ml-1 opacity-75">0</span>
+            </button>
+            <button
+              type="button"
+              data-payment-filter="pending_review"
+              class="payment-filter-btn rounded-full border border-[#B4C2D9]/14 bg-[#060F22] px-3 py-1 text-[11px] font-semibold text-[#B4C2D9] transition-colors hover:border-[#CBB68B]/40 hover:text-[#F5F7FA] cursor-pointer"
+            >
+              Por verificar <span data-filter-count="pending_review" class="ml-1 opacity-75">0</span>
+            </button>
+            <button
+              type="button"
+              data-payment-filter="verified"
+              class="payment-filter-btn rounded-full border border-[#B4C2D9]/14 bg-[#060F22] px-3 py-1 text-[11px] font-semibold text-[#B4C2D9] transition-colors hover:border-emerald-400/35 hover:text-[#F5F7FA] cursor-pointer"
+            >
+              Verificados <span data-filter-count="verified" class="ml-1 opacity-75">0</span>
+            </button>
+            <button
+              type="button"
+              data-payment-filter="unpaid"
+              class="payment-filter-btn rounded-full border border-[#B4C2D9]/14 bg-[#060F22] px-3 py-1 text-[11px] font-semibold text-[#B4C2D9] transition-colors hover:border-[#B4C2D9]/35 hover:text-[#F5F7FA] cursor-pointer"
+            >
+              Sin soporte <span data-filter-count="unpaid" class="ml-1 opacity-75">0</span>
+            </button>
+            <button
+              type="button"
+              data-payment-filter="rejected"
+              class="payment-filter-btn rounded-full border border-[#B4C2D9]/14 bg-[#060F22] px-3 py-1 text-[11px] font-semibold text-[#B4C2D9] transition-colors hover:border-rose-400/35 hover:text-[#F5F7FA] cursor-pointer"
+            >
+              Rechazados <span data-filter-count="rejected" class="ml-1 opacity-75">0</span>
+            </button>
           </div>
         </div>
 
         <!-- Mensaje de estado CRUD -->
-        <p id="admin-status-msg" role="status" class="hidden text-xs font-medium text-[#B4C2D9]"></p>
+        <p id="admin-status-msg" role="status" class="hidden rounded-xl border border-[#B4C2D9]/16 bg-[#060F22] px-4 py-2.5 text-xs font-medium text-[#B4C2D9]"></p>
 
-        <!-- Tabla de Inscritos -->
+        <!-- TAB 1: Tabla de Inscripciones -->
         <div id="panel-registrations" class="overflow-hidden rounded-2xl border border-[#B4C2D9]/12 bg-[#060F22]">
           <div class="overflow-x-auto">
-            <table class="w-full min-w-[780px] text-left text-sm">
+            <table class="w-full min-w-[1040px] text-left text-sm">
               <thead class="border-b border-[#B4C2D9]/12 bg-[#0C1A35]/85 text-[11px] font-bold tracking-wider text-[#B4C2D9] uppercase">
                 <tr>
                   <th class="px-5 py-3.5">Persona</th>
                   <th class="px-5 py-3.5">Contacto</th>
-                  <th class="px-5 py-3.5">Cupos / Estimado</th>
+                  <th class="px-5 py-3.5">Cupos / Monto</th>
+                  <th class="px-5 py-3.5">Pago / Soporte</th>
                   <th class="px-5 py-3.5">Ciudad / Edad</th>
                   <th class="px-5 py-3.5">Origen e interés</th>
                   <th class="px-5 py-3.5">Fecha</th>
-                  <th class="px-5 py-3.5 text-right">Acción</th>
+                  <th class="px-5 py-3.5 text-right">Acciones</th>
                 </tr>
               </thead>
               <tbody id="registrations-tbody" class="divide-y divide-[#B4C2D9]/10 text-[#B4C2D9]"></tbody>
@@ -240,11 +327,11 @@ import logoImg from '../assets/images/logo-levensmark.png';
           </div>
           <div id="registrations-empty" class="hidden py-14 text-center text-sm text-[#7F93B2]">
             <Users class="mx-auto mb-2 h-6 w-6 text-[#7F93B2]/70" aria-hidden="true" />
-            No hay personas inscritas que coincidan con tu búsqueda.
+            No hay personas inscritas que coincidan con tu búsqueda o filtro.
           </div>
         </div>
 
-        <!-- Tabla de Comunidad -->
+        <!-- TAB 2: Tabla de Comunidad -->
         <div id="panel-subscribers" class="hidden overflow-hidden rounded-2xl border border-[#B4C2D9]/12 bg-[#060F22]">
           <div class="overflow-x-auto">
             <table class="w-full min-w-[540px] text-left text-sm">
@@ -263,10 +350,416 @@ import logoImg from '../assets/images/logo-levensmark.png';
             No hay suscriptores registrados todavía.
           </div>
         </div>
+
+        <!-- TAB 3: Configuración de Pagos y QR -->
+        <div id="panel-payments" class="hidden space-y-6">
+          <form id="admin-payments-form" class="space-y-6">
+            <!-- Interruptor principal: Soporte obligatorio u opcional -->
+            <div class="rounded-2xl border border-[#B09563]/28 bg-[#060F22] p-6 sm:p-7">
+              <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+                <div class="max-w-2xl space-y-2">
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <ShieldCheck class="h-4 w-4 text-[#CBB68B]" aria-hidden="true" />
+                    <h2 class="text-base font-bold text-[#F5F7FA] sm:text-lg">
+                      Exigir comprobante de pago al inscribirse
+                    </h2>
+                    <span
+                      id="pay-require-badge"
+                      class="rounded-full border border-[#CBB68B]/35 bg-[#B09563]/16 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#E4D5B7] uppercase"
+                    >
+                      Obligatorio
+                    </span>
+                  </div>
+                  <p id="pay-require-desc" class="text-xs leading-relaxed text-[#B4C2D9] sm:text-sm">
+                    Obligatorio — nadie puede inscribirse sin adjuntar soporte de pago.
+                  </p>
+                </div>
+
+                <label class="relative inline-flex shrink-0 items-center cursor-pointer select-none">
+                  <input id="pay-require-proof" type="checkbox" checked class="peer sr-only" />
+                  <div class="h-7 w-13 rounded-full border border-[#B4C2D9]/25 bg-[#0C1A35] transition-colors peer-checked:border-[#CBB68B]/55 peer-checked:bg-[#B09563]/35 peer-focus-visible:outline-2 peer-focus-visible:outline-[#B09563]"></div>
+                  <span class="pointer-events-none absolute left-1 top-1 h-5 w-5 rounded-full bg-[#B4C2D9] transition-transform duration-300 peer-checked:translate-x-6 peer-checked:bg-[#F5F7FA]"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Tarjetas Nequi y DaviPlata -->
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <!-- Tarjeta Nequi -->
+              <div class="space-y-5 rounded-2xl border border-[#B4C2D9]/14 bg-[#060F22] p-6">
+                <div class="flex items-center justify-between gap-4 border-b border-[#B4C2D9]/12 pb-4">
+                  <div class="flex items-center gap-2.5">
+                    <div class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#B4C2D9]/16 bg-[#0C1A35] text-[#CBB68B]">
+                      <CreditCard class="h-4 w-4" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <h3 class="text-base font-bold text-[#F5F7FA]">Nequi</h3>
+                      <p class="text-[11px] text-[#7F93B2]">Transferencia directa y código QR</p>
+                    </div>
+                  </div>
+
+                  <label class="inline-flex items-center gap-2.5 text-xs font-semibold text-[#B4C2D9] cursor-pointer select-none">
+                    <span id="pay-nequi-state-label">Habilitado</span>
+                    <span class="relative inline-flex items-center">
+                      <input id="pay-nequi-enabled" type="checkbox" checked class="peer sr-only" />
+                      <span class="h-6 w-11 rounded-full border border-[#B4C2D9]/22 bg-[#0C1A35] transition-colors peer-checked:border-[#CBB68B]/50 peer-checked:bg-[#B09563]/35"></span>
+                      <span class="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-[#B4C2D9] transition-transform duration-300 peer-checked:translate-x-5 peer-checked:bg-[#F5F7FA]"></span>
+                    </span>
+                  </label>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label for="pay-nequi-number" class="block text-[11px] font-semibold tracking-wider text-[#B4C2D9] uppercase">
+                      Número Nequi
+                    </label>
+                    <input
+                      id="pay-nequi-number"
+                      type="text"
+                      maxlength="40"
+                      placeholder="Ej: 310 555 1234"
+                      class="mt-1.5 w-full rounded-xl border border-[#B4C2D9]/18 bg-[#0C1A35] px-3.5 py-2.5 text-sm text-[#F5F7FA] placeholder:text-[#7F93B2] transition-colors focus:border-[#B09563] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label for="pay-nequi-holder" class="block text-[11px] font-semibold tracking-wider text-[#B4C2D9] uppercase">
+                      Nombre del titular
+                    </label>
+                    <input
+                      id="pay-nequi-holder"
+                      type="text"
+                      maxlength="100"
+                      placeholder="Ej: Levensmark"
+                      class="mt-1.5 w-full rounded-xl border border-[#B4C2D9]/18 bg-[#0C1A35] px-3.5 py-2.5 text-sm text-[#F5F7FA] placeholder:text-[#7F93B2] transition-colors focus:border-[#B09563] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <!-- Subida y vista previa QR Nequi -->
+                <div class="space-y-3 rounded-xl border border-[#B4C2D9]/12 bg-[#020712]/65 p-4">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-[#F5F7FA]">Imagen código QR Nequi</span>
+                    <span id="pay-nequi-qr-meta" class="text-[11px] text-[#7F93B2]">Sin QR cargado</span>
+                  </div>
+
+                  <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+                    <div
+                      id="pay-nequi-qr-box"
+                      class="flex h-36 w-36 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#B4C2D9]/16 bg-[#0C1A35]"
+                    >
+                      <img
+                        id="pay-nequi-qr-preview"
+                        alt="Vista previa QR Nequi"
+                        class="hidden h-full w-full bg-white p-2 object-contain"
+                      />
+                      <div id="pay-nequi-qr-empty" class="px-3 text-center text-[11px] text-[#7F93B2]">
+                        <QrCode class="mx-auto mb-1.5 h-6 w-6 opacity-60" aria-hidden="true" />
+                        <span>Sin imagen QR</span>
+                      </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                      <p class="text-xs leading-relaxed text-[#7F93B2]">
+                        Sube la captura o imagen oficial de tu QR (PNG, JPG o WebP). Se optimizará automáticamente para escaneo nítido.
+                      </p>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <label
+                          for="pay-nequi-qr-input"
+                          class="inline-flex items-center gap-1.5 rounded-full border border-[#B4C2D9]/25 bg-[#0C1A35] px-3.5 py-2 text-xs font-semibold text-[#F5F7FA] transition-colors hover:border-[#B09563] hover:bg-[#122548] cursor-pointer"
+                        >
+                          <Upload class="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Subir QR</span>
+                        </label>
+                        <input
+                          id="pay-nequi-qr-input"
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          class="sr-only"
+                        />
+                        <button
+                          id="pay-nequi-qr-remove"
+                          type="button"
+                          class="hidden inline-flex items-center gap-1.5 rounded-full border border-rose-400/30 bg-rose-500/10 px-3.5 py-2 text-xs font-semibold text-rose-300 transition-colors hover:bg-rose-500/20 cursor-pointer"
+                        >
+                          <Trash2 class="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Quitar QR</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tarjeta DaviPlata -->
+              <div class="space-y-5 rounded-2xl border border-[#B4C2D9]/14 bg-[#060F22] p-6">
+                <div class="flex items-center justify-between gap-4 border-b border-[#B4C2D9]/12 pb-4">
+                  <div class="flex items-center gap-2.5">
+                    <div class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#B4C2D9]/16 bg-[#0C1A35] text-[#CBB68B]">
+                      <CreditCard class="h-4 w-4" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <h3 class="text-base font-bold text-[#F5F7FA]">DaviPlata</h3>
+                      <p class="text-[11px] text-[#7F93B2]">Transferencia directa y código QR</p>
+                    </div>
+                  </div>
+
+                  <label class="inline-flex items-center gap-2.5 text-xs font-semibold text-[#B4C2D9] cursor-pointer select-none">
+                    <span id="pay-daviplata-state-label">Habilitado</span>
+                    <span class="relative inline-flex items-center">
+                      <input id="pay-daviplata-enabled" type="checkbox" checked class="peer sr-only" />
+                      <span class="h-6 w-11 rounded-full border border-[#B4C2D9]/22 bg-[#0C1A35] transition-colors peer-checked:border-[#CBB68B]/50 peer-checked:bg-[#B09563]/35"></span>
+                      <span class="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-[#B4C2D9] transition-transform duration-300 peer-checked:translate-x-5 peer-checked:bg-[#F5F7FA]"></span>
+                    </span>
+                  </label>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label for="pay-daviplata-number" class="block text-[11px] font-semibold tracking-wider text-[#B4C2D9] uppercase">
+                      Número DaviPlata
+                    </label>
+                    <input
+                      id="pay-daviplata-number"
+                      type="text"
+                      maxlength="40"
+                      placeholder="Ej: 310 555 1234"
+                      class="mt-1.5 w-full rounded-xl border border-[#B4C2D9]/18 bg-[#0C1A35] px-3.5 py-2.5 text-sm text-[#F5F7FA] placeholder:text-[#7F93B2] transition-colors focus:border-[#B09563] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label for="pay-daviplata-holder" class="block text-[11px] font-semibold tracking-wider text-[#B4C2D9] uppercase">
+                      Nombre del titular
+                    </label>
+                    <input
+                      id="pay-daviplata-holder"
+                      type="text"
+                      maxlength="100"
+                      placeholder="Ej: Levensmark"
+                      class="mt-1.5 w-full rounded-xl border border-[#B4C2D9]/18 bg-[#0C1A35] px-3.5 py-2.5 text-sm text-[#F5F7FA] placeholder:text-[#7F93B2] transition-colors focus:border-[#B09563] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <!-- Subida y vista previa QR DaviPlata -->
+                <div class="space-y-3 rounded-xl border border-[#B4C2D9]/12 bg-[#020712]/65 p-4">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-[#F5F7FA]">Imagen código QR DaviPlata</span>
+                    <span id="pay-daviplata-qr-meta" class="text-[11px] text-[#7F93B2]">Sin QR cargado</span>
+                  </div>
+
+                  <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+                    <div
+                      id="pay-daviplata-qr-box"
+                      class="flex h-36 w-36 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#B4C2D9]/16 bg-[#0C1A35]"
+                    >
+                      <img
+                        id="pay-daviplata-qr-preview"
+                        alt="Vista previa QR DaviPlata"
+                        class="hidden h-full w-full bg-white p-2 object-contain"
+                      />
+                      <div id="pay-daviplata-qr-empty" class="px-3 text-center text-[11px] text-[#7F93B2]">
+                        <QrCode class="mx-auto mb-1.5 h-6 w-6 opacity-60" aria-hidden="true" />
+                        <span>Sin imagen QR</span>
+                      </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                      <p class="text-xs leading-relaxed text-[#7F93B2]">
+                        Sube la captura o imagen oficial de tu QR (PNG, JPG o WebP). Se optimizará automáticamente para escaneo nítido.
+                      </p>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <label
+                          for="pay-daviplata-qr-input"
+                          class="inline-flex items-center gap-1.5 rounded-full border border-[#B4C2D9]/25 bg-[#0C1A35] px-3.5 py-2 text-xs font-semibold text-[#F5F7FA] transition-colors hover:border-[#B09563] hover:bg-[#122548] cursor-pointer"
+                        >
+                          <Upload class="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Subir QR</span>
+                        </label>
+                        <input
+                          id="pay-daviplata-qr-input"
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          class="sr-only"
+                        />
+                        <button
+                          id="pay-daviplata-qr-remove"
+                          type="button"
+                          class="hidden inline-flex items-center gap-1.5 rounded-full border border-rose-400/30 bg-rose-500/10 px-3.5 py-2 text-xs font-semibold text-rose-300 transition-colors hover:bg-rose-500/20 cursor-pointer"
+                        >
+                          <Trash2 class="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Quitar QR</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Instrucciones para el inscrito -->
+            <div class="rounded-2xl border border-[#B4C2D9]/14 bg-[#060F22] p-6">
+              <div class="flex items-center justify-between gap-2">
+                <label for="pay-instructions" class="text-xs font-semibold tracking-wider text-[#B4C2D9] uppercase">
+                  Instrucciones visibles para el inscrito
+                </label>
+                <span id="pay-instructions-count" class="text-[11px] tabular-nums text-[#7F93B2]">0 / 500</span>
+              </div>
+              <textarea
+                id="pay-instructions"
+                rows="3"
+                maxlength="500"
+                placeholder="Realiza la transferencia por el valor exacto de tus entradas y adjunta la captura o comprobante para confirmar tu cupo."
+                class="mt-2.5 w-full resize-y rounded-xl border border-[#B4C2D9]/18 bg-[#0C1A35] px-4 py-3 text-sm text-[#F5F7FA] placeholder:text-[#7F93B2] transition-colors focus:border-[#B09563] focus:outline-none"
+              ></textarea>
+            </div>
+
+            <!-- Barra de guardado -->
+            <div class="flex flex-col justify-between gap-4 rounded-2xl border border-[#B4C2D9]/14 bg-[#060F22] p-5 sm:flex-row sm:items-center">
+              <div class="space-y-1">
+                <p id="pay-save-status" role="status" class="hidden text-xs font-semibold"></p>
+                <p id="pay-updated-at" class="text-[11px] text-[#7F93B2]">
+                  Los cambios se aplican inmediatamente en el modal público de inscripción.
+                </p>
+              </div>
+
+              <button
+                id="pay-save-btn"
+                type="submit"
+                class="lm-btn-sweep inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#F5F7FA] px-6 py-3 text-xs font-bold text-[#020712] transition-colors disabled:opacity-60 cursor-pointer sm:text-sm"
+              >
+                <Save class="h-4 w-4" aria-hidden="true" />
+                <span>Guardar configuración de pagos</span>
+              </button>
+            </div>
+          </form>
+        </div>
       </section>
     </main>
 
+    <!-- Modal Visor de Soporte de Pago -->
+    <div
+      id="admin-receipt-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-hidden="true"
+      aria-labelledby="receipt-modal-title"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-[#020712]/92 p-3 backdrop-blur-md sm:p-6"
+    >
+      <div class="relative max-h-[92dvh] w-full max-w-4xl overflow-y-auto rounded-[24px] border border-[#B4C2D9]/18 bg-[#060F22] shadow-[0_32px_80px_-24px_rgba(2,7,18,0.92)]">
+        <div
+          class="pointer-events-none h-px w-full"
+          style="background: linear-gradient(90deg, transparent, #b09563, transparent); opacity: 0.55;"
+          aria-hidden="true"
+        ></div>
+
+        <!-- Header del modal -->
+        <div class="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#B4C2D9]/14 bg-[#060F22]/95 px-5 py-4 backdrop-blur-md sm:px-7">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h2 id="receipt-modal-title" class="truncate text-lg font-bold text-[#F5F7FA] sm:text-xl">
+                Comprobante de pago
+              </h2>
+              <span id="receipt-modal-status" class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold"></span>
+            </div>
+            <p id="receipt-modal-subtitle" class="mt-1 text-xs text-[#B4C2D9]"></p>
+          </div>
+
+          <button
+            id="receipt-modal-close"
+            type="button"
+            aria-label="Cerrar visor de comprobante"
+            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#B4C2D9]/20 bg-[#0C1A35] text-[#F5F7FA] transition-colors hover:border-[#B4C2D9]/45 hover:bg-[#13264B] cursor-pointer"
+          >
+            <X class="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <!-- Metadatos del pago -->
+        <div class="grid grid-cols-1 gap-3 border-b border-[#B4C2D9]/12 bg-[#020712]/55 px-5 py-4 text-xs sm:grid-cols-4 sm:px-7">
+          <div>
+            <span class="block text-[10px] font-bold tracking-wider text-[#7F93B2] uppercase">Monto esperado</span>
+            <p id="receipt-modal-amount" class="mt-1 font-bold text-[#CBB68B]">—</p>
+          </div>
+          <div>
+            <span class="block text-[10px] font-bold tracking-wider text-[#7F93B2] uppercase">Método</span>
+            <p id="receipt-modal-method" class="mt-1 font-semibold text-[#F5F7FA]">—</p>
+          </div>
+          <div>
+            <span class="block text-[10px] font-bold tracking-wider text-[#7F93B2] uppercase">Referencia</span>
+            <p id="receipt-modal-reference" class="mt-1 font-medium text-[#B4C2D9]">—</p>
+          </div>
+          <div>
+            <span class="block text-[10px] font-bold tracking-wider text-[#7F93B2] uppercase">Archivo</span>
+            <p id="receipt-modal-file" class="mt-1 truncate font-medium text-[#B4C2D9]">—</p>
+          </div>
+        </div>
+
+        <!-- Área de visualización -->
+        <div class="p-5 sm:p-7">
+          <div
+            id="receipt-modal-preview"
+            class="flex min-h-[260px] items-center justify-center rounded-2xl border border-[#B4C2D9]/14 bg-[#020712] p-3"
+          >
+            <p class="text-xs text-[#7F93B2]">Cargando comprobante...</p>
+          </div>
+          <p id="receipt-modal-feedback" role="status" class="mt-3 hidden text-xs font-medium text-[#B4C2D9]"></p>
+        </div>
+
+        <!-- Footer de acciones -->
+        <div class="flex flex-col justify-between gap-3 border-t border-[#B4C2D9]/14 bg-[#020712]/70 px-5 py-4 sm:flex-row sm:items-center sm:px-7">
+          <div class="flex flex-wrap items-center gap-2">
+            <a
+              id="receipt-modal-open"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-full border border-[#B4C2D9]/22 bg-[#0C1A35] px-4 py-2 text-xs font-semibold text-[#F5F7FA] transition-colors hover:border-[#B4C2D9]/45"
+            >
+              <ExternalLink class="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Abrir en pestaña</span>
+            </a>
+            <a
+              id="receipt-modal-download"
+              href="#"
+              download
+              class="inline-flex items-center gap-1.5 rounded-full border border-[#B4C2D9]/18 bg-[#060F22] px-4 py-2 text-xs font-semibold text-[#B4C2D9] transition-colors hover:border-[#B4C2D9]/40 hover:text-[#F5F7FA]"
+            >
+              <Download class="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Descargar</span>
+            </a>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              id="receipt-modal-reject"
+              type="button"
+              class="inline-flex items-center gap-1.5 rounded-full border border-rose-400/35 bg-rose-500/12 px-4 py-2 text-xs font-bold text-rose-300 transition-colors hover:bg-rose-500/22 disabled:opacity-50 cursor-pointer"
+            >
+              <X class="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Rechazar pago</span>
+            </button>
+
+            <button
+              id="receipt-modal-approve"
+              type="button"
+              class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/18 px-5 py-2 text-xs font-bold text-emerald-200 transition-colors hover:bg-emerald-500/28 disabled:opacity-50 cursor-pointer"
+            >
+              <Check class="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Aprobar pago</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <script>
+      type PaymentMethod = 'nequi' | 'daviplata' | 'pendiente';
+      type PaymentStatus = 'pending_review' | 'verified' | 'rejected' | 'unpaid';
+      type PaymentFilter = 'all' | PaymentStatus;
+      type AdminTab = 'registrations' | 'subscribers' | 'payments';
+
       interface RegistrationRow {
         id: number;
         full_name: string;
@@ -280,6 +773,14 @@ import logoImg from '../assets/images/logo-levensmark.png';
         referral_source: string;
         interest: string | null;
         created_at: string;
+        payment_method?: PaymentMethod | string | null;
+        payment_status?: PaymentStatus | string | null;
+        payment_reference?: string | null;
+        receipt_filename?: string | null;
+        receipt_mime?: string | null;
+        receipt_size?: number | null;
+        payment_reviewed_at?: string | null;
+        has_receipt?: number | boolean | null;
       }
 
       interface SubscriberRow {
@@ -288,6 +789,20 @@ import logoImg from '../assets/images/logo-levensmark.png';
         full_name: string | null;
         source: string;
         created_at: string;
+      }
+
+      interface PaymentConfig {
+        requirePaymentProof: boolean;
+        nequiEnabled: boolean;
+        nequiNumber: string;
+        nequiHolder: string;
+        nequiQrData: string | null;
+        daviplataEnabled: boolean;
+        daviplataNumber: string;
+        daviplataHolder: string;
+        daviplataQrData: string | null;
+        instructions: string;
+        updatedAt?: string;
       }
 
       const loadingEl = document.getElementById('admin-loading');
@@ -301,27 +816,90 @@ import logoImg from '../assets/images/logo-levensmark.png';
 
       const eventTitleEl = document.getElementById('admin-event-title');
       const eventMetaEl = document.getElementById('admin-event-meta');
-      const statTotalReg = document.getElementById('stat-total-reg');
       const statTotalAttendees = document.getElementById('stat-total-attendees');
-      const statRecentReg = document.getElementById('stat-recent-reg');
+      const statTotalRegSub = document.getElementById('stat-total-reg-sub');
+      const statVerifiedCop = document.getElementById('stat-verified-cop');
+      const statEstimatedSub = document.getElementById('stat-estimated-sub');
+      const kpiPendingCard = document.getElementById('kpi-pending-card');
+      const statPendingBadge = document.getElementById('stat-pending-badge');
+      const statPendingReview = document.getElementById('stat-pending-review');
+      const statPaymentSummary = document.getElementById('stat-payment-summary');
       const statTotalSub = document.getElementById('stat-total-sub');
+      const tabPendingPill = document.getElementById('tab-pending-pill');
 
+      const searchWrap = document.getElementById('admin-search-wrap');
       const searchInput = document.getElementById('admin-search') as HTMLInputElement | null;
+      const paymentFiltersWrap = document.getElementById('admin-payment-filters');
+      const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-payment-filter]'));
       const refreshBtn = document.getElementById('admin-refresh-btn');
       const exportBtn = document.getElementById('admin-export-btn');
       const statusMsgEl = document.getElementById('admin-status-msg');
 
       const panelReg = document.getElementById('panel-registrations');
       const panelSub = document.getElementById('panel-subscribers');
+      const panelPayments = document.getElementById('panel-payments');
       const regTbody = document.getElementById('registrations-tbody');
       const regEmpty = document.getElementById('registrations-empty');
       const subTbody = document.getElementById('subscribers-tbody');
       const subEmpty = document.getElementById('subscribers-empty');
       const tabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-admin-tab]'));
 
-      let activeTab: 'registrations' | 'subscribers' = 'registrations';
+      // Receipt modal elements
+      const receiptModal = document.getElementById('admin-receipt-modal');
+      const receiptModalClose = document.getElementById('receipt-modal-close') as HTMLButtonElement | null;
+      const receiptModalTitle = document.getElementById('receipt-modal-title');
+      const receiptModalStatus = document.getElementById('receipt-modal-status');
+      const receiptModalSubtitle = document.getElementById('receipt-modal-subtitle');
+      const receiptModalAmount = document.getElementById('receipt-modal-amount');
+      const receiptModalMethod = document.getElementById('receipt-modal-method');
+      const receiptModalReference = document.getElementById('receipt-modal-reference');
+      const receiptModalFile = document.getElementById('receipt-modal-file');
+      const receiptModalPreview = document.getElementById('receipt-modal-preview');
+      const receiptModalFeedback = document.getElementById('receipt-modal-feedback');
+      const receiptModalOpen = document.getElementById('receipt-modal-open') as HTMLAnchorElement | null;
+      const receiptModalDownload = document.getElementById('receipt-modal-download') as HTMLAnchorElement | null;
+      const receiptModalApprove = document.getElementById('receipt-modal-approve') as HTMLButtonElement | null;
+      const receiptModalReject = document.getElementById('receipt-modal-reject') as HTMLButtonElement | null;
+
+      // Payments & QR settings elements
+      const paymentsForm = document.getElementById('admin-payments-form') as HTMLFormElement | null;
+      const payRequireProof = document.getElementById('pay-require-proof') as HTMLInputElement | null;
+      const payRequireBadge = document.getElementById('pay-require-badge');
+      const payRequireDesc = document.getElementById('pay-require-desc');
+
+      const payNequiEnabled = document.getElementById('pay-nequi-enabled') as HTMLInputElement | null;
+      const payNequiStateLabel = document.getElementById('pay-nequi-state-label');
+      const payNequiNumber = document.getElementById('pay-nequi-number') as HTMLInputElement | null;
+      const payNequiHolder = document.getElementById('pay-nequi-holder') as HTMLInputElement | null;
+      const payNequiQrInput = document.getElementById('pay-nequi-qr-input') as HTMLInputElement | null;
+      const payNequiQrPreview = document.getElementById('pay-nequi-qr-preview') as HTMLImageElement | null;
+      const payNequiQrEmpty = document.getElementById('pay-nequi-qr-empty');
+      const payNequiQrMeta = document.getElementById('pay-nequi-qr-meta');
+      const payNequiQrRemove = document.getElementById('pay-nequi-qr-remove') as HTMLButtonElement | null;
+
+      const payDaviplataEnabled = document.getElementById('pay-daviplata-enabled') as HTMLInputElement | null;
+      const payDaviplataStateLabel = document.getElementById('pay-daviplata-state-label');
+      const payDaviplataNumber = document.getElementById('pay-daviplata-number') as HTMLInputElement | null;
+      const payDaviplataHolder = document.getElementById('pay-daviplata-holder') as HTMLInputElement | null;
+      const payDaviplataQrInput = document.getElementById('pay-daviplata-qr-input') as HTMLInputElement | null;
+      const payDaviplataQrPreview = document.getElementById('pay-daviplata-qr-preview') as HTMLImageElement | null;
+      const payDaviplataQrEmpty = document.getElementById('pay-daviplata-qr-empty');
+      const payDaviplataQrMeta = document.getElementById('pay-daviplata-qr-meta');
+      const payDaviplataQrRemove = document.getElementById('pay-daviplata-qr-remove') as HTMLButtonElement | null;
+
+      const payInstructions = document.getElementById('pay-instructions') as HTMLTextAreaElement | null;
+      const payInstructionsCount = document.getElementById('pay-instructions-count');
+      const paySaveStatus = document.getElementById('pay-save-status');
+      const payUpdatedAt = document.getElementById('pay-updated-at');
+      const paySaveBtn = document.getElementById('pay-save-btn') as HTMLButtonElement | null;
+
+      let activeTab: AdminTab = 'registrations';
+      let activePaymentFilter: PaymentFilter = 'all';
       let registrationsData: RegistrationRow[] = [];
       let subscribersData: SubscriberRow[] = [];
+      let currentReceiptRegId: number | null = null;
+      let nequiQrDataState: string | null = null;
+      let daviplataQrDataState: string | null = null;
 
       const formatBogotaDate = (iso: string) => {
         const d = new Date(iso);
@@ -335,6 +913,19 @@ import logoImg from '../assets/images/logo-levensmark.png';
 
       const formatCop = (val: number) => `$${new Intl.NumberFormat('es-CO').format(val)} COP`;
 
+      const formatBytes = (bytes: number | null | undefined) => {
+        if (!bytes || bytes <= 0) return '';
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      };
+
+      const estimateDataUrlBytes = (dataUrl: string) => {
+        const commaIdx = dataUrl.indexOf(',');
+        const raw = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+        return Math.round((raw.length * 3) / 4);
+      };
+
       const escapeHtml = (val: unknown) =>
         String(val ?? '')
           .replace(/&/g, '&amp;')
@@ -342,13 +933,74 @@ import logoImg from '../assets/images/logo-levensmark.png';
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
 
+      const normalizePaymentStatus = (raw: unknown): PaymentStatus => {
+        if (raw === 'verified' || raw === 'rejected' || raw === 'pending_review' || raw === 'unpaid') {
+          return raw;
+        }
+        return 'unpaid';
+      };
+
+      const getPaymentStatusMeta = (status: PaymentStatus) => {
+        switch (status) {
+          case 'verified':
+            return {
+              label: 'Verificado',
+              badgeClass: 'border border-emerald-400/30 bg-emerald-500/12 text-emerald-300',
+            };
+          case 'pending_review':
+            return {
+              label: 'Por verificar',
+              badgeClass: 'border border-[#CBB68B]/38 bg-[#B09563]/16 text-[#E4D5B7]',
+            };
+          case 'rejected':
+            return {
+              label: 'Rechazado',
+              badgeClass: 'border border-rose-400/35 bg-rose-500/12 text-rose-300',
+            };
+          default:
+            return {
+              label: 'Sin soporte',
+              badgeClass: 'border border-[#B4C2D9]/20 bg-[#0C1A35] text-[#B4C2D9]',
+            };
+        }
+      };
+
+      const formatPaymentMethod = (raw: unknown, forCsv = false) => {
+        if (raw === 'nequi') return 'Nequi';
+        if (raw === 'daviplata') return 'DaviPlata';
+        return forCsv ? 'Pendiente' : '—';
+      };
+
       const setStatus = (msg: string) => {
         if (!statusMsgEl) return;
         statusMsgEl.textContent = msg;
         statusMsgEl.classList.toggle('hidden', !msg);
       };
 
+      const setPaySaveStatus = (msg: string, tone: 'success' | 'error' | 'neutral' = 'neutral') => {
+        if (!paySaveStatus) return;
+        paySaveStatus.textContent = msg;
+        paySaveStatus.classList.toggle('hidden', !msg);
+        paySaveStatus.classList.remove('text-emerald-300', 'text-rose-300', 'text-[#B4C2D9]');
+        if (tone === 'success') paySaveStatus.classList.add('text-emerald-300');
+        else if (tone === 'error') paySaveStatus.classList.add('text-rose-300');
+        else paySaveStatus.classList.add('text-[#B4C2D9]');
+      };
+
+      const closeReceiptModal = () => {
+        if (!receiptModal || receiptModal.classList.contains('hidden')) return;
+        receiptModal.classList.add('hidden');
+        receiptModal.classList.remove('flex');
+        receiptModal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        currentReceiptRegId = null;
+        if (receiptModalPreview) {
+          receiptModalPreview.innerHTML = '';
+        }
+      };
+
       const showLoginView = () => {
+        closeReceiptModal();
         loadingEl?.classList.add('hidden');
         dashboardSection?.classList.add('hidden');
         logoutBtn?.classList.add('hidden');
@@ -364,16 +1016,78 @@ import logoImg from '../assets/images/logo-levensmark.png';
         logoutBtn?.classList.add('inline-flex');
       };
 
+      const setActiveTab = (tab: AdminTab) => {
+        activeTab = tab;
+
+        tabBtns.forEach((item) => {
+          const isCurrent = item.dataset.adminTab === tab;
+          item.classList.toggle('bg-[#F5F7FA]', isCurrent);
+          item.classList.toggle('text-[#020712]', isCurrent);
+          item.classList.toggle('font-bold', isCurrent);
+          item.classList.toggle('bg-[#0C1A35]', !isCurrent);
+          item.classList.toggle('text-[#B4C2D9]', !isCurrent);
+          item.classList.toggle('font-semibold', !isCurrent);
+        });
+
+        panelReg?.classList.toggle('hidden', tab !== 'registrations');
+        panelSub?.classList.toggle('hidden', tab !== 'subscribers');
+        panelPayments?.classList.toggle('hidden', tab !== 'payments');
+
+        searchWrap?.classList.toggle('hidden', tab === 'payments');
+        paymentFiltersWrap?.classList.toggle('hidden', tab !== 'registrations');
+        exportBtn?.classList.toggle('hidden', tab === 'payments');
+      };
+
+      const setPaymentFilter = (filter: PaymentFilter) => {
+        activePaymentFilter = filter;
+        filterBtns.forEach((btn) => {
+          const isCurrent = btn.dataset.paymentFilter === filter;
+          btn.classList.toggle('border-[#B4C2D9]/35', isCurrent);
+          btn.classList.toggle('bg-[#122548]', isCurrent);
+          btn.classList.toggle('text-[#F5F7FA]', isCurrent);
+          btn.classList.toggle('font-bold', isCurrent);
+          btn.classList.toggle('border-[#B4C2D9]/14', !isCurrent);
+          btn.classList.toggle('bg-[#060F22]', !isCurrent);
+          btn.classList.toggle('text-[#B4C2D9]', !isCurrent);
+          btn.classList.toggle('font-semibold', !isCurrent);
+        });
+        renderTables();
+      };
+
+      const syncFilterCounts = () => {
+        const counts: Record<PaymentFilter, number> = {
+          all: registrationsData.length,
+          pending_review: 0,
+          verified: 0,
+          unpaid: 0,
+          rejected: 0,
+        };
+        for (const r of registrationsData) {
+          counts[normalizePaymentStatus(r.payment_status)] += 1;
+        }
+        for (const [key, val] of Object.entries(counts)) {
+          const el = document.querySelector<HTMLElement>(`[data-filter-count="${key}"]`);
+          if (el) el.textContent = String(val);
+        }
+      };
+
       const renderTables = () => {
         const query = (searchInput?.value ?? '').trim().toLowerCase();
+        syncFilterCounts();
 
         const filteredRegs = registrationsData.filter((r) => {
+          const status = normalizePaymentStatus(r.payment_status);
+          if (activePaymentFilter !== 'all' && status !== activePaymentFilter) {
+            return false;
+          }
           if (!query) return true;
           return (
             r.full_name.toLowerCase().includes(query) ||
             r.email.toLowerCase().includes(query) ||
             r.city.toLowerCase().includes(query) ||
-            r.phone.toLowerCase().includes(query)
+            r.phone.toLowerCase().includes(query) ||
+            (r.payment_reference ?? '').toLowerCase().includes(query) ||
+            formatPaymentMethod(r.payment_method).toLowerCase().includes(query)
           );
         });
 
@@ -384,14 +1098,18 @@ import logoImg from '../assets/images/logo-levensmark.png';
           } else {
             regEmpty.classList.add('hidden');
             regTbody.innerHTML = filteredRegs
-              .map(
-                (r) => {
-                  const adults = Number(r.adults_count ?? 1);
-                  const children = Number(r.children_count ?? 0);
-                  const estimated = Number(r.estimated_total_cop ?? adults * 70000 + children * 50000);
-                  const adultsTxt = adults === 1 ? '1 adulto' : `${adults} adultos`;
-                  const childrenTxt = children === 1 ? '1 niño' : `${children} niños`;
-                  return `
+              .map((r) => {
+                const adults = Number(r.adults_count ?? 1);
+                const children = Number(r.children_count ?? 0);
+                const estimated = Number(r.estimated_total_cop ?? adults * 70000 + children * 50000);
+                const adultsTxt = adults === 1 ? '1 adulto' : `${adults} adultos`;
+                const childrenTxt = children === 1 ? '1 niño' : `${children} niños`;
+                const paymentStatus = normalizePaymentStatus(r.payment_status);
+                const statusMeta = getPaymentStatusMeta(paymentStatus);
+                const methodLabel = formatPaymentMethod(r.payment_method);
+                const hasReceipt = Number(r.has_receipt ?? 0) === 1 || Boolean(r.receipt_filename);
+
+                return `
                   <tr class="transition-colors hover:bg-[#0C1A35]/65">
                     <td class="px-5 py-4 align-top">
                       <p class="font-semibold text-[#F5F7FA]">${escapeHtml(r.full_name)}</p>
@@ -403,6 +1121,62 @@ import logoImg from '../assets/images/logo-levensmark.png';
                     <td class="px-5 py-4 align-top text-xs whitespace-nowrap">
                       <p class="font-semibold text-[#F5F7FA]">${escapeHtml(adultsTxt)} · ${escapeHtml(childrenTxt)}</p>
                       <p class="mt-0.5 font-semibold text-[#CBB68B]">${escapeHtml(formatCop(estimated))}</p>
+                    </td>
+                    <td class="px-5 py-4 align-top text-xs space-y-1.5">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wide ${statusMeta.badgeClass}">
+                          ${escapeHtml(statusMeta.label)}
+                        </span>
+                        ${
+                          methodLabel !== '—'
+                            ? `<span class="text-[11px] font-semibold text-[#F5F7FA]">${escapeHtml(methodLabel)}</span>`
+                            : `<span class="text-[11px] text-[#7F93B2]">—</span>`
+                        }
+                      </div>
+                      ${
+                        r.payment_reference
+                          ? `<p class="text-[11px] text-[#7F93B2]">Ref: <span class="text-[#B4C2D9]">${escapeHtml(r.payment_reference)}</span></p>`
+                          : ''
+                      }
+                      <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                        ${
+                          hasReceipt
+                            ? `<button
+                                type="button"
+                                data-view-receipt="${r.id}"
+                                class="inline-flex items-center gap-1 rounded-lg border border-[#B09563]/40 bg-[#0C1A35] px-2.5 py-1 text-[11px] font-semibold text-[#F5F7FA] transition-colors hover:border-[#CBB68B] hover:bg-[#13264B] cursor-pointer"
+                              >
+                                Ver soporte
+                              </button>`
+                            : ''
+                        }
+                        ${
+                          paymentStatus !== 'verified'
+                            ? `<button
+                                type="button"
+                                data-payment-action="verified"
+                                data-reg-id="${r.id}"
+                                data-reg-name="${escapeHtml(r.full_name)}"
+                                class="inline-flex items-center rounded-lg border border-emerald-400/28 bg-emerald-500/10 px-2 py-1 text-[11px] font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/20 disabled:opacity-50 cursor-pointer"
+                              >
+                                Aprobar
+                              </button>`
+                            : ''
+                        }
+                        ${
+                          paymentStatus !== 'rejected'
+                            ? `<button
+                                type="button"
+                                data-payment-action="rejected"
+                                data-reg-id="${r.id}"
+                                data-reg-name="${escapeHtml(r.full_name)}"
+                                class="inline-flex items-center rounded-lg border border-rose-400/28 bg-rose-500/10 px-2 py-1 text-[11px] font-semibold text-rose-300 transition-colors hover:bg-rose-500/20 disabled:opacity-50 cursor-pointer"
+                              >
+                                Rechazar
+                              </button>`
+                            : ''
+                        }
+                      </div>
                     </td>
                     <td class="px-5 py-4 align-top text-xs">
                       <p class="text-[#F5F7FA]">${escapeHtml(r.city)}</p>
@@ -428,8 +1202,7 @@ import logoImg from '../assets/images/logo-levensmark.png';
                     </td>
                   </tr>
                 `;
-                }
-              )
+              })
               .join('');
           }
         }
@@ -474,8 +1247,292 @@ import logoImg from '../assets/images/logo-levensmark.png';
         }
       };
 
-      const loadDashboardData = async () => {
-        setStatus('');
+      const renderReceiptModalContent = (reg: RegistrationRow) => {
+        const status = normalizePaymentStatus(reg.payment_status);
+        const statusMeta = getPaymentStatusMeta(status);
+        const adults = Number(reg.adults_count ?? 1);
+        const children = Number(reg.children_count ?? 0);
+        const estimated = Number(reg.estimated_total_cop ?? adults * 70000 + children * 50000);
+        const adultsTxt = adults === 1 ? '1 adulto' : `${adults} adultos`;
+        const childrenTxt = children === 1 ? '1 niño' : `${children} niños`;
+        const receiptUrl = `/api/admin/receipt?id=${encodeURIComponent(String(reg.id))}&t=${Date.now()}`;
+
+        if (receiptModalTitle) receiptModalTitle.textContent = reg.full_name;
+        if (receiptModalStatus) {
+          receiptModalStatus.textContent = statusMeta.label;
+          receiptModalStatus.className = `inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold ${statusMeta.badgeClass}`;
+        }
+        if (receiptModalSubtitle) {
+          const reviewedTxt = reg.payment_reviewed_at
+            ? ` · Revisado: ${formatBogotaDate(reg.payment_reviewed_at)}`
+            : '';
+          receiptModalSubtitle.textContent = `${reg.email} · WhatsApp ${reg.phone} · ${adultsTxt} · ${childrenTxt}${reviewedTxt}`;
+        }
+        if (receiptModalAmount) receiptModalAmount.textContent = formatCop(estimated);
+        if (receiptModalMethod) receiptModalMethod.textContent = formatPaymentMethod(reg.payment_method);
+        if (receiptModalReference) receiptModalReference.textContent = reg.payment_reference?.trim() || 'Sin referencia';
+        if (receiptModalFile) {
+          const sizeTxt = formatBytes(reg.receipt_size);
+          receiptModalFile.textContent = reg.receipt_filename
+            ? `${reg.receipt_filename}${sizeTxt ? ` (${sizeTxt})` : ''}`
+            : 'Comprobante adjunto';
+        }
+
+        if (receiptModalOpen) receiptModalOpen.href = receiptUrl;
+        if (receiptModalDownload) {
+          receiptModalDownload.href = receiptUrl;
+          receiptModalDownload.download = reg.receipt_filename || `comprobante-${reg.id}`;
+        }
+
+        if (receiptModalApprove) receiptModalApprove.disabled = status === 'verified';
+        if (receiptModalReject) receiptModalReject.disabled = status === 'rejected';
+
+        if (receiptModalPreview) {
+          const isPdf = (reg.receipt_mime ?? '').toLowerCase() === 'application/pdf';
+          if (isPdf) {
+            receiptModalPreview.innerHTML = `
+              <iframe
+                src="${receiptUrl}"
+                title="Comprobante PDF de ${escapeHtml(reg.full_name)}"
+                class="h-[60vh] w-full rounded-xl border border-[#B4C2D9]/16 bg-white"
+              ></iframe>
+            `;
+          } else {
+            receiptModalPreview.innerHTML = `
+              <img
+                src="${receiptUrl}"
+                alt="Comprobante de pago de ${escapeHtml(reg.full_name)}"
+                class="mx-auto max-h-[60vh] w-auto max-w-full rounded-xl object-contain"
+              />
+            `;
+          }
+        }
+      };
+
+      const openReceiptModal = (regId: number) => {
+        const reg = registrationsData.find((item) => item.id === regId);
+        if (!reg || !receiptModal) return;
+        currentReceiptRegId = regId;
+        if (receiptModalFeedback) {
+          receiptModalFeedback.classList.add('hidden');
+          receiptModalFeedback.textContent = '';
+        }
+        renderReceiptModalContent(reg);
+        receiptModal.classList.remove('hidden');
+        receiptModal.classList.add('flex');
+        receiptModal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        receiptModalClose?.focus();
+      };
+
+      const updatePaymentStatus = async (
+        id: number,
+        paymentStatus: PaymentStatus,
+        label?: string
+      ): Promise<boolean> => {
+        const res = await fetch('/api/admin/registrations', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, paymentStatus }),
+        });
+
+        if (res.status === 401) {
+          showLoginView();
+          return false;
+        }
+
+        const payload = (await res.json().catch(() => null)) as { ok?: boolean; message?: string } | null;
+        if (!res.ok || !payload?.ok) {
+          const errMsg = payload?.message ?? 'No fue posible actualizar el estado de pago.';
+          setStatus(errMsg);
+          if (receiptModalFeedback && currentReceiptRegId === id) {
+            receiptModalFeedback.textContent = errMsg;
+            receiptModalFeedback.classList.remove('hidden');
+          }
+          return false;
+        }
+
+        const statusLabel = getPaymentStatusMeta(paymentStatus).label;
+        const msg = label
+          ? `Pago de ${label} actualizado a «${statusLabel}».`
+          : `Estado de pago actualizado a «${statusLabel}».`;
+        setStatus(msg);
+
+        await loadDashboardData(true);
+
+        if (currentReceiptRegId === id) {
+          const updated = registrationsData.find((r) => r.id === id);
+          if (updated) {
+            renderReceiptModalContent(updated);
+          }
+          if (receiptModalFeedback) {
+            receiptModalFeedback.textContent = msg;
+            receiptModalFeedback.classList.remove('hidden');
+          }
+        }
+        return true;
+      };
+
+      // --- Configuración de Pagos y QR ---
+      const syncRequireProofUi = () => {
+        const isRequired = payRequireProof?.checked ?? true;
+        if (payRequireBadge) {
+          payRequireBadge.textContent = isRequired ? 'Obligatorio' : 'Opcional';
+          payRequireBadge.className = isRequired
+            ? 'rounded-full border border-[#CBB68B]/35 bg-[#B09563]/16 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#E4D5B7] uppercase'
+            : 'rounded-full border border-[#B4C2D9]/22 bg-[#0C1A35] px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#B4C2D9] uppercase';
+        }
+        if (payRequireDesc) {
+          payRequireDesc.textContent = isRequired
+            ? 'Obligatorio — nadie puede inscribirse sin adjuntar soporte de pago.'
+            : 'Opcional — permite reservar ahora y pagar después.';
+        }
+      };
+
+      const syncMethodToggleLabels = () => {
+        if (payNequiStateLabel) {
+          payNequiStateLabel.textContent = payNequiEnabled?.checked ? 'Habilitado' : 'Oculto';
+        }
+        if (payDaviplataStateLabel) {
+          payDaviplataStateLabel.textContent = payDaviplataEnabled?.checked ? 'Habilitado' : 'Oculto';
+        }
+      };
+
+      const syncInstructionsCount = () => {
+        if (payInstructions && payInstructionsCount) {
+          payInstructionsCount.textContent = `${payInstructions.value.length} / 500`;
+        }
+      };
+
+      const renderQrPreview = (provider: 'nequi' | 'daviplata', dataUrl: string | null) => {
+        const img = provider === 'nequi' ? payNequiQrPreview : payDaviplataQrPreview;
+        const empty = provider === 'nequi' ? payNequiQrEmpty : payDaviplataQrEmpty;
+        const meta = provider === 'nequi' ? payNequiQrMeta : payDaviplataQrMeta;
+        const removeBtn = provider === 'nequi' ? payNequiQrRemove : payDaviplataQrRemove;
+
+        if (provider === 'nequi') nequiQrDataState = dataUrl;
+        else daviplataQrDataState = dataUrl;
+
+        if (dataUrl) {
+          if (img) {
+            img.src = dataUrl;
+            img.classList.remove('hidden');
+          }
+          empty?.classList.add('hidden');
+          removeBtn?.classList.remove('hidden');
+          if (meta) {
+            const kb = Math.max(1, Math.round(estimateDataUrlBytes(dataUrl) / 1024));
+            meta.textContent = `QR cargado · ~${kb} KB`;
+          }
+        } else {
+          if (img) {
+            img.removeAttribute('src');
+            img.classList.add('hidden');
+          }
+          empty?.classList.remove('hidden');
+          removeBtn?.classList.add('hidden');
+          if (meta) meta.textContent = 'Sin QR cargado';
+        }
+      };
+
+      const compressQrImage = (file: File): Promise<string> =>
+        new Promise((resolve, reject) => {
+          if (!/^image\/(png|jpeg|webp)$/i.test(file.type)) {
+            reject(new Error('Formato no válido. Usa una imagen PNG, JPG o WebP.'));
+            return;
+          }
+
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('No fue posible leer la imagen seleccionada.'));
+          reader.onload = () => {
+            const img = new window.Image();
+            img.onerror = () => reject(new Error('La imagen del QR está dañada o no se pudo decodificar.'));
+            img.onload = () => {
+              const maxSide = 700;
+              const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+              const w = Math.max(1, Math.round(img.width * scale));
+              const h = Math.max(1, Math.round(img.height * scale));
+
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              if (!ctx) {
+                reject(new Error('No fue posible procesar la imagen en el navegador.'));
+                return;
+              }
+
+              // Fondo blanco limpio para garantizar escaneo de QR incluso si el PNG original es transparente
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+
+              const maxChars = 580000;
+              let result = canvas.toDataURL('image/png');
+              if (result.length > maxChars) {
+                const webp = canvas.toDataURL('image/webp', 0.9);
+                if (webp.startsWith('data:image/webp') && webp.length <= maxChars) {
+                  result = webp;
+                } else {
+                  result = canvas.toDataURL('image/jpeg', 0.88);
+                  if (result.length > maxChars) {
+                    result = canvas.toDataURL('image/jpeg', 0.76);
+                  }
+                }
+              }
+
+              if (result.length > 640000) {
+                reject(new Error('La imagen del QR es demasiado pesada. Intenta recortarla un poco más.'));
+                return;
+              }
+
+              resolve(result);
+            };
+            img.src = String(reader.result ?? '');
+          };
+          reader.readAsDataURL(file);
+        });
+
+      const applyPaymentConfigToUi = (cfg: PaymentConfig) => {
+        if (payRequireProof) payRequireProof.checked = Boolean(cfg.requirePaymentProof);
+        if (payNequiEnabled) payNequiEnabled.checked = Boolean(cfg.nequiEnabled);
+        if (payNequiNumber) payNequiNumber.value = cfg.nequiNumber ?? '';
+        if (payNequiHolder) payNequiHolder.value = cfg.nequiHolder ?? 'Levensmark';
+        renderQrPreview('nequi', cfg.nequiQrData ?? null);
+
+        if (payDaviplataEnabled) payDaviplataEnabled.checked = Boolean(cfg.daviplataEnabled);
+        if (payDaviplataNumber) payDaviplataNumber.value = cfg.daviplataNumber ?? '';
+        if (payDaviplataHolder) payDaviplataHolder.value = cfg.daviplataHolder ?? 'Levensmark';
+        renderQrPreview('daviplata', cfg.daviplataQrData ?? null);
+
+        if (payInstructions) payInstructions.value = cfg.instructions ?? '';
+        if (payUpdatedAt && cfg.updatedAt) {
+          payUpdatedAt.textContent = `Última actualización: ${formatBogotaDate(cfg.updatedAt)}`;
+        }
+
+        syncRequireProofUi();
+        syncMethodToggleLabels();
+        syncInstructionsCount();
+      };
+
+      const loadPaymentSettings = async () => {
+        try {
+          const res = await fetch('/api/admin/payment-settings');
+          if (res.status === 401) return;
+          const payload = (await res.json().catch(() => null)) as {
+            ok?: boolean;
+            config?: PaymentConfig;
+          } | null;
+          if (res.ok && payload?.ok && payload.config) {
+            applyPaymentConfigToUi(payload.config);
+          }
+        } catch {
+          // Mantener defaults si el endpoint aún no responde
+        }
+      };
+
+      const loadDashboardData = async (preserveStatus = false) => {
+        if (!preserveStatus) setStatus('');
         const res = await fetch('/api/admin/registrations');
         if (res.status === 401) {
           showLoginView();
@@ -491,6 +1548,11 @@ import logoImg from '../assets/images/logo-levensmark.png';
             totalEstimatedCop: number;
             last7DaysRegistrations: number;
             totalSubscribers: number;
+            verifiedCop?: number;
+            pendingReviewCount?: number;
+            verifiedCount?: number;
+            unpaidCount?: number;
+            rejectedCount?: number;
           };
           registrations?: RegistrationRow[];
           subscribers?: SubscriberRow[];
@@ -501,21 +1563,64 @@ import logoImg from '../assets/images/logo-levensmark.png';
           return;
         }
 
-        if (data.activeEvent && eventTitleEl && eventMetaEl) {
-          eventTitleEl.textContent = data.activeEvent.title ?? 'LEVENSMARK EXPERIENCE 2026';
-          const estTxt = data.stats?.totalEstimatedCop
-            ? ` · Total estimado: ${formatCop(data.stats.totalEstimatedCop)}`
-            : '';
-          eventMetaEl.textContent = `${data.activeEvent.event_date ?? ''} · ${data.activeEvent.location ?? ''}${estTxt}`;
-        }
-
         registrationsData = data.registrations ?? [];
         subscribersData = data.subscribers ?? [];
 
-        if (statTotalReg) statTotalReg.textContent = String(data.stats?.totalRegistrations ?? registrationsData.length);
-        if (statTotalAttendees) statTotalAttendees.textContent = String(data.stats?.totalAttendees ?? registrationsData.length);
-        if (statRecentReg) statRecentReg.textContent = String(data.stats?.last7DaysRegistrations ?? 0);
-        if (statTotalSub) statTotalSub.textContent = String(data.stats?.totalSubscribers ?? subscribersData.length);
+        const totalRegs = data.stats?.totalRegistrations ?? registrationsData.length;
+        const totalAttendees = data.stats?.totalAttendees ?? registrationsData.length;
+        const recentRegs = data.stats?.last7DaysRegistrations ?? 0;
+        const totalEstimatedCop = data.stats?.totalEstimatedCop ?? 0;
+        const totalSubs = data.stats?.totalSubscribers ?? subscribersData.length;
+
+        const computedVerifiedCop =
+          data.stats?.verifiedCop ??
+          registrationsData
+            .filter((r) => normalizePaymentStatus(r.payment_status) === 'verified')
+            .reduce((sum, r) => sum + Number(r.estimated_total_cop ?? 0), 0);
+
+        const pendingCount =
+          data.stats?.pendingReviewCount ??
+          registrationsData.filter((r) => normalizePaymentStatus(r.payment_status) === 'pending_review').length;
+        const verifiedCount =
+          data.stats?.verifiedCount ??
+          registrationsData.filter((r) => normalizePaymentStatus(r.payment_status) === 'verified').length;
+        const unpaidCount =
+          data.stats?.unpaidCount ??
+          registrationsData.filter((r) => normalizePaymentStatus(r.payment_status) === 'unpaid').length;
+
+        if (data.activeEvent && eventTitleEl && eventMetaEl) {
+          eventTitleEl.textContent = data.activeEvent.title ?? 'LEVENSMARK EXPERIENCE 2026';
+          eventMetaEl.textContent = `${data.activeEvent.event_date ?? ''} · ${data.activeEvent.location ?? ''} · ${totalRegs} reservas`;
+        }
+
+        if (statTotalAttendees) statTotalAttendees.textContent = String(totalAttendees);
+        if (statTotalRegSub) {
+          statTotalRegSub.textContent = `${totalRegs} ${totalRegs === 1 ? 'reserva' : 'reservas'} · ${recentRegs} últimos 7 días`;
+        }
+        if (statVerifiedCop) statVerifiedCop.textContent = formatCop(computedVerifiedCop);
+        if (statEstimatedSub) {
+          statEstimatedSub.textContent = `Estimado total: ${formatCop(totalEstimatedCop)}`;
+        }
+        if (statPendingReview) {
+          statPendingReview.textContent = String(pendingCount);
+          statPendingReview.classList.toggle('text-[#CBB68B]', pendingCount > 0);
+          statPendingReview.classList.toggle('text-[#F5F7FA]', pendingCount === 0);
+        }
+        if (statPendingBadge) {
+          statPendingBadge.classList.toggle('hidden', pendingCount === 0);
+        }
+        if (kpiPendingCard) {
+          kpiPendingCard.classList.toggle('border-[#B09563]/38', pendingCount > 0);
+          kpiPendingCard.classList.toggle('border-[#B4C2D9]/12', pendingCount === 0);
+        }
+        if (statPaymentSummary) {
+          statPaymentSummary.textContent = `Verificados: ${verifiedCount} · Sin soporte: ${unpaidCount}`;
+        }
+        if (tabPendingPill) {
+          tabPendingPill.textContent = String(pendingCount);
+          tabPendingPill.classList.toggle('hidden', pendingCount === 0);
+        }
+        if (statTotalSub) statTotalSub.textContent = String(totalSubs);
 
         renderTables();
         showDashboardView();
@@ -531,7 +1636,7 @@ import logoImg from '../assets/images/logo-levensmark.png';
           } | null;
 
           if (status?.authenticated) {
-            await loadDashboardData();
+            await Promise.all([loadDashboardData(), loadPaymentSettings()]);
           } else {
             showLoginView();
             if (status && !status.configured && loginError) {
@@ -570,7 +1675,7 @@ import logoImg from '../assets/images/logo-levensmark.png';
           }
 
           loginInput.value = '';
-          await loadDashboardData();
+          await Promise.all([loadDashboardData(), loadPaymentSettings()]);
         } finally {
           loginSubmit.disabled = false;
           loginSubmit.textContent = originalText;
@@ -581,61 +1686,229 @@ import logoImg from '../assets/images/logo-levensmark.png';
         await fetch('/api/admin/logout', { method: 'POST' });
         registrationsData = [];
         subscribersData = [];
+        setStatus('');
+        setPaySaveStatus('');
         showLoginView();
       });
 
       refreshBtn?.addEventListener('click', () => {
-        loadDashboardData();
+        void Promise.all([loadDashboardData(), loadPaymentSettings()]);
       });
 
       searchInput?.addEventListener('input', () => {
         renderTables();
       });
 
+      kpiPendingCard?.addEventListener('click', () => {
+        setActiveTab('registrations');
+        setPaymentFilter(activePaymentFilter === 'pending_review' ? 'all' : 'pending_review');
+      });
+
       tabBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
-          const tab = btn.dataset.adminTab === 'subscribers' ? 'subscribers' : 'registrations';
-          activeTab = tab;
-
-          tabBtns.forEach((item) => {
-            const isCurrent = item === btn;
-            item.classList.toggle('bg-[#F5F7FA]', isCurrent);
-            item.classList.toggle('text-[#020712]', isCurrent);
-            item.classList.toggle('font-bold', isCurrent);
-            item.classList.toggle('bg-[#0C1A35]', !isCurrent);
-            item.classList.toggle('text-[#B4C2D9]', !isCurrent);
-            item.classList.toggle('font-semibold', !isCurrent);
-          });
-
-          panelReg?.classList.toggle('hidden', tab !== 'registrations');
-          panelSub?.classList.toggle('hidden', tab !== 'subscribers');
+          const raw = btn.dataset.adminTab;
+          const tab: AdminTab =
+            raw === 'subscribers' ? 'subscribers' : raw === 'payments' ? 'payments' : 'registrations';
+          setActiveTab(tab);
         });
       });
 
-      // Delegación para eliminar fila (sin dialogos nativos bloqueantes, confirmación inline de dos clics)
-      document.addEventListener('click', async (e) => {
-        const target = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-delete-id]');
-        if (!target) return;
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const raw = btn.dataset.paymentFilter;
+          const filter: PaymentFilter =
+            raw === 'pending_review' || raw === 'verified' || raw === 'unpaid' || raw === 'rejected'
+              ? raw
+              : 'all';
+          setPaymentFilter(filter);
+        });
+      });
 
-        if (target.dataset.armed !== 'true') {
-          target.dataset.armed = 'true';
-          target.textContent = '¿Confirmar?';
-          target.classList.add('border-rose-400', 'text-rose-300');
+      // Eventos del modal visor de comprobantes
+      receiptModalClose?.addEventListener('click', closeReceiptModal);
+
+      receiptModal?.addEventListener('click', (e) => {
+        if (e.target === receiptModal) closeReceiptModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && receiptModal && !receiptModal.classList.contains('hidden')) {
+          closeReceiptModal();
+        }
+      });
+
+      receiptModalApprove?.addEventListener('click', async () => {
+        if (currentReceiptRegId === null || !receiptModalApprove) return;
+        const reg = registrationsData.find((r) => r.id === currentReceiptRegId);
+        receiptModalApprove.disabled = true;
+        await updatePaymentStatus(currentReceiptRegId, 'verified', reg?.full_name);
+      });
+
+      receiptModalReject?.addEventListener('click', async () => {
+        if (currentReceiptRegId === null || !receiptModalReject) return;
+        const reg = registrationsData.find((r) => r.id === currentReceiptRegId);
+        receiptModalReject.disabled = true;
+        await updatePaymentStatus(currentReceiptRegId, 'rejected', reg?.full_name);
+      });
+
+      // Eventos de configuración de Pagos y QR
+      payRequireProof?.addEventListener('change', syncRequireProofUi);
+      payNequiEnabled?.addEventListener('change', syncMethodToggleLabels);
+      payDaviplataEnabled?.addEventListener('change', syncMethodToggleLabels);
+      payInstructions?.addEventListener('input', syncInstructionsCount);
+
+      payNequiQrInput?.addEventListener('change', async () => {
+        const file = payNequiQrInput.files?.[0];
+        if (!file) return;
+        setPaySaveStatus('Optimizando imagen QR de Nequi...', 'neutral');
+        try {
+          const dataUrl = await compressQrImage(file);
+          renderQrPreview('nequi', dataUrl);
+          setPaySaveStatus('QR de Nequi listo. Pulsa «Guardar configuración de pagos» para publicarlo.', 'neutral');
+        } catch (err) {
+          setPaySaveStatus(err instanceof Error ? err.message : 'No se pudo procesar el QR de Nequi.', 'error');
+        } finally {
+          payNequiQrInput.value = '';
+        }
+      });
+
+      payNequiQrRemove?.addEventListener('click', () => {
+        renderQrPreview('nequi', null);
+        setPaySaveStatus('QR de Nequi removido. Guarda los cambios para aplicar.', 'neutral');
+      });
+
+      payDaviplataQrInput?.addEventListener('change', async () => {
+        const file = payDaviplataQrInput.files?.[0];
+        if (!file) return;
+        setPaySaveStatus('Optimizando imagen QR de DaviPlata...', 'neutral');
+        try {
+          const dataUrl = await compressQrImage(file);
+          renderQrPreview('daviplata', dataUrl);
+          setPaySaveStatus('QR de DaviPlata listo. Pulsa «Guardar configuración de pagos» para publicarlo.', 'neutral');
+        } catch (err) {
+          setPaySaveStatus(err instanceof Error ? err.message : 'No se pudo procesar el QR de DaviPlata.', 'error');
+        } finally {
+          payDaviplataQrInput.value = '';
+        }
+      });
+
+      payDaviplataQrRemove?.addEventListener('click', () => {
+        renderQrPreview('daviplata', null);
+        setPaySaveStatus('QR de DaviPlata removido. Guarda los cambios para aplicar.', 'neutral');
+      });
+
+      paymentsForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!paySaveBtn) return;
+
+        const labelSpan = paySaveBtn.querySelector('span');
+        const originalLabel = labelSpan?.textContent ?? 'Guardar configuración de pagos';
+        paySaveBtn.disabled = true;
+        if (labelSpan) labelSpan.textContent = 'Guardando...';
+        setPaySaveStatus('', 'neutral');
+
+        const body: PaymentConfig = {
+          requirePaymentProof: payRequireProof?.checked ?? true,
+          nequiEnabled: payNequiEnabled?.checked ?? true,
+          nequiNumber: (payNequiNumber?.value ?? '').trim(),
+          nequiHolder: (payNequiHolder?.value ?? '').trim() || 'Levensmark',
+          nequiQrData: nequiQrDataState,
+          daviplataEnabled: payDaviplataEnabled?.checked ?? true,
+          daviplataNumber: (payDaviplataNumber?.value ?? '').trim(),
+          daviplataHolder: (payDaviplataHolder?.value ?? '').trim() || 'Levensmark',
+          daviplataQrData: daviplataQrDataState,
+          instructions: (payInstructions?.value ?? '').trim(),
+        };
+
+        try {
+          const res = await fetch('/api/admin/payment-settings', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+
+          if (res.status === 401) {
+            showLoginView();
+            return;
+          }
+
+          const payload = (await res.json().catch(() => null)) as {
+            ok?: boolean;
+            config?: PaymentConfig;
+            message?: string;
+          } | null;
+
+          if (!res.ok || !payload?.ok) {
+            setPaySaveStatus(payload?.message ?? 'No fue posible guardar la configuración de pagos.', 'error');
+            return;
+          }
+
+          if (payload.config) {
+            applyPaymentConfigToUi(payload.config);
+          }
+          setPaySaveStatus('Configuración guardada — ya está activa en el formulario público.', 'success');
+        } catch {
+          setPaySaveStatus('Error de conexión al guardar la configuración.', 'error');
+        } finally {
+          paySaveBtn.disabled = false;
+          if (labelSpan) labelSpan.textContent = originalLabel;
+        }
+      });
+
+      // Delegación de acciones de tabla: ver soporte, aprobar/rechazar pago, eliminar registro
+      document.addEventListener('click', async (e) => {
+        const el = e.target as HTMLElement | null;
+
+        const viewBtn = el?.closest<HTMLButtonElement>('[data-view-receipt]');
+        if (viewBtn) {
+          const id = Number.parseInt(viewBtn.dataset.viewReceipt ?? '', 10);
+          if (Number.isInteger(id)) openReceiptModal(id);
+          return;
+        }
+
+        const payBtn = el?.closest<HTMLButtonElement>('[data-payment-action]');
+        if (payBtn) {
+          const action = payBtn.dataset.paymentAction;
+          const id = Number.parseInt(payBtn.dataset.regId ?? '', 10);
+          const name = payBtn.dataset.regName ?? '';
+          if (
+            Number.isInteger(id) &&
+            (action === 'verified' || action === 'rejected' || action === 'pending_review' || action === 'unpaid')
+          ) {
+            payBtn.disabled = true;
+            const prevTxt = payBtn.textContent ?? '';
+            payBtn.textContent = '...';
+            const ok = await updatePaymentStatus(id, action, name);
+            if (!ok) {
+              payBtn.disabled = false;
+              payBtn.textContent = prevTxt;
+            }
+          }
+          return;
+        }
+
+        const deleteBtn = el?.closest<HTMLButtonElement>('[data-delete-id]');
+        if (!deleteBtn) return;
+
+        if (deleteBtn.dataset.armed !== 'true') {
+          deleteBtn.dataset.armed = 'true';
+          deleteBtn.textContent = '¿Confirmar?';
+          deleteBtn.classList.add('border-rose-400', 'text-rose-300');
           setTimeout(() => {
-            if (target.isConnected && target.dataset.armed === 'true') {
-              target.dataset.armed = 'false';
-              target.textContent = 'Eliminar';
-              target.classList.remove('border-rose-400', 'text-rose-300');
+            if (deleteBtn.isConnected && deleteBtn.dataset.armed === 'true') {
+              deleteBtn.dataset.armed = 'false';
+              deleteBtn.textContent = 'Eliminar';
+              deleteBtn.classList.remove('border-rose-400', 'text-rose-300');
             }
           }, 8000);
           return;
         }
 
-        const type = target.dataset.deleteType ?? 'registration';
-        const id = target.dataset.deleteId ?? '';
-        const label = target.dataset.deleteLabel ?? '';
-        target.disabled = true;
-        target.textContent = 'Borrando...';
+        const type = deleteBtn.dataset.deleteType ?? 'registration';
+        const id = deleteBtn.dataset.deleteId ?? '';
+        const label = deleteBtn.dataset.deleteLabel ?? '';
+        deleteBtn.disabled = true;
+        deleteBtn.textContent = 'Borrando...';
 
         const res = await fetch(`/api/admin/registrations?type=${encodeURIComponent(type)}&id=${encodeURIComponent(id)}`, {
           method: 'DELETE',
@@ -643,11 +1916,11 @@ import logoImg from '../assets/images/logo-levensmark.png';
 
         if (res.ok) {
           setStatus(`Se eliminó el registro de ${label}.`);
-          await loadDashboardData();
+          await loadDashboardData(true);
         } else {
           setStatus('No fue posible eliminar el registro.');
-          target.disabled = false;
-          target.textContent = 'Eliminar';
+          deleteBtn.disabled = false;
+          deleteBtn.textContent = 'Eliminar';
         }
       });
 
@@ -656,21 +1929,46 @@ import logoImg from '../assets/images/logo-levensmark.png';
         const rows =
           activeTab === 'registrations'
             ? [
-                ['ID', 'Nombre', 'Correo', 'Teléfono', 'Ciudad', 'Edad', 'Adultos', 'Niños', 'Total Estimado COP', 'Origen', 'Interés', 'Fecha'],
-                ...registrationsData.map((r) => [
-                  r.id,
-                  r.full_name,
-                  r.email,
-                  r.phone,
-                  r.city,
-                  r.age,
-                  r.adults_count ?? 1,
-                  r.children_count ?? 0,
-                  r.estimated_total_cop ?? 70000,
-                  r.referral_source,
-                  r.interest ?? '',
-                  formatBogotaDate(r.created_at),
-                ]),
+                [
+                  'ID',
+                  'Nombre',
+                  'Correo',
+                  'Teléfono',
+                  'Ciudad',
+                  'Edad',
+                  'Adultos',
+                  'Niños',
+                  'Total Estimado COP',
+                  'Método de Pago',
+                  'Estado de Pago',
+                  'Referencia',
+                  'Tiene Soporte',
+                  'Origen',
+                  'Interés',
+                  'Fecha',
+                ],
+                ...registrationsData.map((r) => {
+                  const status = normalizePaymentStatus(r.payment_status);
+                  const hasReceipt = Number(r.has_receipt ?? 0) === 1 || Boolean(r.receipt_filename);
+                  return [
+                    r.id,
+                    r.full_name,
+                    r.email,
+                    r.phone,
+                    r.city,
+                    r.age,
+                    r.adults_count ?? 1,
+                    r.children_count ?? 0,
+                    r.estimated_total_cop ?? 70000,
+                    formatPaymentMethod(r.payment_method, true),
+                    getPaymentStatusMeta(status).label,
+                    r.payment_reference ?? '',
+                    hasReceipt ? 'Sí' : 'No',
+                    r.referral_source,
+                    r.interest ?? '',
+                    formatBogotaDate(r.created_at),
+                  ];
+                }),
               ]
             : [
                 ['ID', 'Correo', 'Origen', 'Fecha'],

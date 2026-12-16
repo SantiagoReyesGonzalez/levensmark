@@ -1,5 +1,19 @@
 ---
-import { Calendar, CheckCircle2, ExternalLink, MapPin, Minus, Plus, Ticket } from 'lucide-astro';
+import {
+  Calendar,
+  Check,
+  CheckCircle2,
+  Copy,
+  CreditCard,
+  ExternalLink,
+  FileText,
+  MapPin,
+  Minus,
+  Plus,
+  Ticket,
+  Trash2,
+  Upload,
+} from 'lucide-astro';
 import { UPCOMING_EVENT } from '../data/event';
 
 interface Props {
@@ -10,7 +24,7 @@ interface Props {
 
 const {
   title = 'Reserva tu lugar',
-  subtitle = 'Selecciona tus entradas y completa los datos del titular. Recibirás los detalles de acceso y pago.',
+  subtitle = 'Selecciona tus entradas, completa tus datos y adjunta el soporte de transferencia para confirmar tu cupo.',
   inModal = false,
 } = Astro.props;
 ---
@@ -26,11 +40,11 @@ const {
     <div class="lm-success-badge mx-auto flex h-16 w-16 items-center justify-center rounded-full">
       <CheckCircle2 class="h-9 w-9" aria-hidden="true" />
     </div>
-    <h3 class="mt-5 text-2xl font-bold text-ink sm:text-3xl">
+    <h3 id="event-success-title" class="mt-5 text-2xl font-bold text-ink sm:text-3xl">
       ¡Tu lugar quedó reservado!
     </h3>
     <p id="event-success-subtitle" class="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-ink-soft">
-      Guardamos tu reserva correctamente. Nuestro equipo te contactará por WhatsApp y correo con los pasos siguientes.
+      Recibimos tu inscripción y tu soporte de pago. Nuestro equipo lo verificará muy pronto.
     </p>
 
     <div
@@ -46,6 +60,7 @@ const {
         <span>{UPCOMING_EVENT.locationFull}</span>
       </p>
       <p id="event-success-tickets" class="pt-1 font-semibold text-ink"></p>
+      <p id="event-success-payment" class="text-ink-soft hidden"></p>
     </div>
 
     <div class="mt-7 flex flex-wrap justify-center gap-3">
@@ -213,6 +228,7 @@ const {
       </div>
     </div>
 
+    <!-- Datos personales -->
     <div class:list={['grid grid-cols-1 sm:grid-cols-2', inModal ? 'gap-4' : 'gap-5']}>
       <div class="sm:col-span-2">
         <label for="nombre" class="block text-xs font-semibold tracking-wider text-ink-soft uppercase">
@@ -334,6 +350,257 @@ const {
       <p data-error-for="interes" class="lm-field-error mt-1 hidden text-xs"></p>
     </div>
 
+    <!-- Bloque elegante: Pago y soporte de inscripción -->
+    <div
+      id="payment-block"
+      class:list={[
+        'space-y-4 rounded-2xl border border-line p-4 sm:p-5',
+        inModal ? 'bg-surface' : 'bg-canvas/80',
+      ]}
+    >
+      <!-- Cabecera + badge dinámico + valor exacto sincronizado -->
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-3.5">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <CreditCard class="h-4 w-4 text-ink-muted" aria-hidden="true" />
+            <span class="text-xs font-bold tracking-wider text-ink uppercase">
+              Pago por transferencia
+            </span>
+            <span
+              id="payment-proof-badge"
+              class="rounded-full border border-line-gold bg-elevated/80 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-ink uppercase"
+            >
+              Soporte obligatorio
+            </span>
+          </div>
+          <p id="payment-instructions" class="text-xs leading-relaxed text-ink-soft">
+            Realiza la transferencia por el valor exacto de tus entradas y adjunta la captura o comprobante para confirmar tu cupo.
+          </p>
+        </div>
+
+        <div class="shrink-0 rounded-xl border border-line bg-elevated/70 px-3.5 py-2 text-right">
+          <span class="block text-[10px] font-semibold tracking-wider text-ink-muted uppercase">
+            Valor exacto
+          </span>
+          <span id="payment-transfer-amount" class="text-sm font-bold tabular-nums text-ink sm:text-base">
+            $70.000 COP
+          </span>
+        </div>
+      </div>
+
+      <!-- Selector de método de pago -->
+      <div>
+        <div
+          id="payment-method-tabs"
+          role="group"
+          aria-label="Selecciona el medio de pago"
+          class="flex flex-wrap gap-2"
+        >
+          <button
+            type="button"
+            data-payment-method="nequi"
+            aria-pressed="true"
+            class="lm-method-pill rounded-full border border-line-strong px-4 py-2 text-xs font-semibold transition-all cursor-pointer"
+          >
+            Nequi
+          </button>
+          <button
+            type="button"
+            data-payment-method="daviplata"
+            aria-pressed="false"
+            class="lm-method-pill rounded-full border border-line-strong px-4 py-2 text-xs font-semibold transition-all cursor-pointer"
+          >
+            DaviPlata
+          </button>
+          <button
+            type="button"
+            data-payment-method="pendiente"
+            aria-pressed="false"
+            class="lm-method-pill hidden rounded-full border border-line px-4 py-2 text-xs font-semibold transition-all cursor-pointer"
+          >
+            Pagaré después
+          </button>
+        </div>
+        <p data-error-for="metodoPago" class="lm-field-error mt-1.5 hidden text-xs"></p>
+      </div>
+
+      <!-- Panel de datos del método seleccionado (QR + número + titular) -->
+      <div
+        id="payment-method-details"
+        class:list={[
+          'rounded-xl border border-line p-4',
+          inModal ? 'bg-canvas/85' : 'bg-surface',
+        ]}
+      >
+        <div id="payment-method-populated" class="hidden flex-col items-center gap-4 sm:flex-row sm:items-center">
+          <div
+            id="payment-qr-wrapper"
+            class="hidden shrink-0 rounded-xl border border-[#050E20]/10 bg-white p-2.5 shadow-sm"
+          >
+            <img
+              id="payment-qr-img"
+              src=""
+              alt="Código QR para transferencia"
+              class="h-40 w-40 object-contain"
+              loading="lazy"
+            />
+          </div>
+
+          <div class="min-w-0 flex-1 space-y-2 text-center sm:text-left">
+            <p
+              id="payment-method-label"
+              class="text-[11px] font-semibold tracking-[0.16em] text-ink-muted uppercase"
+            >
+              Transferencia Nequi
+            </p>
+
+            <div id="payment-number-row" class="hidden flex-wrap items-center justify-center gap-2.5 sm:justify-start">
+              <span
+                id="payment-account-number"
+                class="text-lg font-bold tracking-wide tabular-nums text-ink sm:text-xl"
+              ></span>
+              <button
+                id="payment-copy-number"
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-elevated px-3 py-1.5 text-[11px] font-semibold text-ink transition-colors hover:border-line-gold cursor-pointer"
+              >
+                <Copy data-copy-icon class="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+                <Check data-copied-icon class="hidden h-3.5 w-3.5" aria-hidden="true" />
+                <span data-copy-label>Copiar</span>
+              </button>
+            </div>
+
+            <p class="text-xs text-ink-soft">
+              Titular: <span id="payment-holder-name" class="font-semibold text-ink">Levensmark</span>
+            </p>
+          </div>
+        </div>
+
+        <p
+          id="payment-empty-notice"
+          class="text-xs leading-relaxed text-ink-soft"
+        >
+          Los datos de transferencia se están actualizando. Consulta por WhatsApp o intenta en unos minutos.
+        </p>
+      </div>
+
+      <!-- Zona de carga del comprobante + referencia opcional -->
+      <div id="payment-proof-section" class="space-y-3.5">
+        <div>
+          <label
+            for="comprobante-input"
+            class="block text-xs font-semibold tracking-wider text-ink-soft uppercase"
+          >
+            Adjunta la captura o PDF del comprobante
+            <span id="payment-proof-required-mark" class="text-ink-muted"> *</span>
+            <span id="payment-proof-optional-mark" class="hidden font-normal normal-case text-ink-muted"> (opcional)</span>
+          </label>
+
+          <input
+            id="comprobante-input"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,application/pdf"
+            class="sr-only"
+          />
+
+          <!-- Dropzone estado inicial -->
+          <div
+            id="receipt-dropzone"
+            role="button"
+            tabindex="0"
+            aria-label="Seleccionar o arrastrar comprobante de pago"
+            class="mt-2 rounded-2xl border border-dashed border-line-strong bg-elevated/45 p-4 text-center transition-colors hover:border-gold/60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
+          >
+            <div id="receipt-idle" class="space-y-1.5 py-1">
+              <Upload class="mx-auto h-5 w-5 text-ink-muted" aria-hidden="true" />
+              <p class="text-xs font-semibold text-ink">
+                Haz clic para adjuntar o arrastra tu comprobante aquí
+              </p>
+              <p class="text-[11px] text-ink-muted">
+                JPG, PNG, WebP (compresión automática) o PDF hasta 1.2 MB
+              </p>
+            </div>
+
+            <div id="receipt-processing" class="hidden py-2">
+              <p class="text-xs font-semibold text-ink-soft">Optimizando comprobante...</p>
+            </div>
+          </div>
+
+          <!-- Vista previa inmediata al adjuntar -->
+          <div
+            id="receipt-preview"
+            class:list={[
+              'mt-2 hidden items-center justify-between gap-3 rounded-2xl border border-line-gold p-3',
+              inModal ? 'bg-canvas/85' : 'bg-surface',
+            ]}
+          >
+            <div class="flex min-w-0 items-center gap-3">
+              <img
+                id="receipt-preview-img"
+                src=""
+                alt="Vista previa del soporte de pago"
+                class="hidden h-14 w-14 shrink-0 rounded-xl border border-line object-cover"
+              />
+              <div
+                id="receipt-preview-pdf"
+                class="hidden h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-line bg-elevated text-ink-soft"
+              >
+                <FileText class="h-6 w-6" aria-hidden="true" />
+              </div>
+
+              <div class="min-w-0">
+                <p id="receipt-preview-name" class="truncate text-xs font-semibold text-ink"></p>
+                <p id="receipt-preview-meta" class="mt-0.5 text-[11px] text-ink-muted"></p>
+              </div>
+            </div>
+
+            <div class="flex shrink-0 items-center gap-2">
+              <button
+                id="receipt-change-btn"
+                type="button"
+                class="rounded-full border border-line-strong bg-elevated px-3 py-1.5 text-[11px] font-semibold text-ink transition-colors hover:border-line-gold cursor-pointer"
+              >
+                Cambiar
+              </button>
+              <button
+                id="receipt-remove-btn"
+                type="button"
+                aria-label="Quitar comprobante adjunto"
+                class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line-strong bg-elevated text-ink-soft transition-colors hover:border-rose-400/50 hover:text-ink cursor-pointer"
+              >
+                <Trash2 class="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <p data-error-for="comprobante" class="lm-field-error mt-1.5 hidden text-xs"></p>
+        </div>
+
+        <div>
+          <label for="referenciaPago" class="block text-xs font-semibold tracking-wider text-ink-soft uppercase">
+            Referencia o últimos 4 dígitos <span class="font-normal normal-case text-ink-muted">(opcional)</span>
+          </label>
+          <input
+            id="referenciaPago"
+            name="referenciaPago"
+            type="text"
+            maxlength="80"
+            placeholder="Ej: M123456 o últimos 4 dígitos"
+            class="mt-2 w-full rounded-xl border border-line-strong bg-elevated px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-gold/65 focus:outline-none"
+          />
+          <p data-error-for="referenciaPago" class="lm-field-error mt-1 hidden text-xs"></p>
+        </div>
+      </div>
+
+      <p
+        id="payment-later-notice"
+        class="hidden rounded-xl border border-line bg-elevated/50 px-3.5 py-2.5 text-xs leading-relaxed text-ink-soft"
+      >
+        Tu cupo quedará pre-registrado. Nuestro equipo te compartirá los datos de transferencia para completar el pago antes del evento.
+      </p>
+    </div>
+
+    <!-- Política de privacidad -->
     <div>
       <label
         class:list={[
@@ -369,7 +636,7 @@ const {
       type="submit"
       class="lm-submit-cta lm-btn-sweep w-full rounded-full px-6 py-4 text-sm font-bold tracking-wide transition-all disabled:opacity-60 cursor-pointer"
     >
-      Confirmar mi reserva
+      Enviar inscripción y soporte
     </button>
   </form>
 </div>
@@ -385,6 +652,33 @@ const {
     background-color: #050e20;
     color: #f5f7fa;
     --lm-btn-hover-bg: #0f2347;
+  }
+
+  .lm-method-pill {
+    background-color: transparent;
+    color: var(--lm-ink-secondary);
+  }
+
+  .lm-method-pill:hover {
+    color: var(--lm-ink-primary);
+    border-color: var(--lm-border-gold);
+  }
+
+  .lm-method-pill[aria-pressed='true'] {
+    background-color: #f5f7fa;
+    color: #020712;
+    border-color: #f5f7fa;
+  }
+
+  :global(html[data-theme='daylight']) .lm-method-pill[aria-pressed='true'] {
+    background-color: #050e20;
+    color: #f5f7fa;
+    border-color: #050e20;
+  }
+
+  .lm-dropzone-drag {
+    border-color: var(--lm-gold);
+    background-color: var(--lm-bg-elevated);
   }
 
   .lm-form-select option {
@@ -426,11 +720,60 @@ const {
 <script>
   const ADULT_PRICE = 70000;
   const CHILD_PRICE = 50000;
+  const MAX_DECODED_BYTES = 1_200_000;
+  const MAX_IMAGE_WIDTH = 1400;
+  const MAX_IMAGE_HEIGHT = 2200;
+
+  interface PaymentConfig {
+    requirePaymentProof: boolean;
+    nequiEnabled: boolean;
+    nequiNumber: string;
+    nequiHolder: string;
+    nequiQrData: string | null;
+    daviplataEnabled: boolean;
+    daviplataNumber: string;
+    daviplataHolder: string;
+    daviplataQrData: string | null;
+    instructions: string;
+  }
+
+  type PaymentMethod = 'nequi' | 'daviplata' | 'pendiente';
+  type ReceiptMimeType = 'image/jpeg' | 'image/png' | 'image/webp' | 'application/pdf';
+
+  interface ReceiptPayload {
+    filename: string;
+    mimeType: ReceiptMimeType;
+    dataBase64: string;
+    sizeBytes: number;
+    previewDataUrl: string | null;
+  }
+
+  const DEFAULT_PAYMENT_CONFIG: PaymentConfig = {
+    requirePaymentProof: true,
+    nequiEnabled: true,
+    nequiNumber: '',
+    nequiHolder: 'Levensmark',
+    nequiQrData: null,
+    daviplataEnabled: true,
+    daviplataNumber: '',
+    daviplataHolder: 'Levensmark',
+    daviplataQrData: null,
+    instructions:
+      'Realiza la transferencia por el valor exacto de tus entradas y adjunta la captura o comprobante para confirmar tu cupo.',
+  };
+
+  let paymentConfig: PaymentConfig = { ...DEFAULT_PAYMENT_CONFIG };
+  let selectedMethod: PaymentMethod = 'nequi';
+  let receiptPayload: ReceiptPayload | null = null;
+  let isProcessingReceipt = false;
+  let copyTimer: number | null = null;
 
   const form = document.getElementById('event-registration-form') as HTMLFormElement | null;
   const successBox = document.getElementById('event-success');
+  const successTitle = document.getElementById('event-success-title');
   const successSubtitle = document.getElementById('event-success-subtitle');
   const successTicketsEl = document.getElementById('event-success-tickets');
+  const successPaymentEl = document.getElementById('event-success-payment');
   const anotherBtn = document.getElementById('event-register-another');
   const errorBanner = document.getElementById('event-error-banner');
   const submitBtn = document.getElementById('event-submit-btn') as HTMLButtonElement | null;
@@ -443,15 +786,74 @@ const {
   const breakdownEl = document.getElementById('ticket-breakdown');
   const totalCopEl = document.getElementById('ticket-total-cop');
 
+  // Payment UI elements
+  const paymentProofBadge = document.getElementById('payment-proof-badge');
+  const paymentInstructionsEl = document.getElementById('payment-instructions');
+  const paymentTransferAmountEl = document.getElementById('payment-transfer-amount');
+  const methodButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-payment-method]'),
+  );
+  const paymentDetailsBox = document.getElementById('payment-method-details');
+  const paymentPopulatedBox = document.getElementById('payment-method-populated');
+  const paymentEmptyNotice = document.getElementById('payment-empty-notice');
+  const paymentQrWrapper = document.getElementById('payment-qr-wrapper');
+  const paymentQrImg = document.getElementById('payment-qr-img') as HTMLImageElement | null;
+  const paymentMethodLabel = document.getElementById('payment-method-label');
+  const paymentNumberRow = document.getElementById('payment-number-row');
+  const paymentAccountNumberEl = document.getElementById('payment-account-number');
+  const paymentCopyBtn = document.getElementById('payment-copy-number') as HTMLButtonElement | null;
+  const paymentHolderNameEl = document.getElementById('payment-holder-name');
+
+  const paymentProofSection = document.getElementById('payment-proof-section');
+  const paymentProofReqMark = document.getElementById('payment-proof-required-mark');
+  const paymentProofOptMark = document.getElementById('payment-proof-optional-mark');
+  const paymentLaterNotice = document.getElementById('payment-later-notice');
+
+  const receiptInput = document.getElementById('comprobante-input') as HTMLInputElement | null;
+  const receiptDropzone = document.getElementById('receipt-dropzone');
+  const receiptIdle = document.getElementById('receipt-idle');
+  const receiptProcessing = document.getElementById('receipt-processing');
+  const receiptPreview = document.getElementById('receipt-preview');
+  const receiptPreviewImg = document.getElementById('receipt-preview-img') as HTMLImageElement | null;
+  const receiptPreviewPdf = document.getElementById('receipt-preview-pdf');
+  const receiptPreviewName = document.getElementById('receipt-preview-name');
+  const receiptPreviewMeta = document.getElementById('receipt-preview-meta');
+  const receiptChangeBtn = document.getElementById('receipt-change-btn');
+  const receiptRemoveBtn = document.getElementById('receipt-remove-btn');
+  const referenciaInput = document.getElementById('referenciaPago') as HTMLInputElement | null;
+
   const formatCop = (amount: number) =>
     `$${new Intl.NumberFormat('es-CO').format(amount)} COP`;
+
+  const formatBytes = (bytes: number) => {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  };
 
   const clampCount = (val: number, min: number, max: number) =>
     Math.min(max, Math.max(min, val));
 
+  const estimateBase64Bytes = (base64: string) => {
+    const padding = base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0;
+    return Math.floor((base64.length * 3) / 4) - padding;
+  };
+
   const highlightTicketCard = (target: 'adults' | 'children' | null) => {
     adultsCard?.classList.toggle('border-line-gold', target === 'adults');
     childrenCard?.classList.toggle('border-line-gold', target === 'children');
+  };
+
+  const getIdleSubmitLabel = () => {
+    if (paymentConfig.requirePaymentProof || receiptPayload !== null) {
+      return 'Enviar inscripción y soporte';
+    }
+    return 'Confirmar reserva';
+  };
+
+  const syncSubmitButtonLabel = () => {
+    if (!submitBtn || submitBtn.disabled) return;
+    submitBtn.textContent = getIdleSubmitLabel();
   };
 
   const syncTicketsUi = () => {
@@ -462,16 +864,477 @@ const {
     childrenInput.value = String(children);
 
     const total = adults * ADULT_PRICE + children * CHILD_PRICE;
+    const formattedTotal = formatCop(total);
+
     if (breakdownEl) {
       const aLabel = adults === 1 ? '1 adulto' : `${adults} adultos`;
       const cLabel = children === 1 ? '1 niño' : `${children} niños`;
       breakdownEl.textContent = `${aLabel} · ${cLabel}`;
     }
     if (totalCopEl) {
-      totalCopEl.textContent = formatCop(total);
+      totalCopEl.textContent = formattedTotal;
+    }
+    if (paymentTransferAmountEl) {
+      paymentTransferAmountEl.textContent = formattedTotal;
     }
   };
 
+  const resolveValidMethod = (): PaymentMethod => {
+    const allowed: PaymentMethod[] = [];
+    if (paymentConfig.nequiEnabled) allowed.push('nequi');
+    if (paymentConfig.daviplataEnabled) allowed.push('daviplata');
+    if (!paymentConfig.requirePaymentProof) allowed.push('pendiente');
+
+    if (allowed.includes(selectedMethod)) return selectedMethod;
+    if (allowed.length > 0) return allowed[0];
+    return 'nequi';
+  };
+
+  const renderPaymentUi = () => {
+    selectedMethod = resolveValidMethod();
+
+    if (paymentProofBadge) {
+      paymentProofBadge.textContent = paymentConfig.requirePaymentProof
+        ? 'Soporte obligatorio'
+        : 'Soporte opcional';
+      paymentProofBadge.classList.toggle('border-line-gold', paymentConfig.requirePaymentProof);
+      paymentProofBadge.classList.toggle('border-line', !paymentConfig.requirePaymentProof);
+      paymentProofBadge.classList.toggle('text-ink', paymentConfig.requirePaymentProof);
+      paymentProofBadge.classList.toggle('text-ink-soft', !paymentConfig.requirePaymentProof);
+    }
+
+    if (paymentInstructionsEl) {
+      paymentInstructionsEl.textContent =
+        paymentConfig.instructions || DEFAULT_PAYMENT_CONFIG.instructions;
+    }
+
+    paymentProofReqMark?.classList.toggle('hidden', !paymentConfig.requirePaymentProof);
+    paymentProofOptMark?.classList.toggle('hidden', paymentConfig.requirePaymentProof);
+
+    for (const btn of methodButtons) {
+      const method = btn.dataset.paymentMethod as PaymentMethod | undefined;
+      if (!method) continue;
+
+      let visible = false;
+      if (method === 'nequi') visible = paymentConfig.nequiEnabled;
+      else if (method === 'daviplata') visible = paymentConfig.daviplataEnabled;
+      else if (method === 'pendiente') visible = !paymentConfig.requirePaymentProof;
+
+      btn.classList.toggle('hidden', !visible);
+      btn.setAttribute('aria-pressed', String(method === selectedMethod));
+    }
+
+    const isPayLater = selectedMethod === 'pendiente';
+    paymentDetailsBox?.classList.toggle('hidden', isPayLater);
+    paymentProofSection?.classList.toggle('hidden', isPayLater);
+    paymentLaterNotice?.classList.toggle('hidden', !isPayLater);
+
+    if (!isPayLater) {
+      const isNequi = selectedMethod === 'nequi';
+      const accountNumber = (isNequi ? paymentConfig.nequiNumber : paymentConfig.daviplataNumber).trim();
+      const holderName =
+        (isNequi ? paymentConfig.nequiHolder : paymentConfig.daviplataHolder).trim() || 'Levensmark';
+      const qrData = isNequi ? paymentConfig.nequiQrData : paymentConfig.daviplataQrData;
+      const hasDetails = Boolean(accountNumber || qrData);
+
+      paymentPopulatedBox?.classList.toggle('hidden', !hasDetails);
+      paymentPopulatedBox?.classList.toggle('flex', hasDetails);
+      paymentEmptyNotice?.classList.toggle('hidden', hasDetails);
+
+      if (hasDetails) {
+        if (paymentMethodLabel) {
+          paymentMethodLabel.textContent = isNequi
+            ? 'Transferencia Nequi'
+            : 'Transferencia DaviPlata';
+        }
+
+        if (qrData && paymentQrImg && paymentQrWrapper) {
+          paymentQrImg.src = qrData;
+          paymentQrImg.alt = isNequi ? 'Código QR Nequi Levensmark' : 'Código QR DaviPlata Levensmark';
+          paymentQrWrapper.classList.remove('hidden');
+        } else {
+          paymentQrWrapper?.classList.add('hidden');
+        }
+
+        if (accountNumber && paymentAccountNumberEl && paymentNumberRow) {
+          paymentAccountNumberEl.textContent = accountNumber;
+          paymentNumberRow.classList.remove('hidden');
+          paymentNumberRow.classList.add('flex');
+        } else {
+          paymentNumberRow?.classList.add('hidden');
+          paymentNumberRow?.classList.remove('flex');
+        }
+
+        if (paymentHolderNameEl) {
+          paymentHolderNameEl.textContent = holderName;
+        }
+      }
+    }
+
+    syncSubmitButtonLabel();
+  };
+
+  const loadPaymentConfig = async () => {
+    try {
+      const res = await fetch('/api/payment-config', { cache: 'no-store' });
+      if (!res.ok) throw new Error('payment-config unavailable');
+      const data = (await res.json()) as { ok?: boolean; config?: Partial<PaymentConfig> };
+      if (data?.ok && data.config) {
+        paymentConfig = {
+          ...DEFAULT_PAYMENT_CONFIG,
+          ...data.config,
+          requirePaymentProof:
+            typeof data.config.requirePaymentProof === 'boolean'
+              ? data.config.requirePaymentProof
+              : DEFAULT_PAYMENT_CONFIG.requirePaymentProof,
+          nequiEnabled:
+            typeof data.config.nequiEnabled === 'boolean'
+              ? data.config.nequiEnabled
+              : DEFAULT_PAYMENT_CONFIG.nequiEnabled,
+          daviplataEnabled:
+            typeof data.config.daviplataEnabled === 'boolean'
+              ? data.config.daviplataEnabled
+              : DEFAULT_PAYMENT_CONFIG.daviplataEnabled,
+          nequiNumber: typeof data.config.nequiNumber === 'string' ? data.config.nequiNumber : '',
+          nequiHolder:
+            typeof data.config.nequiHolder === 'string' && data.config.nequiHolder.trim()
+              ? data.config.nequiHolder
+              : 'Levensmark',
+          nequiQrData:
+            typeof data.config.nequiQrData === 'string' && data.config.nequiQrData.startsWith('data:image/')
+              ? data.config.nequiQrData
+              : null,
+          daviplataNumber:
+            typeof data.config.daviplataNumber === 'string' ? data.config.daviplataNumber : '',
+          daviplataHolder:
+            typeof data.config.daviplataHolder === 'string' && data.config.daviplataHolder.trim()
+              ? data.config.daviplataHolder
+              : 'Levensmark',
+          daviplataQrData:
+            typeof data.config.daviplataQrData === 'string' &&
+            data.config.daviplataQrData.startsWith('data:image/')
+              ? data.config.daviplataQrData
+              : null,
+          instructions:
+            typeof data.config.instructions === 'string' && data.config.instructions.trim()
+              ? data.config.instructions
+              : DEFAULT_PAYMENT_CONFIG.instructions,
+        };
+      }
+    } catch {
+      paymentConfig = { ...DEFAULT_PAYMENT_CONFIG };
+    }
+    renderPaymentUi();
+  };
+
+  const clearFieldError = (field: string) => {
+    const el = document.querySelector<HTMLElement>(`[data-error-for="${field}"]`);
+    if (el) {
+      el.classList.add('hidden');
+      el.textContent = '';
+    }
+  };
+
+  const clearErrors = () => {
+    if (errorBanner) {
+      errorBanner.classList.add('hidden');
+      errorBanner.textContent = '';
+    }
+    document.querySelectorAll<HTMLElement>('[data-error-for]').forEach((el) => {
+      el.classList.add('hidden');
+      el.textContent = '';
+    });
+  };
+
+  const setFieldError = (field: string, msg: string) => {
+    const el = document.querySelector<HTMLElement>(`[data-error-for="${field}"]`);
+    if (el) {
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+  };
+
+  const showBannerError = (msg: string) => {
+    if (!errorBanner) return;
+    errorBanner.textContent = msg;
+    errorBanner.classList.remove('hidden');
+    errorBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  const clearReceiptState = () => {
+    receiptPayload = null;
+    isProcessingReceipt = false;
+    if (receiptInput) receiptInput.value = '';
+    receiptDropzone?.classList.remove('hidden');
+    receiptIdle?.classList.remove('hidden');
+    receiptProcessing?.classList.add('hidden');
+    receiptPreview?.classList.add('hidden');
+    receiptPreview?.classList.remove('flex');
+    if (receiptPreviewImg) {
+      receiptPreviewImg.src = '';
+      receiptPreviewImg.classList.add('hidden');
+    }
+    receiptPreviewPdf?.classList.add('hidden');
+    receiptPreviewPdf?.classList.remove('flex');
+    syncSubmitButtonLabel();
+  };
+
+  const renderReceiptPreview = (receipt: ReceiptPayload) => {
+    receiptDropzone?.classList.add('hidden');
+    receiptIdle?.classList.remove('hidden');
+    receiptProcessing?.classList.add('hidden');
+    receiptPreview?.classList.remove('hidden');
+    receiptPreview?.classList.add('flex');
+
+    if (receiptPreviewName) {
+      receiptPreviewName.textContent = receipt.filename;
+    }
+    if (receiptPreviewMeta) {
+      const typeLabel = receipt.mimeType === 'application/pdf' ? 'PDF' : 'Imagen optimizada';
+      receiptPreviewMeta.textContent = `${formatBytes(receipt.sizeBytes)} · ${typeLabel}`;
+    }
+
+    if (receipt.previewDataUrl && receiptPreviewImg) {
+      receiptPreviewImg.src = receipt.previewDataUrl;
+      receiptPreviewImg.classList.remove('hidden');
+      receiptPreviewPdf?.classList.add('hidden');
+      receiptPreviewPdf?.classList.remove('flex');
+    } else {
+      receiptPreviewImg?.classList.add('hidden');
+      receiptPreviewPdf?.classList.remove('hidden');
+      receiptPreviewPdf?.classList.add('flex');
+    }
+
+    syncSubmitButtonLabel();
+  };
+
+  const readFileAsDataUrl = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') resolve(reader.result);
+        else reject(new Error('No se pudo leer el archivo.'));
+      };
+      reader.onerror = () => reject(new Error('Error leyendo el archivo.'));
+      reader.readAsDataURL(file);
+    });
+
+  const loadImageFromDataUrl = (dataUrl: string): Promise<HTMLImageElement> =>
+    new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('No se pudo procesar la imagen seleccionada.'));
+      img.src = dataUrl;
+    });
+
+  const detectMimeType = (file: File): ReceiptMimeType | null => {
+    const raw = (file.type || '').toLowerCase();
+    if (
+      raw === 'image/jpeg' ||
+      raw === 'image/png' ||
+      raw === 'image/webp' ||
+      raw === 'application/pdf'
+    ) {
+      return raw;
+    }
+    const lowerName = file.name.toLowerCase();
+    if (lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg')) return 'image/jpeg';
+    if (lowerName.endsWith('.png')) return 'image/png';
+    if (lowerName.endsWith('.webp')) return 'image/webp';
+    if (lowerName.endsWith('.pdf')) return 'application/pdf';
+    return null;
+  };
+
+  const compressImageReceipt = async (file: File): Promise<ReceiptPayload> => {
+    const rawDataUrl = await readFileAsDataUrl(file);
+    const img = await loadImageFromDataUrl(rawDataUrl);
+
+    const scale = Math.min(1, MAX_IMAGE_WIDTH / img.naturalWidth, MAX_IMAGE_HEIGHT / img.naturalHeight);
+    const targetW = Math.max(1, Math.round(img.naturalWidth * scale));
+    const targetH = Math.max(1, Math.round(img.naturalHeight * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Tu navegador no permite optimizar esta imagen.');
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, targetW, targetH);
+    ctx.drawImage(img, 0, 0, targetW, targetH);
+
+    let compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+    let base64 = compressedDataUrl.replace(/^data:[^;]+;base64,/, '');
+    let sizeBytes = estimateBase64Bytes(base64);
+
+    if (sizeBytes > MAX_DECODED_BYTES) {
+      compressedDataUrl = canvas.toDataURL('image/jpeg', 0.66);
+      base64 = compressedDataUrl.replace(/^data:[^;]+;base64,/, '');
+      sizeBytes = estimateBase64Bytes(base64);
+    }
+
+    if (sizeBytes > MAX_DECODED_BYTES) {
+      throw new Error('La imagen sigue siendo muy pesada tras comprimir. Toma una captura más liviana.');
+    }
+
+    const baseName = file.name.replace(/\.[^.]+$/, '') || 'comprobante';
+    const cleanFilename = `${baseName.slice(0, 160)}.jpg`;
+
+    return {
+      filename: cleanFilename,
+      mimeType: 'image/jpeg',
+      dataBase64: base64,
+      sizeBytes,
+      previewDataUrl: compressedDataUrl,
+    };
+  };
+
+  const handleReceiptFile = async (file: File | null | undefined) => {
+    if (!file) return;
+    clearFieldError('comprobante');
+
+    const detectedMime = detectMimeType(file);
+    if (!detectedMime) {
+      setFieldError('comprobante', 'Formato no permitido. Usa JPG, PNG, WebP o PDF.');
+      if (receiptInput) receiptInput.value = '';
+      return;
+    }
+
+    isProcessingReceipt = true;
+    receiptDropzone?.classList.remove('hidden');
+    receiptIdle?.classList.add('hidden');
+    receiptProcessing?.classList.remove('hidden');
+    receiptPreview?.classList.add('hidden');
+    receiptPreview?.classList.remove('flex');
+
+    try {
+      let processed: ReceiptPayload;
+
+      if (detectedMime === 'application/pdf') {
+        if (file.size > MAX_DECODED_BYTES) {
+          throw new Error(
+            'El PDF supera el límite de 1.2 MB. Adjunta una captura de pantalla o un PDF más liviano.',
+          );
+        }
+        const dataUrl = await readFileAsDataUrl(file);
+        const base64 = dataUrl.replace(/^data:[^;]+;base64,/, '');
+        const sizeBytes = estimateBase64Bytes(base64);
+        if (sizeBytes > MAX_DECODED_BYTES) {
+          throw new Error('El PDF supera el límite de 1.2 MB.');
+        }
+        processed = {
+          filename: file.name.slice(0, 175) || 'comprobante.pdf',
+          mimeType: 'application/pdf',
+          dataBase64: base64,
+          sizeBytes,
+          previewDataUrl: null,
+        };
+      } else {
+        processed = await compressImageReceipt(file);
+      }
+
+      receiptPayload = processed;
+      renderReceiptPreview(processed);
+    } catch (err) {
+      clearReceiptState();
+      const message =
+        err instanceof Error ? err.message : 'No pudimos procesar el comprobante. Intenta de nuevo.';
+      setFieldError('comprobante', message);
+    } finally {
+      isProcessingReceipt = false;
+    }
+  };
+
+  // Event listeners: payment methods
+  for (const btn of methodButtons) {
+    btn.addEventListener('click', () => {
+      const method = btn.dataset.paymentMethod as PaymentMethod | undefined;
+      if (!method) return;
+      selectedMethod = method;
+      clearFieldError('metodoPago');
+      clearFieldError('comprobante');
+      renderPaymentUi();
+    });
+  }
+
+  // Event listener: copy account number
+  paymentCopyBtn?.addEventListener('click', async () => {
+    const num = paymentAccountNumberEl?.textContent?.trim();
+    if (!num) return;
+
+    const copyIcon = paymentCopyBtn.querySelector<HTMLElement>('[data-copy-icon]');
+    const copiedIcon = paymentCopyBtn.querySelector<HTMLElement>('[data-copied-icon]');
+    const copyLabel = paymentCopyBtn.querySelector<HTMLElement>('[data-copy-label]');
+
+    try {
+      await navigator.clipboard.writeText(num);
+    } catch {
+      const temp = document.createElement('textarea');
+      temp.value = num;
+      temp.setAttribute('readonly', '');
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+    }
+
+    copyIcon?.classList.add('hidden');
+    copiedIcon?.classList.remove('hidden');
+    if (copyLabel) copyLabel.textContent = 'Copiado ✓';
+
+    if (copyTimer) window.clearTimeout(copyTimer);
+    copyTimer = window.setTimeout(() => {
+      copyIcon?.classList.remove('hidden');
+      copiedIcon?.classList.add('hidden');
+      if (copyLabel) copyLabel.textContent = 'Copiar';
+    }, 2000);
+  });
+
+  // Event listeners: dropzone & file input
+  receiptDropzone?.addEventListener('click', () => {
+    if (!isProcessingReceipt) receiptInput?.click();
+  });
+
+  receiptDropzone?.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && !isProcessingReceipt) {
+      e.preventDefault();
+      receiptInput?.click();
+    }
+  });
+
+  receiptDropzone?.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    receiptDropzone.classList.add('lm-dropzone-drag');
+  });
+
+  receiptDropzone?.addEventListener('dragleave', () => {
+    receiptDropzone.classList.remove('lm-dropzone-drag');
+  });
+
+  receiptDropzone?.addEventListener('drop', (e) => {
+    e.preventDefault();
+    receiptDropzone.classList.remove('lm-dropzone-drag');
+    const file = e.dataTransfer?.files?.[0];
+    void handleReceiptFile(file);
+  });
+
+  receiptInput?.addEventListener('change', () => {
+    const file = receiptInput.files?.[0];
+    void handleReceiptFile(file);
+  });
+
+  receiptChangeBtn?.addEventListener('click', () => {
+    receiptInput?.click();
+  });
+
+  receiptRemoveBtn?.addEventListener('click', () => {
+    clearReceiptState();
+    clearFieldError('comprobante');
+  });
+
+  // Ticket steppers
   document.querySelectorAll<HTMLButtonElement>('[data-ticket-step]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const [kind, deltaRaw] = (btn.dataset.ticketStep ?? '').split(':');
@@ -496,6 +1359,10 @@ const {
       }
       syncTicketsUi();
     }
+  });
+
+  window.addEventListener('lm:registration-modal-opened', () => {
+    void loadPaymentConfig();
   });
 
   window.addEventListener('lm:prefill-ticket', (event) => {
@@ -531,48 +1398,36 @@ const {
     }
   });
 
-  const clearErrors = () => {
-    if (errorBanner) {
-      errorBanner.classList.add('hidden');
-      errorBanner.textContent = '';
-    }
-    document.querySelectorAll<HTMLElement>('[data-error-for]').forEach((el) => {
-      el.classList.add('hidden');
-      el.textContent = '';
-    });
-  };
-
-  const setFieldError = (field: string, msg: string) => {
-    const el = document.querySelector<HTMLElement>(`[data-error-for="${field}"]`);
-    if (el) {
-      el.textContent = msg;
-      el.classList.remove('hidden');
-    }
-  };
-
-  const showBannerError = (msg: string) => {
-    if (!errorBanner) return;
-    errorBanner.textContent = msg;
-    errorBanner.classList.remove('hidden');
-    errorBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  };
-
-  anotherBtn?.addEventListener('click', () => {
+  const resetFullForm = () => {
     form?.reset();
     if (adultsInput) adultsInput.value = '1';
     if (childrenInput) childrenInput.value = '0';
+    if (referenciaInput) referenciaInput.value = '';
+    clearReceiptState();
     highlightTicketCard(null);
     syncTicketsUi();
+    renderPaymentUi();
     clearErrors();
+  };
+
+  anotherBtn?.addEventListener('click', () => {
+    resetFullForm();
     successBox?.classList.add('hidden');
     form?.classList.remove('hidden');
   });
 
   syncTicketsUi();
+  renderPaymentUi();
+  void loadPaymentConfig();
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearErrors();
+
+    if (isProcessingReceipt) {
+      showBannerError('Espera un segundo mientras terminamos de procesar tu comprobante.');
+      return;
+    }
 
     const fd = new FormData(form);
     const nombre = String(fd.get('nombre') ?? '').trim();
@@ -584,6 +1439,8 @@ const {
     const ninos = clampCount(Number.parseInt(String(fd.get('ninos') ?? '0'), 10) || 0, 0, 20);
     const comoSeEntero = String(fd.get('comoSeEntero') ?? '');
     const interes = String(fd.get('interes') ?? '').trim();
+    const referenciaPago =
+      selectedMethod === 'pendiente' ? '' : String(fd.get('referenciaPago') ?? '').trim().slice(0, 80);
     const aceptaPolitica =
       (document.getElementById('aceptaPolitica') as HTMLInputElement | null)?.checked ?? false;
 
@@ -609,6 +1466,20 @@ const {
       setFieldError('edad', 'Ingresa una edad válida (14 a 120).');
       hasError = true;
     }
+
+    const effectiveReceipt = selectedMethod === 'pendiente' ? null : receiptPayload;
+
+    if (paymentConfig.requirePaymentProof) {
+      if (selectedMethod !== 'nequi' && selectedMethod !== 'daviplata') {
+        setFieldError('metodoPago', 'Selecciona el medio con el que realizaste el pago.');
+        hasError = true;
+      }
+      if (!effectiveReceipt) {
+        setFieldError('comprobante', 'Debes adjuntar el soporte de pago para completar tu inscripción.');
+        hasError = true;
+      }
+    }
+
     if (!aceptaPolitica) {
       setFieldError('aceptaPolitica', 'Debes aceptar la política de privacidad para continuar.');
       hasError = true;
@@ -620,9 +1491,13 @@ const {
     }
 
     if (!submitBtn) return;
-    const originalText = submitBtn.textContent ?? 'Confirmar mi reserva';
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Registrando...';
+    submitBtn.textContent = effectiveReceipt ? 'Enviando inscripción y soporte...' : 'Registrando...';
+
+    const metodoPagoToSend: PaymentMethod =
+      effectiveReceipt && (selectedMethod === 'nequi' || selectedMethod === 'daviplata')
+        ? selectedMethod
+        : 'pendiente';
 
     try {
       const response = await fetch('/api/register', {
@@ -640,6 +1515,15 @@ const {
           comoSeEntero,
           interes,
           aceptaPolitica,
+          metodoPago: metodoPagoToSend,
+          referenciaPago: effectiveReceipt ? referenciaPago : '',
+          comprobante: effectiveReceipt
+            ? {
+                filename: effectiveReceipt.filename,
+                mimeType: effectiveReceipt.mimeType,
+                dataBase64: effectiveReceipt.dataBase64,
+              }
+            : null,
           website: String(fd.get('website') ?? ''),
         }),
       });
@@ -651,6 +1535,8 @@ const {
         adultsCount?: number;
         childrenCount?: number;
         estimatedTotalCop?: number;
+        hasReceipt?: boolean;
+        paymentMethod?: string;
       } | null;
 
       if (!response.ok || !payload?.ok) {
@@ -666,23 +1552,46 @@ const {
       const finalAdults = payload.adultsCount ?? adultos;
       const finalChildren = payload.childrenCount ?? ninos;
       const finalTotal = payload.estimatedTotalCop ?? finalAdults * ADULT_PRICE + finalChildren * CHILD_PRICE;
+      const submittedWithReceipt = Boolean(payload.hasReceipt ?? effectiveReceipt);
+      const finalMethod = payload.paymentMethod ?? metodoPagoToSend;
 
+      resetFullForm();
       form.classList.add('hidden');
+
+      if (successTitle) {
+        successTitle.textContent = submittedWithReceipt
+          ? '¡Inscripción y soporte recibidos!'
+          : '¡Pre-inscripción recibida!';
+      }
       if (successSubtitle) {
-        successSubtitle.textContent = `Gracias, ${nombre}. Registramos tu reserva con ${correo} para LEVENSMARK EXPERIENCE 2026.`;
+        successSubtitle.textContent = submittedWithReceipt
+          ? `Gracias, ${nombre}. Recibimos tu inscripción y tu soporte de pago. Nuestro equipo lo verificará muy pronto y te confirmará por WhatsApp y correo.`
+          : `Gracias, ${nombre}. Recibimos tu pre-inscripción con ${correo}. Nuestro equipo te contactará por WhatsApp y correo con los pasos siguientes.`;
       }
       if (successTicketsEl) {
         const aLabel = finalAdults === 1 ? '1 adulto' : `${finalAdults} adultos`;
         const cLabel = finalChildren === 1 ? '1 niño' : `${finalChildren} niños`;
-        successTicketsEl.textContent = `Cupos: ${aLabel} · ${cLabel} — Total estimado: ${formatCop(finalTotal)}`;
+        successTicketsEl.textContent = `Cupos: ${aLabel} · ${cLabel} — Total: ${formatCop(finalTotal)}`;
       }
+      if (successPaymentEl) {
+        if (submittedWithReceipt) {
+          const methodLabel =
+            finalMethod === 'nequi' ? 'Nequi' : finalMethod === 'daviplata' ? 'DaviPlata' : 'Transferencia';
+          successPaymentEl.textContent = `Soporte recibido (${methodLabel}) · Estado: En verificación`;
+          successPaymentEl.classList.remove('hidden');
+        } else {
+          successPaymentEl.textContent = '';
+          successPaymentEl.classList.add('hidden');
+        }
+      }
+
       successBox?.classList.remove('hidden');
       successBox?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } catch {
       showBannerError('No fue posible conectar con el servidor. Inténtalo de nuevo.');
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = originalText;
+      syncSubmitButtonLabel();
     }
   });
 </script>

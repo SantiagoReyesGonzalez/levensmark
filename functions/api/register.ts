@@ -6,6 +6,19 @@ interface Env {
 
 const ADULT_PRICE_COP = 70000;
 const CHILD_PRICE_COP = 50000;
+const MAX_RECEIPT_BYTES = 1_250_000;
+const BASE64_REGEX = /^[A-Za-z0-9+/]+={0,2}$/;
+
+const ReceiptSchema = z.object({
+  filename: z.string().trim().min(1, 'El archivo debe tener nombre.').max(180),
+  mimeType: z.enum(['image/jpeg', 'image/png', 'image/webp', 'application/pdf'], {
+    error: 'Formato no permitido. Adjunta una imagen JPG, PNG, WebP o un PDF.',
+  }),
+  dataBase64: z
+    .string()
+    .min(20, 'El comprobante está vacío o incompleto.')
+    .max(1_750_000, 'El comprobante supera el tamaño máximo permitido (1.25 MB).'),
+});
 
 const RegistrationSchema = z.object({
   event_slug: z.string().trim().min(1).max(100).default('levensmark-experience-2026'),
@@ -50,6 +63,19 @@ const RegistrationSchema = z.object({
     .max(400, 'El mensaje no debe superar los 400 caracteres.')
     .optional()
     .default(''),
+  metodoPago: z
+    .enum(['nequi', 'daviplata', 'pendiente'], {
+      error: 'Selecciona el medio con el que realizaste el pago.',
+    })
+    .optional()
+    .default('pendiente'),
+  referenciaPago: z
+    .string()
+    .trim()
+    .max(80, 'La referencia de pago no debe superar los 80 caracteres.')
+    .optional()
+    .default(''),
+  comprobante: ReceiptSchema.nullable().optional(),
   aceptaPolitica: z.literal(true, {
     error: 'Debes aceptar la política de privacidad para continuar.',
   }),
@@ -63,6 +89,58 @@ const jsonHeaders = {
 
 function jsonResponse(body: Record<string, unknown>, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: jsonHeaders });
+}
+
+interface ValidatedReceipt {
+  filename: string;
+  mimeType: 'image/jpeg' | 'image/png' | 'image/webp' | 'application/pdf';
+  dataBase64: string;
+  sizeBytes: number;
+}
+
+function validateReceiptPayload(
+  receipt: z.infer<typeof ReceiptSchema>
+): { ok: true; value: ValidatedReceipt } | { ok: false; error: string } {
+  const stripped = receipt.dataBase64
+    .replace(/^data:[^;]+;base64,/i, '')
+    .replace(/\s+/g, '');
+
+  if (stripped.length < 20 || stripped.length % 4 !== 0 || !BASE64_REGEX.test(stripped)) {
+    return {
+      ok: false,
+      error: 'El archivo del comprobante no es válido. Intenta adjuntarlo nuevamente.',
+    };
+  }
+
+  const padding = stripped.endsWith('==') ? 2 : stripped.endsWith('=') ? 1 : 0;
+  const sizeBytes = Math.floor((stripped.length * 3) / 4) - padding;
+
+  if (sizeBytes < 16) {
+    return { ok: false, error: 'El archivo del comprobante está vacío o dañado.' };
+  }
+
+  if (sizeBytes > MAX_RECEIPT_BYTES) {
+    return {
+      ok: false,
+      error: 'El comprobante supera el tamaño máximo permitido (1.25 MB).',
+    };
+  }
+
+  const safeFilename =
+    receipt.filename
+      .replace(/[\r\n\t\0]/g, ' ')
+      .trim()
+      .slice(0, 180) || 'comprobante';
+
+  return {
+    ok: true,
+    value: {
+      filename: safeFilename,
+      mimeType: receipt.mimeType,
+      dataBase64: stripped,
+      sizeBytes,
+    },
+  };
 }
 
 export const onRequestPost: PagesFunction<Env> = async (context) => {
@@ -114,6 +192,59 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     const data = parsed.data;
     const db = context.env.DB;
 
+    // Read live payment requirement setting (defaults to required = true)
+    let requirePaymentProof = true;
+    try {
+      const settingsRow = await db
+        .prepare('SELECT require_payment_proof FROM payment_settings WHERE id = 1 LIMIT 1')
+        .first<{ require_payment_proof: number }>();
+      if (settingsRow && typeof settingsRow.require_payment_proof === 'number') {
+        requirePaymentProof = settingsRow.require_payment_proof === 1;
+      }
+    } catch {
+      requirePaymentProof = true;
+    }
+
+    const hasReceiptInput = Boolean(data.comprobante);
+    const businessErrors: Record<string, string> = {};
+
+    if (requirePaymentProof) {
+      if (!hasReceiptInput) {
+        businessErrors.comprobante =
+          'Debes adjuntar el soporte de pago para completar tu inscripción.';
+      }
+      if (data.metodoPago !== 'nequi' && data.metodoPago !== 'daviplata') {
+        businessErrors.metodoPago = 'Selecciona el medio con el que realizaste el pago.';
+      }
+    } else if (hasReceiptInput && data.metodoPago !== 'nequi' && data.metodoPago !== 'daviplata') {
+      businessErrors.metodoPago = 'Selecciona el medio con el que realizaste el pago.';
+    }
+
+    let validatedReceipt: ValidatedReceipt | null = null;
+    if (data.comprobante) {
+      const receiptCheck = validateReceiptPayload(data.comprobante);
+      if (!receiptCheck.ok) {
+        businessErrors.comprobante = receiptCheck.error;
+      } else {
+        validatedReceipt = receiptCheck.value;
+      }
+    }
+
+    if (Object.keys(businessErrors).length > 0) {
+      const firstMessage =
+        businessErrors.metodoPago ??
+        businessErrors.comprobante ??
+        'Revisa los datos de pago en el formulario.';
+      return jsonResponse(
+        {
+          ok: false,
+          message: firstMessage,
+          fieldErrors: businessErrors,
+        },
+        400
+      );
+    }
+
     const eventRow = await db
       .prepare('SELECT id, status FROM events WHERE slug = ? LIMIT 1')
       .bind(data.event_slug)
@@ -136,6 +267,10 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     const referral = data.comoSeEntero || 'no_especificado';
     const estimatedTotalCop = data.adultos * ADULT_PRICE_COP + data.ninos * CHILD_PRICE_COP;
 
+    const paymentMethod = validatedReceipt ? data.metodoPago : 'pendiente';
+    const paymentStatus = validatedReceipt ? 'pending_review' : 'unpaid';
+    const paymentReference = data.referenciaPago ? data.referenciaPago : null;
+
     try {
       const result = await db
         .prepare(
@@ -143,8 +278,10 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
             event_id, full_name, email, city, age, phone,
             adults_count, children_count, estimated_total_cop,
             referral_source, interest, knows_levensmark,
-            wants_book_preview, accepts_updates, accepts_image, accepts_privacy
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'no_especificado', 0, 1, 0, ?)`
+            wants_book_preview, accepts_updates, accepts_image, accepts_privacy,
+            payment_method, payment_status, payment_reference,
+            receipt_filename, receipt_mime, receipt_size
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'no_especificado', 0, 1, 0, ?, ?, ?, ?, ?, ?, ?)`
         )
         .bind(
           eventRow.id,
@@ -158,18 +295,60 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
           estimatedTotalCop,
           referral,
           data.interes,
-          data.aceptaPolitica ? 1 : 0
+          data.aceptaPolitica ? 1 : 0,
+          paymentMethod,
+          paymentStatus,
+          paymentReference,
+          validatedReceipt?.filename ?? null,
+          validatedReceipt?.mimeType ?? null,
+          validatedReceipt?.sizeBytes ?? null
         )
         .run();
+
+      const registrationId = result.meta?.last_row_id ?? null;
+
+      if (validatedReceipt) {
+        if (!registrationId) {
+          throw new Error('No se obtuvo el ID de inscripción para guardar el comprobante.');
+        }
+        try {
+          await db
+            .prepare(
+              `INSERT INTO payment_receipts (
+                registration_id, mime_type, filename, data_base64, size_bytes
+              ) VALUES (?, ?, ?, ?, ?)`
+            )
+            .bind(
+              registrationId,
+              validatedReceipt.mimeType,
+              validatedReceipt.filename,
+              validatedReceipt.dataBase64,
+              validatedReceipt.sizeBytes
+            )
+            .run();
+        } catch (receiptErr) {
+          try {
+            await db.prepare('DELETE FROM registrations WHERE id = ?').bind(registrationId).run();
+          } catch (rollbackErr) {
+            console.error('Error revirtiendo inscripción huérfana:', rollbackErr);
+          }
+          throw receiptErr;
+        }
+      }
 
       return jsonResponse(
         {
           ok: true,
-          message: '¡Tu lugar en LEVENSMARK EXPERIENCE 2026 quedó reservado!',
-          registrationId: result.meta?.last_row_id ?? null,
+          message: validatedReceipt
+            ? '¡Recibimos tu inscripción y tu soporte de pago! Nuestro equipo lo verificará muy pronto.'
+            : '¡Tu lugar en LEVENSMARK EXPERIENCE 2026 quedó reservado!',
+          registrationId,
           adultsCount: data.adultos,
           childrenCount: data.ninos,
           estimatedTotalCop,
+          paymentStatus,
+          paymentMethod,
+          hasReceipt: Boolean(validatedReceipt),
         },
         201
       );
