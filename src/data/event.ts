@@ -97,7 +97,7 @@ export const UPCOMING_EVENT: UpcomingEvent = {
   includedItems: [
     'Conferencia de crecimiento personal',
     'Actividades de integración',
-    'Refrigerios',
+    'Refrigerio',
     'Almuerzo',
     'Actividades de aventura en el parque',
     'Acompañamiento de instructor',
@@ -107,7 +107,7 @@ export const UPCOMING_EVENT: UpcomingEvent = {
   highlights: [
     'Conferencia principal: NO DEJES TU VIDA EN AUTOMÁTICO',
     'Actividades de aventura en el parque con instructor, equipos de seguridad y seguro',
-    'Refrigerios y almuerzo incluidos (menú infantil para niños)',
+    'Refrigerio y almuerzo incluidos (menú infantil para niños)',
     'Espacios de integración para familia, pareja y amigos en EcoParque Ozagua',
   ],
   ctaLabel: 'Reservar mi lugar',
@@ -153,7 +153,7 @@ export const EVENT_EXPERIENCE_PILLARS: EventExperiencePillar[] = [
     tag: 'Familia, pareja y amigos',
     title: 'COMPARTE',
     description:
-      'Momentos especiales alrededor de la mesa con refrigerios y almuerzo incluidos junto a quienes más quieres.',
+      'Momentos especiales alrededor de la mesa con refrigerio y almuerzo incluidos junto a quienes más quieres.',
     imageKey: 'comparte',
     alt: 'Familias y amigos compartiendo almuerzo campestre al aire libre en reserva natural',
   },
