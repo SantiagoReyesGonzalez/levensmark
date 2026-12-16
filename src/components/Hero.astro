@@ -20,6 +20,7 @@ interface RibbonPhoto {
   height: number;
   widthClass: string;
   objectPosition: string;
+  action?: 'book-modal';
 }
 
 const RIBBON_PHOTOS: RibbonPhoto[] = [
@@ -72,6 +73,7 @@ const RIBBON_PHOTOS: RibbonPhoto[] = [
     height: 750,
     widthClass: 'w-[220px] sm:w-[260px]',
     objectPosition: 'object-center',
+    action: 'book-modal',
   },
   {
     image: familiaImg,
@@ -189,38 +191,74 @@ const RIBBON_PHOTOS: RibbonPhoto[] = [
         <!-- Grupo A (interactivo y accesible) -->
         <div class="flex shrink-0 items-stretch gap-4 pr-4 sm:gap-5 sm:pr-5">
           {
-            RIBBON_PHOTOS.map((item, idx) => (
-              <figure
-                data-surface="navy-fixed"
-                class:list={[
-                  'lm-photo-card lm-corner-l group relative h-[175px] shrink-0 snap-start overflow-hidden rounded-[18px] bg-navy-deep sm:h-[205px] lg:h-[235px]',
-                  item.widthClass,
-                ]}
-              >
-                <Image
-                  src={item.image}
-                  alt={item.alt}
-                  width={item.width}
-                  height={item.height}
-                  loading={idx < 2 ? 'eager' : 'lazy'}
-                  fetchpriority={idx < 2 ? 'high' : undefined}
-                  decoding={idx < 2 ? 'sync' : 'async'}
-                  class:list={['lm-card-media h-full w-full object-cover', item.objectPosition]}
-                />
-                <div
-                  class="lm-card-scrim pointer-events-none absolute inset-0 bg-gradient-to-t from-navy-deep/92 via-navy-deep/22 to-navy-deep/15"
-                  aria-hidden="true"
-                ></div>
-                <figcaption class="lm-card-body pointer-events-none absolute inset-x-0 bottom-0 z-10 pl-8 pb-6 pr-5 pt-4">
-                  <span class="block text-[10px] font-semibold tracking-[0.16em] text-[#B4C2D9] uppercase">
-                    {item.tag}
+            RIBBON_PHOTOS.map((item, idx) =>
+              item.action === 'book-modal' ? (
+                <button
+                  type="button"
+                  data-open-book-modal
+                  data-surface="navy-fixed"
+                  aria-label="Ver detalles de El Libro Levensmark — Próximamente"
+                  class:list={[
+                    'lm-photo-card lm-corner-l group relative h-[175px] shrink-0 snap-start overflow-hidden rounded-[18px] bg-navy-deep text-left cursor-pointer sm:h-[205px] lg:h-[235px]',
+                    item.widthClass,
+                  ]}
+                >
+                  <Image
+                    src={item.image}
+                    alt={item.alt}
+                    width={item.width}
+                    height={item.height}
+                    loading={idx < 2 ? 'eager' : 'lazy'}
+                    fetchpriority={idx < 2 ? 'high' : undefined}
+                    decoding={idx < 2 ? 'sync' : 'async'}
+                    class:list={['lm-card-media h-full w-full object-cover', item.objectPosition]}
+                  />
+                  <div
+                    class="lm-card-scrim pointer-events-none absolute inset-0 bg-gradient-to-t from-navy-deep/92 via-navy-deep/22 to-navy-deep/15"
+                    aria-hidden="true"
+                  ></div>
+                  <span class="lm-card-body pointer-events-none absolute inset-x-0 bottom-0 z-10 block pl-8 pb-6 pr-5 pt-4">
+                    <span class="block text-[10px] font-semibold tracking-[0.16em] text-[#B4C2D9] uppercase">
+                      {item.tag}
+                    </span>
+                    <span class="mt-0.5 block text-xs font-semibold tracking-tight text-[#F5F7FA] sm:text-sm">
+                      {item.caption}
+                    </span>
                   </span>
-                  <span class="mt-0.5 block text-xs font-semibold tracking-tight text-[#F5F7FA] sm:text-sm">
-                    {item.caption}
-                  </span>
-                </figcaption>
-              </figure>
-            ))
+                </button>
+              ) : (
+                <figure
+                  data-surface="navy-fixed"
+                  class:list={[
+                    'lm-photo-card lm-corner-l group relative h-[175px] shrink-0 snap-start overflow-hidden rounded-[18px] bg-navy-deep sm:h-[205px] lg:h-[235px]',
+                    item.widthClass,
+                  ]}
+                >
+                  <Image
+                    src={item.image}
+                    alt={item.alt}
+                    width={item.width}
+                    height={item.height}
+                    loading={idx < 2 ? 'eager' : 'lazy'}
+                    fetchpriority={idx < 2 ? 'high' : undefined}
+                    decoding={idx < 2 ? 'sync' : 'async'}
+                    class:list={['lm-card-media h-full w-full object-cover', item.objectPosition]}
+                  />
+                  <div
+                    class="lm-card-scrim pointer-events-none absolute inset-0 bg-gradient-to-t from-navy-deep/92 via-navy-deep/22 to-navy-deep/15"
+                    aria-hidden="true"
+                  ></div>
+                  <figcaption class="lm-card-body pointer-events-none absolute inset-x-0 bottom-0 z-10 pl-8 pb-6 pr-5 pt-4">
+                    <span class="block text-[10px] font-semibold tracking-[0.16em] text-[#B4C2D9] uppercase">
+                      {item.tag}
+                    </span>
+                    <span class="mt-0.5 block text-xs font-semibold tracking-tight text-[#F5F7FA] sm:text-sm">
+                      {item.caption}
+                    </span>
+                  </figcaption>
+                </figure>
+              ),
+            )
           }
         </div>
 

@@ -1,0 +1,163 @@
+---
+import { Image } from 'astro:assets';
+import { ArrowRight, X } from 'lucide-astro';
+import libroImg from '../assets/images/exp-libro.jpg';
+---
+
+<div
+  id="book-coming-soon-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-hidden="true"
+  aria-labelledby="book-modal-title"
+  data-surface="navy-fixed"
+  class="fixed inset-0 z-[100] hidden items-center justify-center bg-navy-deep/92 p-4 backdrop-blur-md sm:p-6"
+>
+  <div
+    class="relative max-h-[92dvh] w-full max-w-2xl overflow-y-auto overflow-x-hidden rounded-[24px] border border-white/12 bg-[#060F22] shadow-[0_32px_80px_-24px_rgba(1,4,12,0.92)]"
+    data-book-modal-panel
+  >
+    <div
+      class="pointer-events-none h-px w-full bg-gradient-to-r from-transparent via-[#cbb68b]/55 to-transparent"
+      aria-hidden="true"
+    ></div>
+
+    <button
+      id="book-modal-close-icon"
+      type="button"
+      aria-label="Cerrar ventana"
+      class="absolute top-4 right-4 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-navy-deep/80 text-[#F5F7FA] backdrop-blur-sm transition-colors hover:border-white/40 hover:bg-navy-card cursor-pointer"
+    >
+      <X class="h-4 w-4" aria-hidden="true" />
+    </button>
+
+    <div class="grid grid-cols-1 sm:grid-cols-12">
+      <div class="relative min-h-[210px] overflow-hidden bg-navy-deep sm:col-span-5 sm:min-h-[380px]">
+        <Image
+          src={libroImg}
+          alt="Edición en preparación de El Libro Levensmark"
+          width={560}
+          height={747}
+          loading="lazy"
+          decoding="async"
+          class="h-full w-full object-cover object-center"
+        />
+        <div
+          class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060F22] via-[#020712]/25 to-[#020712]/20 sm:bg-gradient-to-r sm:from-transparent sm:via-[#020712]/15 sm:to-[#060F22]/80"
+          aria-hidden="true"
+        ></div>
+      </div>
+
+      <div class="flex flex-col justify-center p-6 sm:col-span-7 sm:p-8 sm:pr-10">
+        <p class="eyebrow-dot text-[#8FA3C2]">En desarrollo · Próximamente</p>
+
+        <h2
+          id="book-modal-title"
+          class="mt-4 font-serif text-3xl font-semibold tracking-[-0.02em] text-[#F5F7FA] leading-[1.08]"
+        >
+          El Libro Levensmark
+        </h2>
+
+        <p class="mt-4 text-sm leading-relaxed text-[#B4C2D9] sm:text-[15px]">
+          Estamos trabajando en este libro con todo el cuidado que merece. Muy pronto lo tendremos disponible con principios prácticos de propósito, salud, familia, finanzas y legado.
+        </p>
+
+        <p class="mt-5 inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-[11px] font-medium tracking-[0.06em] text-[#B4C2D9]">
+          <span class="h-1.5 w-1.5 rounded-full bg-gold/80" aria-hidden="true"></span>
+          <span>Edición en preparación · Acceso prioritario</span>
+        </p>
+
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <a
+            id="book-modal-notify-cta"
+            href="/#comunidad"
+            class="lm-btn-sweep [--lm-btn-hover-bg:#dbe4f3] inline-flex items-center justify-center gap-2 rounded-full bg-[#F5F7FA] px-5 py-2.5 text-sm font-semibold text-[#020712] hover:text-[#020712] transition-colors"
+          >
+            <span>Avisarme cuando esté listo</span>
+            <ArrowRight class="lm-arrow h-4 w-4 shrink-0" aria-hidden="true" />
+          </a>
+
+          <button
+            id="book-modal-close-btn"
+            type="button"
+            class="inline-flex items-center justify-center rounded-full border border-white/15 px-5 py-2.5 text-sm font-medium text-[#B4C2D9] transition-colors hover:border-white/35 hover:text-[#F5F7FA] cursor-pointer"
+          >
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const modal = document.getElementById('book-coming-soon-modal') as HTMLElement | null;
+  const closeIconBtn = document.getElementById('book-modal-close-icon') as HTMLButtonElement | null;
+  const closeTextBtn = document.getElementById('book-modal-close-btn') as HTMLButtonElement | null;
+  const notifyCta = document.getElementById('book-modal-notify-cta') as HTMLAnchorElement | null;
+
+  let previousActiveElement: HTMLElement | null = null;
+
+  const openBookModal = () => {
+    if (!modal) return;
+    previousActiveElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+
+    closeIconBtn?.focus();
+  };
+
+  const closeBookModal = (restoreFocus = true) => {
+    if (!modal || modal.classList.contains('hidden')) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+
+    if (restoreFocus) {
+      previousActiveElement?.focus();
+    }
+  };
+
+  document.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target.closest('[data-open-book-modal]') : null;
+    if (!target) return;
+    event.preventDefault();
+    openBookModal();
+  });
+
+  closeIconBtn?.addEventListener('click', () => closeBookModal(true));
+  closeTextBtn?.addEventListener('click', () => closeBookModal(true));
+
+  modal?.addEventListener('click', (event) => {
+    if (event.target === modal) {
+      closeBookModal(true);
+    }
+  });
+
+  notifyCta?.addEventListener('click', (event) => {
+    const comunidadSection = document.getElementById('comunidad');
+    if (comunidadSection) {
+      event.preventDefault();
+      closeBookModal(false);
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      comunidadSection.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'center',
+      });
+      const emailInput = document.getElementById('community-email') as HTMLInputElement | null;
+      emailInput?.focus({ preventScroll: true });
+    } else {
+      closeBookModal(false);
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+      closeBookModal(true);
+    }
+  });
+</script>

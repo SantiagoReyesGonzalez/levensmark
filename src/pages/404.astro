@@ -1,0 +1,56 @@
+---
+import { ArrowRight } from 'lucide-astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Página no encontrada | Levensmark"
+  description="La página que buscas no existe o cambió de lugar en Levensmark."
+  robots="noindex, nofollow"
+>
+  <section class="relative flex min-h-[72vh] items-center justify-center overflow-hidden bg-canvas px-5 py-24 text-ink sm:px-8 sm:py-32">
+    <div class="mx-auto max-w-2xl text-center">
+      <p class="eyebrow-dot justify-center text-ink-muted">Error 404 · Página no encontrada</p>
+
+      <h1 class="mt-5 font-serif text-4xl font-semibold tracking-[-0.02em] text-ink sm:text-5xl lg:text-6xl leading-[1.06]">
+        Esta página no existe o <em class="italic font-normal">cambió de lugar</em>
+      </h1>
+
+      <p class="mx-auto mt-5 max-w-lg text-base leading-relaxed text-ink-soft sm:text-lg">
+        Es posible que el enlace haya cambiado o que la dirección no esté disponible. Vuelve al inicio o conoce nuestro próximo encuentro presencial.
+      </p>
+
+      <div class="mt-10 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
+        <a
+          href="/"
+          class="lm-404-primary-btn lm-btn-sweep inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold transition-colors sm:w-auto"
+        >
+          <span>Volver al inicio</span>
+          <ArrowRight class="lm-arrow h-4 w-4 shrink-0" aria-hidden="true" />
+        </a>
+
+        <a
+          href="/experience-2026/"
+          class="inline-flex w-full items-center justify-center gap-2 rounded-full border border-line-strong px-7 py-3.5 text-sm font-medium text-ink transition-colors hover:border-line-gold hover:bg-surface sm:w-auto"
+        >
+          <span>Conocer Experience 2026</span>
+          <ArrowRight class="lm-arrow h-4 w-4 shrink-0" aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lm-404-primary-btn {
+    background-color: #f5f7fa;
+    color: #020712;
+    --lm-btn-hover-bg: #dce4f2;
+  }
+
+  :global(html[data-theme='daylight']) .lm-404-primary-btn {
+    background-color: #050e20;
+    color: #f5f7fa;
+    --lm-btn-hover-bg: #0f2347;
+  }
+</style>

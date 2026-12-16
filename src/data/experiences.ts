@@ -10,6 +10,7 @@ export interface ExperienceCard {
   title: string;
   tagline: string;
   href: string;
+  action?: 'book-modal';
   image: ImageMetadata;
   imageAlt: string;
 }
@@ -35,10 +36,12 @@ export const EXPERIENCES: ExperienceCard[] = [
   },
   {
     id: 'libro',
-    tag: 'Acceso anticipado',
+    tag: 'En desarrollo',
     title: 'El Libro Levensmark',
-    tagline: 'Principios de propósito, finanzas y legado en tus manos.',
-    href: '/#comunidad',
+    tagline:
+      'Estamos trabajando en él. Muy pronto tendrás principios de propósito, finanzas y legado en tus manos.',
+    href: '#libro-proximamente',
+    action: 'book-modal',
     image: libroImg,
     imageAlt: 'Manos sobre un libro abierto iluminado por luz cálida de tarde',
   },

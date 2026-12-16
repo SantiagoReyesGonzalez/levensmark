@@ -56,9 +56,13 @@ import { EXPERIENCES } from '../data/experiences';
       {
         EXPERIENCES.map((item) => (
           <a
-            href={item.href}
+            href={item.action === 'book-modal' ? '#libro-proximamente' : item.href}
+            data-open-book-modal={item.action === 'book-modal' ? '' : undefined}
             data-surface="navy-fixed"
-            class="lm-photo-card lm-corner-l group relative flex aspect-[3/4] w-[78vw] max-w-[330px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[22px] bg-navy-deep sm:w-[46vw] lg:w-auto lg:max-w-none"
+            class:list={[
+              'lm-photo-card lm-corner-l group relative flex aspect-[3/4] w-[78vw] max-w-[330px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[22px] bg-navy-deep sm:w-[46vw] lg:w-auto lg:max-w-none',
+              item.action === 'book-modal' && 'cursor-pointer',
+            ]}
           >
             <Image
               src={item.image}

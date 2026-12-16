@@ -6,7 +6,7 @@ export interface NavLink {
 
 export interface FooterColumn {
   title: string;
-  links: Array<{ label: string; href: string }>;
+  links: Array<{ label: string; href: string; action?: 'book-modal' }>;
 }
 
 export const SITE = {
@@ -30,7 +30,7 @@ export const NAV_LINKS: NavLink[] = [
   { label: 'Propósito', href: '/#proposito' },
   { label: 'Experiencias', href: '/#experiencias' },
   { label: 'Pilares', href: '/#pilares' },
-  { label: 'Equipo', href: '/#equipo' },
+  { label: 'Método', href: '/#metodo' },
 ];
 
 export const HEADER_CTA = {
@@ -44,7 +44,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     links: [
       { label: 'Propósito', href: '/#proposito' },
       { label: 'Los 4 Pilares', href: '/#pilares' },
-      { label: 'Nuestro Equipo', href: '/#equipo' },
+      { label: 'Nuestro Método', href: '/#metodo' },
       { label: 'Comunidad', href: '/#comunidad' },
     ],
   },
@@ -53,7 +53,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     links: [
       { label: 'Levensmark Experience 2026', href: '/experience-2026/' },
       { label: 'Retiros y Comunidad', href: '/#experiencias' },
-      { label: 'El Libro Levensmark', href: '/#experiencias' },
+      { label: 'El Libro Levensmark', href: '/#experiencias', action: 'book-modal' },
       { label: 'Lista Prioritaria', href: '/#comunidad' },
     ],
   },

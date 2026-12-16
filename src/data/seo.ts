@@ -1,6 +1,5 @@
 import { UPCOMING_EVENT } from './event';
 import { SITE } from './site';
-import { TEAM_MEMBERS } from './team';
 
 export type JsonLdSchema = Record<string, unknown>;
 
@@ -28,11 +27,6 @@ export function buildOrganizationSchema(): JsonLdSchema {
       '@type': 'Country',
       name: 'Colombia',
     },
-    founder: TEAM_MEMBERS.map((member) => ({
-      '@type': 'Person',
-      name: member.name,
-      jobTitle: member.role,
-    })),
   };
 }
 
