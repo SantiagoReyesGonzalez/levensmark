@@ -1,9 +1,8 @@
 ---
 import { Image } from 'astro:assets';
-import { ArrowLeft, ArrowRight, Calendar, CheckCircle2, Clock, ExternalLink, MapPin, Play, Ticket } from 'lucide-astro';
+import { ArrowLeft, ArrowRight, Calendar, CheckCircle2, Clock, ExternalLink, MapPin, Play, ShieldCheck, Ticket } from 'lucide-astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EventCountdown from '../components/EventCountdown.astro';
-import EventRegistrationForm from '../components/EventRegistrationForm.astro';
 import EventVideoModal from '../components/EventVideoModal.astro';
 import eventPosterImg from '../assets/images/event-video-poster.jpg';
 import { UPCOMING_EVENT } from '../data/event';
@@ -46,8 +45,8 @@ import { buildBreadcrumbSchema, buildUpcomingEventSchema } from '../data/seo';
       </div>
 
       <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
-        <!-- Columna izquierda: Resumen oficial de LEVENSMARK EXPERIENCE 2026 -->
-        <aside class="lg:sticky lg:top-28 lg:col-span-5">
+        <!-- Columna izquierda: Visual y detalles clave de LEVENSMARK EXPERIENCE 2026 -->
+        <aside class="lg:col-span-5">
           <div class="lm-photo-card group relative overflow-hidden rounded-[24px] bg-navy-deep">
             <Image
               src={eventPosterImg}
@@ -87,49 +86,6 @@ import { buildBreadcrumbSchema, buildUpcomingEventSchema } from '../data/seo';
               <EventCountdown compact />
             </div>
 
-            <dl class="mt-7 space-y-4 border-t border-line pt-6 text-sm">
-              <div class="flex items-start gap-3">
-                <Calendar class="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
-                <div>
-                  <dt class="text-[11px] font-bold tracking-[0.14em] text-ink-muted uppercase">Fecha</dt>
-                  <dd class="mt-0.5 text-ink">{UPCOMING_EVENT.dateLabel}</dd>
-                </div>
-              </div>
-              <div class="flex items-start gap-3">
-                <Clock class="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
-                <div>
-                  <dt class="text-[11px] font-bold tracking-[0.14em] text-ink-muted uppercase">Horario</dt>
-                  <dd class="mt-0.5 text-ink">{UPCOMING_EVENT.timeLabel}</dd>
-                </div>
-              </div>
-              <div class="flex items-start gap-3">
-                <MapPin class="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
-                <div>
-                  <dt class="text-[11px] font-bold tracking-[0.14em] text-ink-muted uppercase">Lugar</dt>
-                  <dd class="mt-0.5 text-ink">
-                    <a
-                      href={UPCOMING_EVENT.mapsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="inline-flex items-center gap-1.5 underline-offset-4 transition-colors hover:underline"
-                    >
-                      <span>{UPCOMING_EVENT.locationFull}</span>
-                      <ExternalLink class="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-                    </a>
-                  </dd>
-                </div>
-              </div>
-              <div class="flex items-start gap-3">
-                <Ticket class="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
-                <div>
-                  <dt class="text-[11px] font-bold tracking-[0.14em] text-ink-muted uppercase">Entradas</dt>
-                  <dd class="mt-0.5 text-ink">
-                    Adultos {UPCOMING_EVENT.pricing.adultLabel} · Niños {UPCOMING_EVENT.pricing.childLabel}
-                  </dd>
-                </div>
-              </div>
-            </dl>
-
             <ul class="mt-6 space-y-2.5 border-t border-line pt-6">
               {
                 UPCOMING_EVENT.highlights.map((item) => (
@@ -143,9 +99,128 @@ import { buildBreadcrumbSchema, buildUpcomingEventSchema } from '../data/seo';
           </div>
         </aside>
 
-        <!-- Columna derecha: Formulario de reserva -->
+        <!-- Columna derecha: Tarjeta resumen oficial con apertura al modal de reserva -->
         <div class="lg:col-span-7">
-          <EventRegistrationForm />
+          <div class="space-y-7 rounded-[24px] border border-line bg-surface p-7 shadow-[var(--lm-shadow)] sm:p-10">
+            <div class="border-b border-line pb-6">
+              <p class="eyebrow-dot text-ink-muted">Reserva oficial</p>
+              <h2 class="mt-3 font-serif text-3xl font-semibold tracking-[-0.02em] text-ink sm:text-4xl leading-[1.08]">
+                Asegura tu cupo para el 27 de diciembre
+              </h2>
+              <p class="mt-3 text-sm leading-relaxed text-ink-soft sm:text-base">
+                {UPCOMING_EVENT.subtitle}
+              </p>
+            </div>
+
+            <!-- Ficha logística -->
+            <dl class="grid grid-cols-1 gap-4 rounded-2xl border border-line bg-canvas/80 p-5 text-sm sm:grid-cols-2">
+              <div class="flex items-start gap-3">
+                <Calendar class="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+                <div>
+                  <dt class="text-[11px] font-bold tracking-[0.14em] text-ink-muted uppercase">Fecha</dt>
+                  <dd class="mt-0.5 font-medium text-ink">{UPCOMING_EVENT.dateLabel}</dd>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3">
+                <Clock class="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+                <div>
+                  <dt class="text-[11px] font-bold tracking-[0.14em] text-ink-muted uppercase">Horario</dt>
+                  <dd class="mt-0.5 font-medium text-ink">{UPCOMING_EVENT.timeLabel}</dd>
+                  <dd class="mt-0.5 text-xs text-ink-muted">{UPCOMING_EVENT.timeNote}</dd>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3 sm:col-span-2">
+                <MapPin class="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+                <div>
+                  <dt class="text-[11px] font-bold tracking-[0.14em] text-ink-muted uppercase">Lugar</dt>
+                  <dd class="mt-0.5 font-medium text-ink">
+                    <a
+                      href={UPCOMING_EVENT.mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1.5 underline-offset-4 transition-colors hover:underline"
+                    >
+                      <span>{UPCOMING_EVENT.locationFull}</span>
+                      <ExternalLink class="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+                    </a>
+                  </dd>
+                </div>
+              </div>
+            </dl>
+
+            <!-- Tarifas Adultos y Niños -->
+            <div class="space-y-3">
+              <div class="flex items-center gap-2">
+                <Ticket class="h-4 w-4 text-ink-muted" aria-hidden="true" />
+                <span class="text-xs font-bold tracking-[0.14em] text-ink-muted uppercase">Tarifas todo incluido</span>
+              </div>
+
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div class="lm-ticket-card flex flex-col justify-between rounded-2xl border border-white/10 bg-navy-anchor p-5 text-[#F5F7FA]">
+                  <div>
+                    <span class="text-[10px] font-bold tracking-[0.18em] text-[#9EB0CC] uppercase">Entrada general</span>
+                    <h3 class="mt-1 text-lg font-bold text-[#F5F7FA]">Adultos</h3>
+                    <p class="mt-2 font-sans text-2xl font-bold tracking-tight tabular-nums text-gold-light">
+                      {UPCOMING_EVENT.pricing.adultLabel}
+                    </p>
+                    <p class="mt-2 text-xs leading-relaxed text-[#B4C2D9]">
+                      Conferencia, refrigerio, almuerzo, aventura con instructor y seguro.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    data-open-registration-modal
+                    data-ticket-type="adulto"
+                    class="mt-5 inline-flex items-center justify-center gap-1.5 rounded-full border border-white/18 bg-white/8 px-4 py-2 text-xs font-semibold text-[#F5F7FA] transition-colors hover:border-white/40 hover:bg-white/15 cursor-pointer"
+                  >
+                    <span>Elegir Adultos</span>
+                    <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <div class="lm-ticket-card flex flex-col justify-between rounded-2xl border border-line bg-canvas p-5 text-ink">
+                  <div>
+                    <span class="text-[10px] font-bold tracking-[0.18em] text-ink-muted uppercase">Tarifa infantil (5+ años)</span>
+                    <h3 class="mt-1 text-lg font-bold text-ink">Niños</h3>
+                    <p class="mt-2 font-sans text-2xl font-bold tracking-tight tabular-nums text-ink">
+                      {UPCOMING_EVENT.pricing.childLabel}
+                    </p>
+                    <p class="mt-2 text-xs leading-relaxed text-ink-soft">
+                      Menú infantil, refrigerio, actividades recreativas y seguro incluido.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    data-open-registration-modal
+                    data-ticket-type="nino"
+                    class="mt-5 inline-flex items-center justify-center gap-1.5 rounded-full border border-line-strong bg-surface px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-line-gold cursor-pointer"
+                  >
+                    <span>Agregar Adulto + Niño</span>
+                    <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- CTA principal al modal -->
+            <div class="space-y-4 border-t border-line pt-6">
+              <button
+                type="button"
+                data-open-registration-modal
+                class="lm-evento-cta lm-btn-sweep inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-4 text-sm font-bold tracking-wide transition-colors cursor-pointer"
+              >
+                <span>Reservar mi lugar</span>
+                <ArrowRight class="lm-arrow h-4 w-4" aria-hidden="true" />
+              </button>
+
+              <p class="flex items-start gap-2 text-xs leading-relaxed text-ink-muted">
+                <ShieldCheck class="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+                <span>{UPCOMING_EVENT.pricing.adventureAgeNote}</span>
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -153,3 +228,17 @@ import { buildBreadcrumbSchema, buildUpcomingEventSchema } from '../data/seo';
 
   <EventVideoModal />
 </BaseLayout>
+
+<style>
+  .lm-evento-cta {
+    background-color: #f5f7fa;
+    color: #020712;
+    --lm-btn-hover-bg: #dce4f2;
+  }
+
+  :global(html[data-theme='daylight']) .lm-evento-cta {
+    background-color: #050e20;
+    color: #f5f7fa;
+    --lm-btn-hover-bg: #0f2347;
+  }
+</style>

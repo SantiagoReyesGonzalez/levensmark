@@ -52,6 +52,8 @@ import { HEADER_CTA, NAV_LINKS, SITE } from '../data/site';
 
       <a
         href={HEADER_CTA.href}
+        data-header-cta
+        data-open-registration-modal={HEADER_CTA.action === 'registration-modal' ? '' : undefined}
         class="lm-btn-sweep [--lm-btn-hover-bg:#dbe4f3] inline-flex items-center gap-1.5 rounded-full bg-[#F5F7FA] px-3.5 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-semibold text-[#020712] hover:text-[#020712] transition-colors whitespace-nowrap"
       >
         <span>{HEADER_CTA.label}</span>
@@ -130,7 +132,7 @@ import { HEADER_CTA, NAV_LINKS, SITE } from '../data/site';
     setOpen(!isCurrentlyOpen);
   });
 
-  document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+  document.querySelectorAll('.mobile-nav-link, [data-header-cta]').forEach((link) => {
     link.addEventListener('click', () => setOpen(false));
   });
 

@@ -4,9 +4,11 @@ export interface NavLink {
   featured?: boolean;
 }
 
+export type SiteLinkAction = 'book-modal' | 'registration-modal';
+
 export interface FooterColumn {
   title: string;
-  links: Array<{ label: string; href: string; action?: 'book-modal' }>;
+  links: Array<{ label: string; href: string; action?: SiteLinkAction }>;
 }
 
 export const SITE = {
@@ -33,9 +35,10 @@ export const NAV_LINKS: NavLink[] = [
   { label: 'Método', href: '/#metodo' },
 ];
 
-export const HEADER_CTA = {
+export const HEADER_CTA: { label: string; href: string; action?: SiteLinkAction } = {
   label: 'Reservar lugar',
   href: '/experience-2026/#reservar',
+  action: 'registration-modal',
 };
 
 export const FOOTER_COLUMNS: FooterColumn[] = [
@@ -62,7 +65,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     links: [
       { label: 'Política de Privacidad', href: '/politica-privacidad/' },
       { label: 'Tratamiento de Datos', href: '/politica-privacidad/#derechos' },
-      { label: 'Reservar para el 27 de Dic', href: '/experience-2026/#reservar' },
+      { label: 'Reservar para el 27 de Dic', href: '/experience-2026/#reservar', action: 'registration-modal' },
     ],
   },
 ];

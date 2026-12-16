@@ -237,7 +237,8 @@ const PILLAR_IMAGES: Record<EventExperiencePillar['imageKey'], ImageMetadata> = 
       <div class="flex flex-col gap-3 shrink-0 sm:flex-row sm:flex-wrap sm:items-center">
         <a
           href={UPCOMING_EVENT.reserveHref}
-          class="lm-btn-sweep inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#F5F7FA] px-7 py-3.5 text-sm font-semibold text-[#020712] transition-colors hover:text-[#020712] sm:w-auto"
+          data-open-registration-modal
+          class="lm-btn-sweep inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#F5F7FA] px-7 py-3.5 text-sm font-semibold text-[#020712] transition-colors hover:text-[#020712] cursor-pointer sm:w-auto"
         >
           <span>{UPCOMING_EVENT.ctaLabel}</span>
           <ArrowRight class="lm-arrow h-4 w-4" aria-hidden="true" />

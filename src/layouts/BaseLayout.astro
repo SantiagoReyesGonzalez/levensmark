@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import BookModal from '../components/BookModal.astro';
+import RegistrationModal from '../components/RegistrationModal.astro';
 import { SITE } from '../data/site';
 import { normalizeCanonicalPath, type JsonLdSchema } from '../data/seo';
 
@@ -110,5 +111,6 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : new URL(ogImage, SITE.
 
     <Footer />
     <BookModal />
+    <RegistrationModal />
   </body>
 </html>

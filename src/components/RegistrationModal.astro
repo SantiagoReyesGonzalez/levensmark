@@ -1,0 +1,134 @@
+---
+import { X } from 'lucide-astro';
+import EventRegistrationForm from './EventRegistrationForm.astro';
+---
+
+<div
+  id="registration-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-hidden="true"
+  aria-labelledby="registration-modal-title"
+  class="fixed inset-0 z-[105] hidden items-center justify-center bg-navy-deep/90 p-3 backdrop-blur-md sm:p-6"
+>
+  <div
+    data-registration-modal-panel
+    class="relative max-h-[90dvh] w-full max-w-2xl overflow-y-auto no-scrollbar rounded-[24px] border border-line-strong bg-canvas text-ink shadow-[0_32px_80px_-24px_rgba(1,4,12,0.85)]"
+  >
+    <div
+      class="pointer-events-none h-px w-full"
+      style="background: linear-gradient(90deg, transparent, var(--lm-gold), transparent); opacity: 0.55;"
+      aria-hidden="true"
+    ></div>
+
+    <div class="sticky top-0 z-20 flex items-start justify-between gap-4 border-b border-line bg-canvas/95 px-6 py-5 backdrop-blur-md sm:px-8">
+      <div class="min-w-0">
+        <p class="eyebrow-dot text-ink-muted">Levensmark Experience 2026</p>
+        <h2
+          id="registration-modal-title"
+          class="mt-2 font-serif text-2xl font-semibold tracking-[-0.02em] text-ink sm:text-3xl leading-[1.1]"
+        >
+          Reserva tu lugar
+        </h2>
+      </div>
+
+      <button
+        id="registration-modal-close"
+        type="button"
+        aria-label="Cerrar formulario de reserva"
+        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:border-line-strong hover:bg-elevated cursor-pointer"
+      >
+        <X class="h-4 w-4" aria-hidden="true" />
+      </button>
+    </div>
+
+    <div class="p-6 sm:p-8">
+      <EventRegistrationForm inModal={true} />
+    </div>
+  </div>
+</div>
+
+<script>
+  const modal = document.getElementById('registration-modal') as HTMLElement | null;
+  const panel = modal?.querySelector<HTMLElement>('[data-registration-modal-panel]') ?? null;
+  const closeBtn = document.getElementById('registration-modal-close') as HTMLButtonElement | null;
+
+  let previousActiveElement: HTMLElement | null = null;
+
+  const syncBodyScrollLock = () => {
+    const anyOpenDialog = document.querySelector('[role="dialog"][aria-hidden="false"]');
+    document.body.style.overflow = anyOpenDialog ? 'hidden' : '';
+  };
+
+  const openRegistrationModal = (ticketType?: string) => {
+    if (!modal) return;
+
+    if (modal.classList.contains('hidden')) {
+      previousActiveElement =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    }
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    modal.setAttribute('aria-hidden', 'false');
+    syncBodyScrollLock();
+
+    panel?.scrollTo({ top: 0 });
+    closeBtn?.focus();
+
+    if (ticketType === 'adulto' || ticketType === 'nino') {
+      window.dispatchEvent(new CustomEvent('lm:prefill-ticket', { detail: { ticketType } }));
+    }
+  };
+
+  const closeRegistrationModal = (restoreFocus = true) => {
+    if (!modal || modal.classList.contains('hidden')) return;
+
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    modal.setAttribute('aria-hidden', 'true');
+    syncBodyScrollLock();
+
+    if (window.location.hash === '#reservar') {
+      history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    }
+
+    if (restoreFocus) {
+      previousActiveElement?.focus();
+    }
+  };
+
+  document.addEventListener('click', (event) => {
+    const trigger =
+      event.target instanceof Element
+        ? event.target.closest<HTMLElement>('[data-open-registration-modal]')
+        : null;
+    if (!trigger) return;
+
+    event.preventDefault();
+    openRegistrationModal(trigger.dataset.ticketType);
+  });
+
+  closeBtn?.addEventListener('click', () => closeRegistrationModal(true));
+
+  modal?.addEventListener('click', (event) => {
+    if (event.target === modal) {
+      closeRegistrationModal(true);
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+      closeRegistrationModal(true);
+    }
+  });
+
+  const checkHashAndOpen = () => {
+    if (window.location.hash === '#reservar') {
+      openRegistrationModal();
+    }
+  };
+
+  checkHashAndOpen();
+  window.addEventListener('hashchange', checkHashAndOpen);
+</script>
