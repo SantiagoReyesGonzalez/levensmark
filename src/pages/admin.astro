@@ -446,12 +446,12 @@ import logoImg from '../assets/images/logo-levensmark.png';
                   <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
                     <div
                       id="pay-nequi-qr-box"
-                      class="flex h-36 w-36 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#B4C2D9]/16 bg-[#0C1A35]"
+                      class="flex min-h-[152px] max-h-60 w-40 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#B4C2D9]/18 bg-[#0C1A35]"
                     >
                       <img
                         id="pay-nequi-qr-preview"
                         alt="Vista previa QR Nequi"
-                        class="hidden h-full w-full bg-white p-2 object-contain"
+                        class="hidden max-h-60 w-full object-contain"
                       />
                       <div id="pay-nequi-qr-empty" class="px-3 text-center text-[11px] text-[#7F93B2]">
                         <QrCode class="mx-auto mb-1.5 h-6 w-6 opacity-60" aria-hidden="true" />
@@ -552,12 +552,12 @@ import logoImg from '../assets/images/logo-levensmark.png';
                   <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
                     <div
                       id="pay-daviplata-qr-box"
-                      class="flex h-36 w-36 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#B4C2D9]/16 bg-[#0C1A35]"
+                      class="flex min-h-[152px] max-h-60 w-40 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#B4C2D9]/18 bg-[#0C1A35]"
                     >
                       <img
                         id="pay-daviplata-qr-preview"
                         alt="Vista previa QR DaviPlata"
-                        class="hidden h-full w-full bg-white p-2 object-contain"
+                        class="hidden max-h-60 w-full object-contain"
                       />
                       <div id="pay-daviplata-qr-empty" class="px-3 text-center text-[11px] text-[#7F93B2]">
                         <QrCode class="mx-auto mb-1.5 h-6 w-6 opacity-60" aria-hidden="true" />
@@ -1448,36 +1448,48 @@ import logoImg from '../assets/images/logo-levensmark.png';
             const img = new window.Image();
             img.onerror = () => reject(new Error('La imagen del QR está dañada o no se pudo decodificar.'));
             img.onload = () => {
-              const maxSide = 700;
-              const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-              const w = Math.max(1, Math.round(img.width * scale));
-              const h = Math.max(1, Math.round(img.height * scale));
+              const encodeAtMaxSide = (limit: number) => {
+                const scale = Math.min(1, limit / Math.max(img.width, img.height));
+                const w = Math.max(1, Math.round(img.width * scale));
+                const h = Math.max(1, Math.round(img.height * scale));
 
-              const canvas = document.createElement('canvas');
-              canvas.width = w;
-              canvas.height = h;
-              const ctx = canvas.getContext('2d');
-              if (!ctx) {
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return null;
+
+                // Fondo blanco limpio para garantizar escaneo de QR incluso si el PNG original es transparente
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                return canvas;
+              };
+
+              const canvas = encodeAtMaxSide(1200);
+              if (!canvas) {
                 reject(new Error('No fue posible procesar la imagen en el navegador.'));
                 return;
               }
 
-              // Fondo blanco limpio para garantizar escaneo de QR incluso si el PNG original es transparente
-              ctx.fillStyle = '#FFFFFF';
-              ctx.fillRect(0, 0, w, h);
-              ctx.drawImage(img, 0, 0, w, h);
-
               const maxChars = 580000;
               let result = canvas.toDataURL('image/png');
               if (result.length > maxChars) {
-                const webp = canvas.toDataURL('image/webp', 0.9);
+                const webp = canvas.toDataURL('image/webp', 0.92);
                 if (webp.startsWith('data:image/webp') && webp.length <= maxChars) {
                   result = webp;
                 } else {
-                  result = canvas.toDataURL('image/jpeg', 0.88);
+                  result = canvas.toDataURL('image/jpeg', 0.9);
                   if (result.length > maxChars) {
-                    result = canvas.toDataURL('image/jpeg', 0.76);
+                    result = canvas.toDataURL('image/jpeg', 0.8);
                   }
+                }
+              }
+
+              if (result.length > 620000) {
+                const smallerCanvas = encodeAtMaxSide(900);
+                if (smallerCanvas) {
+                  result = smallerCanvas.toDataURL('image/jpeg', 0.84);
                 }
               }
 

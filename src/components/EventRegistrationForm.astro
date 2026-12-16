@@ -1,13 +1,17 @@
 ---
 import {
+  ArrowLeft,
+  ArrowRight,
   Calendar,
   Check,
   CheckCircle2,
   Copy,
   CreditCard,
+  Download,
   ExternalLink,
   FileText,
   MapPin,
+  Maximize2,
   Minus,
   Plus,
   Ticket,
@@ -90,11 +94,7 @@ const {
     novalidate
   >
     {
-      inModal ? (
-        <p class="text-xs leading-relaxed text-ink-soft">
-          {subtitle} Los campos con <span class="font-semibold text-ink">*</span> son obligatorios.
-        </p>
-      ) : (
+      !inModal && (
         <div class="border-b border-line pb-5">
           <h3 class="text-xl font-bold tracking-tight text-ink sm:text-2xl">
             {title}
@@ -109,11 +109,56 @@ const {
     <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden" />
     <input type="hidden" name="event_slug" value={UPCOMING_EVENT.slug} />
 
+    <!-- Indicador de progreso en 2 pasos -->
+    <nav
+      id="registration-stepper"
+      aria-label="Pasos de inscripción"
+      class="flex items-center gap-2.5 sm:gap-4"
+    >
+      <button
+        type="button"
+        data-go-step="1"
+        aria-current="step"
+        class="lm-stepper-btn inline-flex items-center gap-2 rounded-full border border-line-strong px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer"
+        data-step-state="active"
+      >
+        <span class="lm-stepper-num inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold tabular-nums">
+          01
+        </span>
+        <span>Cupos y tus datos</span>
+      </button>
+
+      <div class="h-px flex-1 bg-line" aria-hidden="true"></div>
+
+      <button
+        type="button"
+        data-go-step="2"
+        class="lm-stepper-btn inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer"
+        data-step-state="pending"
+      >
+        <span class="lm-stepper-num inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold tabular-nums">
+          02
+        </span>
+        <span>Pago y comprobante</span>
+      </button>
+    </nav>
+
     <div
       id="event-error-banner"
       role="alert"
       class="lm-error-banner hidden rounded-xl border px-4 py-3 text-sm"
     ></div>
+
+    <!-- PASO 1: Cupos y datos personales -->
+    <div id="form-step-1" data-form-step="1" class="space-y-5">
+      {
+        inModal && (
+          <p class="text-xs leading-relaxed text-ink-soft">
+            Paso 1 de 2: elige tus entradas y completa tus datos personales. Los campos con{' '}
+            <span class="font-semibold text-ink">*</span> son obligatorios.
+          </p>
+        )
+      }
 
     <!-- Selector de entradas Adultos y Niños -->
     <div
@@ -350,21 +395,32 @@ const {
       <p data-error-for="interes" class="lm-field-error mt-1 hidden text-xs"></p>
     </div>
 
-    <!-- Bloque elegante: Pago y soporte de inscripción -->
-    <div
-      id="payment-block"
-      class:list={[
-        'space-y-4 rounded-2xl border border-line p-4 sm:p-5',
-        inModal ? 'bg-surface' : 'bg-canvas/80',
-      ]}
-    >
-      <!-- Cabecera + badge dinámico + valor exacto sincronizado -->
-      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-3.5">
-        <div class="space-y-1.5">
+      <div class="pt-1">
+        <button
+          id="step-next-btn"
+          type="button"
+          class="lm-submit-cta lm-btn-sweep inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-4 text-sm font-bold tracking-wide transition-all cursor-pointer"
+        >
+          <span>Continuar al pago</span>
+          <ArrowRight class="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+
+    <!-- PASO 2: Pago por transferencia, QR ampliable y soporte -->
+    <div id="form-step-2" data-form-step="2" class="hidden space-y-5">
+      <!-- Barra resumen compacta -->
+      <div
+        class:list={[
+          'flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line px-4 py-3.5 sm:px-5',
+          inModal ? 'bg-surface' : 'bg-canvas/80',
+        ]}
+      >
+        <div class="min-w-0 space-y-1">
           <div class="flex flex-wrap items-center gap-2">
             <CreditCard class="h-4 w-4 text-ink-muted" aria-hidden="true" />
-            <span class="text-xs font-bold tracking-wider text-ink uppercase">
-              Pago por transferencia
+            <span id="step2-ticket-breakdown" class="text-xs font-bold text-ink">
+              1 adulto · 0 niños
             </span>
             <span
               id="payment-proof-badge"
@@ -373,9 +429,13 @@ const {
               Soporte obligatorio
             </span>
           </div>
-          <p id="payment-instructions" class="text-xs leading-relaxed text-ink-soft">
-            Realiza la transferencia por el valor exacto de tus entradas y adjunta la captura o comprobante para confirmar tu cupo.
-          </p>
+          <button
+            id="step2-edit-tickets"
+            type="button"
+            class="text-[11px] font-semibold text-ink-soft underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink hover:decoration-gold cursor-pointer"
+          >
+            Editar cupos o datos
+          </button>
         </div>
 
         <div class="shrink-0 rounded-xl border border-line bg-elevated/70 px-3.5 py-2 text-right">
@@ -424,68 +484,118 @@ const {
         <p data-error-for="metodoPago" class="lm-field-error mt-1.5 hidden text-xs"></p>
       </div>
 
-      <!-- Panel de datos del método seleccionado (QR + número + titular) -->
-      <div
-        id="payment-method-details"
-        class:list={[
-          'rounded-xl border border-line p-4',
-          inModal ? 'bg-canvas/85' : 'bg-surface',
-        ]}
-      >
-        <div id="payment-method-populated" class="hidden flex-col items-center gap-4 sm:flex-row sm:items-center">
-          <div
-            id="payment-qr-wrapper"
-            class="hidden shrink-0 rounded-xl border border-[#050E20]/10 bg-white p-2.5 shadow-sm"
-          >
-            <img
-              id="payment-qr-img"
-              src=""
-              alt="Código QR para transferencia"
-              class="h-40 w-40 object-contain"
-              loading="lazy"
-            />
-          </div>
-
-          <div class="min-w-0 flex-1 space-y-2 text-center sm:text-left">
-            <p
-              id="payment-method-label"
-              class="text-[11px] font-semibold tracking-[0.16em] text-ink-muted uppercase"
+      <!-- Escenario de pago en 2 columnas: QR vertical protagonista + datos y soporte -->
+      <div id="payment-stage-grid" class="grid grid-cols-1 items-start gap-5 md:grid-cols-12">
+        <!-- Columna izquierda: QR vertical limpio, grande y ampliable -->
+        <div
+          id="payment-qr-column"
+          class="hidden md:col-span-5"
+        >
+          <div class:list={[
+            'rounded-2xl border border-line p-3.5 sm:p-4',
+            inModal ? 'bg-surface' : 'bg-canvas/80',
+          ]}>
+            <button
+              id="payment-qr-zoom-trigger"
+              type="button"
+              aria-label="Ampliar código QR en pantalla grande"
+              class="group relative mx-auto flex w-fit max-w-full items-center justify-center overflow-hidden rounded-xl border border-line transition-all hover:border-line-gold cursor-zoom-in"
             >
-              Transferencia Nequi
-            </p>
+              <img
+                id="payment-qr-img"
+                src=""
+                alt="Código QR para transferencia"
+                class="block max-h-[400px] w-auto max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.015]"
+                loading="lazy"
+              />
+              <span class="pointer-events-none absolute right-2.5 bottom-2.5 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#020712]/85 px-3 py-1.5 text-[11px] font-semibold text-[#F5F7FA] shadow-lg backdrop-blur-md">
+                <Maximize2 class="h-3 w-3" aria-hidden="true" />
+                <span>Ampliar</span>
+              </span>
+            </button>
 
-            <div id="payment-number-row" class="hidden flex-wrap items-center justify-center gap-2.5 sm:justify-start">
-              <span
-                id="payment-account-number"
-                class="text-lg font-bold tracking-wide tabular-nums text-ink sm:text-xl"
-              ></span>
+            <div class="mt-3 grid grid-cols-2 gap-2">
               <button
-                id="payment-copy-number"
+                id="payment-qr-zoom-btn"
                 type="button"
-                class="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-elevated px-3 py-1.5 text-[11px] font-semibold text-ink transition-colors hover:border-line-gold cursor-pointer"
+                class="inline-flex items-center justify-center gap-1.5 rounded-full border border-line-strong bg-elevated px-3 py-2 text-[11px] font-semibold text-ink transition-colors hover:border-line-gold cursor-pointer"
               >
-                <Copy data-copy-icon class="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-                <Check data-copied-icon class="hidden h-3.5 w-3.5" aria-hidden="true" />
-                <span data-copy-label>Copiar</span>
+                <Maximize2 class="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+                <span>Pantalla grande</span>
               </button>
-            </div>
 
-            <p class="text-xs text-ink-soft">
-              Titular: <span id="payment-holder-name" class="font-semibold text-ink">Levensmark</span>
-            </p>
+              <a
+                id="payment-qr-download-btn"
+                href="#"
+                download="qr-levensmark.png"
+                class="inline-flex items-center justify-center gap-1.5 rounded-full border border-line-strong bg-elevated px-3 py-2 text-[11px] font-semibold text-ink transition-colors hover:border-line-gold"
+              >
+                <Download class="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+                <span>Descargar QR</span>
+              </a>
+            </div>
           </div>
         </div>
 
-        <p
-          id="payment-empty-notice"
-          class="text-xs leading-relaxed text-ink-soft"
-        >
-          Los datos de transferencia se están actualizando. Consulta por WhatsApp o intenta en unos minutos.
-        </p>
-      </div>
+        <!-- Columna derecha: Datos de transferencia, comprobante y política -->
+        <div id="payment-right-column" class="space-y-4 md:col-span-7">
+          <div
+            id="payment-method-details"
+            class:list={[
+              'rounded-2xl border border-line p-4 sm:p-5',
+              inModal ? 'bg-surface' : 'bg-canvas/80',
+            ]}
+          >
+            <div id="payment-method-populated" class="hidden flex-col gap-2.5">
+              <p
+                id="payment-method-label"
+                class="text-[11px] font-semibold tracking-[0.16em] text-ink-muted uppercase"
+              >
+                Transferencia Nequi
+              </p>
 
-      <!-- Zona de carga del comprobante + referencia opcional -->
-      <div id="payment-proof-section" class="space-y-3.5">
+              <div id="payment-number-row" class="hidden flex-wrap items-center gap-2.5">
+                <span
+                  id="payment-account-number"
+                  class="text-xl font-bold tracking-wide tabular-nums text-ink sm:text-2xl"
+                ></span>
+                <button
+                  id="payment-copy-number"
+                  type="button"
+                  class="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-elevated px-3 py-1.5 text-[11px] font-semibold text-ink transition-colors hover:border-line-gold cursor-pointer"
+                >
+                  <Copy data-copy-icon class="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+                  <Check data-copied-icon class="hidden h-3.5 w-3.5" aria-hidden="true" />
+                  <span data-copy-label>Copiar</span>
+                </button>
+              </div>
+
+              <p class="text-xs text-ink-soft">
+                Titular: <span id="payment-holder-name" class="font-semibold text-ink">Levensmark</span>
+              </p>
+
+              <p id="payment-instructions" class="border-t border-line pt-2.5 text-xs leading-relaxed text-ink-soft">
+                Realiza la transferencia por el valor exacto de tus entradas y adjunta la captura o comprobante para confirmar tu cupo.
+              </p>
+            </div>
+
+            <p
+              id="payment-empty-notice"
+              class="text-xs leading-relaxed text-ink-soft"
+            >
+              Los datos de transferencia se están actualizando. Consulta por WhatsApp o intenta en unos minutos.
+            </p>
+          </div>
+
+          <p
+            id="payment-later-notice"
+            class="hidden rounded-xl border border-line bg-elevated/50 px-3.5 py-2.5 text-xs leading-relaxed text-ink-soft"
+          >
+            Tu cupo quedará pre-registrado. Nuestro equipo te compartirá los datos de transferencia para completar el pago antes del evento.
+          </p>
+
+          <!-- Zona de carga del comprobante + referencia opcional -->
+          <div id="payment-proof-section" class="space-y-3.5">
         <div>
           <label
             for="comprobante-input"
@@ -592,52 +702,59 @@ const {
         </div>
       </div>
 
-      <p
-        id="payment-later-notice"
-        class="hidden rounded-xl border border-line bg-elevated/50 px-3.5 py-2.5 text-xs leading-relaxed text-ink-soft"
-      >
-        Tu cupo quedará pre-registrado. Nuestro equipo te compartirá los datos de transferencia para completar el pago antes del evento.
-      </p>
-    </div>
+      <!-- Política de privacidad -->
+      <div>
+        <label
+          class:list={[
+            'flex items-start gap-3 rounded-xl border border-line p-4 transition-colors hover:border-line-gold cursor-pointer',
+            inModal ? 'bg-surface/80' : 'bg-canvas/70',
+          ]}
+        >
+          <input
+            id="aceptaPolitica"
+            name="aceptaPolitica"
+            type="checkbox"
+            required
+            class="mt-0.5 h-4 w-4 rounded accent-gold"
+          />
+          <span class="text-xs leading-relaxed text-ink-soft sm:text-sm">
+            Acepto la{' '}
+            <a
+              href="/politica-privacidad/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-semibold text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-gold"
+            >
+              política de privacidad y tratamiento de datos personales
+            </a>
+            <span class="font-semibold text-ink-muted"> *</span>
+          </span>
+        </label>
+        <p data-error-for="aceptaPolitica" class="lm-field-error mt-1.5 hidden text-xs"></p>
+      </div>
+        </div>
+      </div>
 
-    <!-- Política de privacidad -->
-    <div>
-      <label
-        class:list={[
-          'flex items-start gap-3 rounded-xl border border-line p-4 transition-colors hover:border-line-gold cursor-pointer',
-          inModal ? 'bg-surface/80' : 'bg-canvas/70',
-        ]}
-      >
-        <input
-          id="aceptaPolitica"
-          name="aceptaPolitica"
-          type="checkbox"
-          required
-          class="mt-0.5 h-4 w-4 rounded accent-gold"
-        />
-        <span class="text-xs leading-relaxed text-ink-soft sm:text-sm">
-          Acepto la{' '}
-          <a
-            href="/politica-privacidad/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="font-semibold text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-gold"
-          >
-            política de privacidad y tratamiento de datos personales
-          </a>
-          <span class="font-semibold text-ink-muted"> *</span>
-        </span>
-      </label>
-      <p data-error-for="aceptaPolitica" class="lm-field-error mt-1.5 hidden text-xs"></p>
-    </div>
+      <!-- Navegación Paso 2 -->
+      <div class="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:items-center">
+        <button
+          id="step-back-btn"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 rounded-full border border-line-strong bg-elevated/60 px-5 py-3.5 text-xs font-semibold text-ink transition-colors hover:border-line-gold hover:bg-elevated cursor-pointer sm:text-sm"
+        >
+          <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+          <span>Volver a mis datos</span>
+        </button>
 
-    <button
-      id="event-submit-btn"
-      type="submit"
-      class="lm-submit-cta lm-btn-sweep w-full rounded-full px-6 py-4 text-sm font-bold tracking-wide transition-all disabled:opacity-60 cursor-pointer"
-    >
-      Enviar inscripción y soporte
-    </button>
+        <button
+          id="event-submit-btn"
+          type="submit"
+          class="lm-submit-cta lm-btn-sweep flex-1 rounded-full px-6 py-4 text-sm font-bold tracking-wide transition-all disabled:opacity-60 cursor-pointer"
+        >
+          Enviar inscripción y soporte
+        </button>
+      </div>
+    </div>
   </form>
 </div>
 
@@ -674,6 +791,52 @@ const {
     background-color: #050e20;
     color: #f5f7fa;
     border-color: #050e20;
+  }
+
+  .lm-stepper-btn {
+    background-color: transparent;
+    color: var(--lm-ink-muted);
+  }
+
+  .lm-stepper-btn .lm-stepper-num {
+    background-color: var(--lm-bg-elevated);
+    color: var(--lm-ink-secondary);
+  }
+
+  .lm-stepper-btn[data-step-state='active'] {
+    background-color: #f5f7fa;
+    color: #020712;
+    border-color: #f5f7fa;
+  }
+
+  .lm-stepper-btn[data-step-state='active'] .lm-stepper-num {
+    background-color: #020712;
+    color: #f5f7fa;
+  }
+
+  :global(html[data-theme='daylight']) .lm-stepper-btn[data-step-state='active'] {
+    background-color: #050e20;
+    color: #f5f7fa;
+    border-color: #050e20;
+  }
+
+  :global(html[data-theme='daylight']) .lm-stepper-btn[data-step-state='active'] .lm-stepper-num {
+    background-color: #f5f7fa;
+    color: #050e20;
+  }
+
+  .lm-stepper-btn[data-step-state='done'] {
+    border-color: var(--lm-border-gold);
+    color: var(--lm-ink-primary);
+  }
+
+  .lm-stepper-btn[data-step-state='done'] .lm-stepper-num {
+    background-color: rgba(176, 149, 99, 0.22);
+    color: var(--lm-gold-bright);
+  }
+
+  :global(html[data-theme='daylight']) .lm-stepper-btn[data-step-state='done'] .lm-stepper-num {
+    color: #6b532b;
   }
 
   .lm-dropzone-drag {
@@ -767,8 +930,24 @@ const {
   let receiptPayload: ReceiptPayload | null = null;
   let isProcessingReceipt = false;
   let copyTimer: number | null = null;
+  let currentStep: 1 | 2 = 1;
+  let activeQrMeta: {
+    src: string;
+    methodLabel: string;
+    accountNumber: string;
+    holderName: string;
+    filename: string;
+  } | null = null;
 
   const form = document.getElementById('event-registration-form') as HTMLFormElement | null;
+  const formStep1 = document.getElementById('form-step-1');
+  const formStep2 = document.getElementById('form-step-2');
+  const stepNextBtn = document.getElementById('step-next-btn') as HTMLButtonElement | null;
+  const stepBackBtn = document.getElementById('step-back-btn') as HTMLButtonElement | null;
+  const step2EditTicketsBtn = document.getElementById('step2-edit-tickets') as HTMLButtonElement | null;
+  const step2TicketBreakdownEl = document.getElementById('step2-ticket-breakdown');
+  const stepperButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-go-step]'));
+
   const successBox = document.getElementById('event-success');
   const successTitle = document.getElementById('event-success-title');
   const successSubtitle = document.getElementById('event-success-subtitle');
@@ -793,10 +972,14 @@ const {
   const methodButtons = Array.from(
     document.querySelectorAll<HTMLButtonElement>('[data-payment-method]'),
   );
+  const paymentQrColumn = document.getElementById('payment-qr-column');
+  const paymentRightColumn = document.getElementById('payment-right-column');
+  const paymentQrZoomTrigger = document.getElementById('payment-qr-zoom-trigger') as HTMLButtonElement | null;
+  const paymentQrZoomBtn = document.getElementById('payment-qr-zoom-btn') as HTMLButtonElement | null;
+  const paymentQrDownloadBtn = document.getElementById('payment-qr-download-btn') as HTMLAnchorElement | null;
   const paymentDetailsBox = document.getElementById('payment-method-details');
   const paymentPopulatedBox = document.getElementById('payment-method-populated');
   const paymentEmptyNotice = document.getElementById('payment-empty-notice');
-  const paymentQrWrapper = document.getElementById('payment-qr-wrapper');
   const paymentQrImg = document.getElementById('payment-qr-img') as HTMLImageElement | null;
   const paymentMethodLabel = document.getElementById('payment-method-label');
   const paymentNumberRow = document.getElementById('payment-number-row');
@@ -865,17 +1048,38 @@ const {
 
     const total = adults * ADULT_PRICE + children * CHILD_PRICE;
     const formattedTotal = formatCop(total);
+    const aLabel = adults === 1 ? '1 adulto' : `${adults} adultos`;
+    const cLabel = children === 1 ? '1 niño' : `${children} niños`;
+    const breakdownText = `${aLabel} · ${cLabel}`;
 
     if (breakdownEl) {
-      const aLabel = adults === 1 ? '1 adulto' : `${adults} adultos`;
-      const cLabel = children === 1 ? '1 niño' : `${children} niños`;
-      breakdownEl.textContent = `${aLabel} · ${cLabel}`;
+      breakdownEl.textContent = breakdownText;
+    }
+    if (step2TicketBreakdownEl) {
+      step2TicketBreakdownEl.textContent = breakdownText;
     }
     if (totalCopEl) {
       totalCopEl.textContent = formattedTotal;
     }
     if (paymentTransferAmountEl) {
       paymentTransferAmountEl.textContent = formattedTotal;
+    }
+  };
+
+  const resolveQrFilename = (provider: 'nequi' | 'daviplata', dataUrl: string) => {
+    const ext = dataUrl.startsWith('data:image/jpeg')
+      ? 'jpg'
+      : dataUrl.startsWith('data:image/webp')
+        ? 'webp'
+        : 'png';
+    return `qr-${provider}-levensmark.${ext}`;
+  };
+
+  const setQrColumnLayout = (showQr: boolean) => {
+    paymentQrColumn?.classList.toggle('hidden', !showQr);
+    if (paymentRightColumn) {
+      paymentRightColumn.classList.toggle('md:col-span-7', showQr);
+      paymentRightColumn.classList.toggle('md:col-span-12', !showQr);
     }
   };
 
@@ -929,31 +1133,47 @@ const {
     paymentProofSection?.classList.toggle('hidden', isPayLater);
     paymentLaterNotice?.classList.toggle('hidden', !isPayLater);
 
-    if (!isPayLater) {
+    if (isPayLater) {
+      activeQrMeta = null;
+      setQrColumnLayout(false);
+    } else {
       const isNequi = selectedMethod === 'nequi';
       const accountNumber = (isNequi ? paymentConfig.nequiNumber : paymentConfig.daviplataNumber).trim();
       const holderName =
         (isNequi ? paymentConfig.nequiHolder : paymentConfig.daviplataHolder).trim() || 'Levensmark';
       const qrData = isNequi ? paymentConfig.nequiQrData : paymentConfig.daviplataQrData;
       const hasDetails = Boolean(accountNumber || qrData);
+      const showQr = Boolean(qrData);
 
+      setQrColumnLayout(showQr);
       paymentPopulatedBox?.classList.toggle('hidden', !hasDetails);
       paymentPopulatedBox?.classList.toggle('flex', hasDetails);
       paymentEmptyNotice?.classList.toggle('hidden', hasDetails);
 
       if (hasDetails) {
+        const label = isNequi ? 'Transferencia Nequi' : 'Transferencia DaviPlata';
         if (paymentMethodLabel) {
-          paymentMethodLabel.textContent = isNequi
-            ? 'Transferencia Nequi'
-            : 'Transferencia DaviPlata';
+          paymentMethodLabel.textContent = label;
         }
 
-        if (qrData && paymentQrImg && paymentQrWrapper) {
+        if (qrData && paymentQrImg) {
+          const filename = resolveQrFilename(isNequi ? 'nequi' : 'daviplata', qrData);
           paymentQrImg.src = qrData;
           paymentQrImg.alt = isNequi ? 'Código QR Nequi Levensmark' : 'Código QR DaviPlata Levensmark';
-          paymentQrWrapper.classList.remove('hidden');
+          if (paymentQrDownloadBtn) {
+            paymentQrDownloadBtn.href = qrData;
+            paymentQrDownloadBtn.download = filename;
+          }
+          activeQrMeta = {
+            src: qrData,
+            methodLabel: isNequi ? 'Código QR · Nequi' : 'Código QR · DaviPlata',
+            accountNumber,
+            holderName,
+            filename,
+          };
         } else {
-          paymentQrWrapper?.classList.add('hidden');
+          activeQrMeta = null;
+          if (paymentQrImg) paymentQrImg.src = '';
         }
 
         if (accountNumber && paymentAccountNumberEl && paymentNumberRow) {
@@ -968,6 +1188,8 @@ const {
         if (paymentHolderNameEl) {
           paymentHolderNameEl.textContent = holderName;
         }
+      } else {
+        activeQrMeta = null;
       }
     }
 
@@ -1059,6 +1281,85 @@ const {
     errorBanner.textContent = msg;
     errorBanner.classList.remove('hidden');
     errorBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  const setStep = (step: 1 | 2, shouldScroll = true) => {
+    currentStep = step;
+    formStep1?.classList.toggle('hidden', step !== 1);
+    formStep2?.classList.toggle('hidden', step !== 2);
+
+    for (const btn of stepperButtons) {
+      const targetStep = Number.parseInt(btn.dataset.goStep ?? '1', 10);
+      if (targetStep === step) {
+        btn.dataset.stepState = 'active';
+        btn.setAttribute('aria-current', 'step');
+      } else if (step === 2 && targetStep === 1) {
+        btn.dataset.stepState = 'done';
+        btn.removeAttribute('aria-current');
+      } else {
+        btn.dataset.stepState = 'pending';
+        btn.removeAttribute('aria-current');
+      }
+    }
+
+    window.dispatchEvent(new CustomEvent('lm:registration-step-change', { detail: { step } }));
+
+    if (shouldScroll) {
+      form?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  };
+
+  const validateStep1 = (): boolean => {
+    if (!form) return false;
+    const fd = new FormData(form);
+    const nombre = String(fd.get('nombre') ?? '').trim();
+    const correo = String(fd.get('correo') ?? '').trim();
+    const telefono = String(fd.get('telefono') ?? '').trim();
+    const ciudad = String(fd.get('ciudad') ?? '').trim();
+    const edadRaw = String(fd.get('edad') ?? '').trim();
+
+    let firstInvalidId: string | null = null;
+    const markInvalid = (field: string, msg: string) => {
+      setFieldError(field, msg);
+      if (!firstInvalidId) firstInvalidId = field;
+    };
+
+    if (nombre.length < 2) {
+      markInvalid('nombre', 'Ingresa tu nombre completo.');
+    }
+    if (!correo || !(document.getElementById('correo') as HTMLInputElement | null)?.checkValidity()) {
+      markInvalid('correo', 'Ingresa un correo electrónico válido.');
+    }
+    if (!/^[0-9]{10}$/.test(telefono)) {
+      markInvalid('telefono', 'Ingresa exactamente 10 dígitos numéricos.');
+    }
+    if (ciudad.length < 2) {
+      markInvalid('ciudad', 'Ingresa tu ciudad.');
+    }
+    const edad = Number.parseInt(edadRaw, 10);
+    if (!Number.isInteger(edad) || edad < 14 || edad > 120) {
+      markInvalid('edad', 'Ingresa una edad válida (14 a 120).');
+    }
+
+    if (firstInvalidId) {
+      showBannerError('Completa tus datos obligatorios para continuar al pago.');
+      document.getElementById(firstInvalidId)?.focus({ preventScroll: false });
+      return false;
+    }
+
+    return true;
+  };
+
+  const openQrLightboxFromForm = () => {
+    if (!activeQrMeta) return;
+    window.dispatchEvent(
+      new CustomEvent('lm:open-qr-lightbox', {
+        detail: {
+          ...activeQrMeta,
+          amountLabel: paymentTransferAmountEl?.textContent?.trim() ?? '',
+        },
+      }),
+    );
   };
 
   const clearReceiptState = () => {
@@ -1334,6 +1635,50 @@ const {
     clearFieldError('comprobante');
   });
 
+  // Wizard step navigation & QR zoom triggers
+  stepNextBtn?.addEventListener('click', () => {
+    clearErrors();
+    if (validateStep1()) {
+      setStep(2);
+    }
+  });
+
+  stepBackBtn?.addEventListener('click', () => {
+    clearErrors();
+    setStep(1);
+  });
+
+  step2EditTicketsBtn?.addEventListener('click', () => {
+    clearErrors();
+    setStep(1);
+  });
+
+  for (const btn of stepperButtons) {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.goStep === '2' ? 2 : 1;
+      if (target === currentStep) return;
+      if (target === 1) {
+        clearErrors();
+        setStep(1);
+      } else {
+        clearErrors();
+        if (validateStep1()) {
+          setStep(2);
+        }
+      }
+    });
+  }
+
+  formStep1?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') return;
+    if (!(event.target instanceof HTMLInputElement)) return;
+    event.preventDefault();
+    stepNextBtn?.click();
+  });
+
+  paymentQrZoomTrigger?.addEventListener('click', openQrLightboxFromForm);
+  paymentQrZoomBtn?.addEventListener('click', openQrLightboxFromForm);
+
   // Ticket steppers
   document.querySelectorAll<HTMLButtonElement>('[data-ticket-step]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1390,6 +1735,7 @@ const {
     }
 
     syncTicketsUi();
+    setStep(1, false);
 
     if (nameInput) {
       window.setTimeout(() => {
@@ -1408,6 +1754,7 @@ const {
     syncTicketsUi();
     renderPaymentUi();
     clearErrors();
+    setStep(1, false);
   };
 
   anotherBtn?.addEventListener('click', () => {
@@ -1416,6 +1763,7 @@ const {
     form?.classList.remove('hidden');
   });
 
+  setStep(1, false);
   syncTicketsUi();
   renderPaymentUi();
   void loadPaymentConfig();
@@ -1486,6 +1834,18 @@ const {
     }
 
     if (hasError) {
+      const step1Invalid =
+        nombre.length < 2 ||
+        !correo ||
+        !(document.getElementById('correo') as HTMLInputElement | null)?.checkValidity() ||
+        !/^[0-9]{10}$/.test(telefono) ||
+        ciudad.length < 2 ||
+        !Number.isInteger(edad) ||
+        edad < 14 ||
+        edad > 120;
+      if (step1Invalid && currentStep !== 1) {
+        setStep(1);
+      }
       showBannerError('Revisa los campos obligatorios marcados arriba.');
       return;
     }
@@ -1541,8 +1901,16 @@ const {
 
       if (!response.ok || !payload?.ok) {
         if (payload?.fieldErrors) {
+          const step1Fields = new Set(['nombre', 'correo', 'telefono', 'ciudad', 'edad']);
+          let hasStep1ServerError = false;
           for (const [key, msg] of Object.entries(payload.fieldErrors)) {
             setFieldError(key, msg);
+            if (step1Fields.has(key)) {
+              hasStep1ServerError = true;
+            }
+          }
+          if (hasStep1ServerError) {
+            setStep(1);
           }
         }
         showBannerError(payload?.message ?? 'No pudimos completar tu reserva. Intenta nuevamente.');
